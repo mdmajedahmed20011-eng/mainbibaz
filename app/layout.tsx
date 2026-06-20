@@ -10,6 +10,7 @@ import { prisma } from "@/lib/db";
 import { CartSyncManager } from "@/components/cart/cart-sync-manager";
 import { unstable_cache } from "next/cache";
 import { ServiceWorkerRegistry } from "@/components/pwa/service-worker-registry";
+import { PostHogProvider } from "@/components/analytics/posthog-provider";
 
 // Body font — clean, modern, highly readable
 const inter = Inter({
@@ -111,6 +112,7 @@ export default async function RootLayout({
         <WebsiteJsonLd />
         {children}
         <Toaster position="top-right" richColors closeButton />
+        <PostHogProvider />
         <ServiceWorkerRegistry />
       </body>
     </html>

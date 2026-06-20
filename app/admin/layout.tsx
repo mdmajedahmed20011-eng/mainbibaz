@@ -7,6 +7,7 @@ import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { prisma } from "@/lib/db";
 import { cookies } from "next/headers";
 import { Admin2FAVerify } from "@/components/admin/admin-2fa-verify";
+import { CommandPalette } from "@/components/admin/command-palette";
 
 export const metadata = {
   title: "Admin Panel — BIBAZ",
@@ -82,6 +83,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>
+
+      {/* Global Command Palette */}
+      <CommandPalette />
     </div>
   );
 }

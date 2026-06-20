@@ -9,6 +9,8 @@ import Form from "next/form";
 import { Search } from "lucide-react";
 import { OrderExportButton } from "@/components/admin/order-export-button";
 import { OrdersTable } from "@/components/admin/orders-table";
+import { OrdersKanban } from "@/components/admin/orders-kanban";
+import { LayoutGrid, List } from "lucide-react";
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -19,6 +21,7 @@ export default async function AdminOrdersPage({
     status?: string;
     paymentStatus?: string;
     date?: string;
+    view?: "table" | "kanban";
   }>;
 }) {
   const params = await searchParams;
@@ -27,6 +30,8 @@ export default async function AdminOrdersPage({
   const status = params.status || undefined;
   const paymentStatus = params.paymentStatus || undefined;
   const date = params.date || undefined;
+  const view = params.view || "table";
+  const pageSize = view === "kanban" ? 100 : 20;
 
   let dateFrom: string | undefined = undefined;
   let dateTo: string | undefined = undefined;
@@ -43,7 +48,7 @@ export default async function AdminOrdersPage({
 
   const result = await getAdminOrders({
     page,
-    pageSize: 20,
+    pageSize,
     search: search || undefined,
     status,
     paymentStatus,
@@ -62,7 +67,31 @@ export default async function AdminOrdersPage({
           <h1 className="text-2xl font-bold text-gray-900">Orders</h1>
           <p className="text-sm text-gray-500">Manage and track all customer orders</p>
         </div>
-        <div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center rounded-lg border border-gray-200 bg-white p-1">
+            <Link
+              href={`/admin/orders?view=table${status ? `&status=${status}` : ""}`}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+                view === "table"
+                  ? "bg-gray-100 text-gray-900 shadow-sm"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <List className="h-4 w-4" />
+              Table
+            </Link>
+            <Link
+              href={`/admin/orders?view=kanban${status ? `&status=${status}` : ""}`}
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+                view === "kanban"
+                  ? "bg-gray-100 text-gray-900 shadow-sm"
+                  : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              Kanban
+            </Link>
+          </div>
           <OrderExportButton />
         </div>
       </div>
@@ -98,8 +127,8 @@ export default async function AdminOrdersPage({
         </div>
       </div>
 
-      {/* Orders Table */}
-      <OrdersTable orders={orders} />
+      {/* Orders View */}
+      {view === "kanban" ? <OrdersKanban orders={orders} /> : <OrdersTable orders={orders} />}
 
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
