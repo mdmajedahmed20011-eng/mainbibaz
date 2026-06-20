@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * BIBAZ — Admin Table Skeleton
  * Reusable loading skeleton for admin data tables with gold shimmer animation.
@@ -22,10 +24,7 @@ export function TableSkeleton({ rows = 8, columns = 5 }: TableSkeletonProps) {
 
       {/* Data Rows */}
       {Array.from({ length: rows }).map((_, rowIdx) => (
-        <div
-          key={`r-${rowIdx}`}
-          className="flex items-center border-b border-gray-50 px-4 py-3.5"
-        >
+        <div key={`r-${rowIdx}`} className="flex items-center border-b border-gray-50 px-4 py-3.5">
           {Array.from({ length: columns }).map((_, colIdx) => {
             // Vary widths per column position for realism
             const widths = ["w-20", "w-28", "w-16", "w-24", "w-14"];
@@ -48,12 +47,7 @@ export function TableSkeleton({ rows = 8, columns = 5 }: TableSkeletonProps) {
       {/* Inline shimmer styles using the BIBAZ gold accent */}
       <style jsx>{`
         .shimmer-skeleton {
-          background: linear-gradient(
-            90deg,
-            #f3f4f6 25%,
-            #e8dcc8 37%,
-            #f3f4f6 63%
-          );
+          background: linear-gradient(90deg, #f3f4f6 25%, #e8dcc8 37%, #f3f4f6 63%);
           background-size: 200% 100%;
           animation: shimmer 1.4s ease-in-out infinite;
         }
