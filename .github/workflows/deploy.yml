@@ -43,6 +43,18 @@ jobs:
           AUTH_GOOGLE_SECRET: ${{ secrets.AUTH_GOOGLE_SECRET }}
           NODE_ENV: production
 
+      - name: Clean old build artifacts on Hostinger
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOSTINGER_SSH_HOST }}
+          username: ${{ secrets.HOSTINGER_SSH_USER }}
+          password: ${{ secrets.HOSTINGER_SSH_PASSWORD }}
+          port: 65002
+          script: |
+            cd /home/$USER/domains/majedahmed.space/nodejs
+            rm -rf .next
+            echo "✅ Cleaned old .next build artifacts"
+
       - name: Copy built files to Hostinger via SCP
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -69,3 +81,4 @@ jobs:
             mkdir -p tmp
             touch tmp/restart.txt
             echo "✅ Deploy complete — Hostinger Passenger process restart triggered"
+
