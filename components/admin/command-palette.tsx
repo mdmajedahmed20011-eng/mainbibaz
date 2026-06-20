@@ -3,6 +3,7 @@
 /**
  * BIBAZ — Command Palette (⌘K / Ctrl+K)
  * Modal search across orders, products, customers, and quick actions.
+ * Enhanced with Framer Motion typewriter and morphological animations.
  */
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -21,6 +22,40 @@ import {
 } from "lucide-react";
 import { globalAdminSearch, type SearchResults } from "@/actions/search.actions";
 import { useRouter } from "next/navigation";
+
+// Typewriter placeholder component
+function TypewriterPlaceholder() {
+  const placeholders = [
+    "Search orders...",
+    "Find products...",
+    "Look up customers...",
+    "Jump to settings...",
+  ];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % placeholders.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [placeholders.length]);
+
+  return (
+    <div className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={index}
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={{ duration: 0.3 }}
+        >
+          {placeholders[index]}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+}
 
 interface QuickAction {
   id: string;
@@ -122,13 +157,16 @@ export function CommandPalette() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     if (!query || query.length < 2) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setResults(null);
-      setIsSearching(false);
+      setTimeout(() => {
+        setResults(null);
+        setIsSearching(false);
+      }, 0);
       return;
     }
 
-    setIsSearching(true);
+    setTimeout(() => {
+      setIsSearching(true);
+    }, 0);
     debounceRef.current = setTimeout(async () => {
       const searchResults = await globalAdminSearch(query);
       setResults(searchResults);
@@ -219,6 +257,22 @@ export function CommandPalette() {
 
   let currentFlatIndex = 0;
 
+  // Stagger variants for results
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05,
+      },
+    },
+  } as const;
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+  } as const;
+
   return (
     <>
       {/* Trigger button */}
@@ -247,11 +301,11 @@ export function CommandPalette() {
           <>
             {/* Backdrop */}
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm"
+              initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
+              animate={{ opacity: 1, backdropFilter: "blur(4px)" }}
+              exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[60] bg-black/40"
               onClick={handleClose}
             />
 
@@ -260,25 +314,27 @@ export function CommandPalette() {
               initial={{ opacity: 0, scale: 0.95, y: -20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: -20 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
+              transition={{ duration: 0.2, type: "spring", damping: 25, stiffness: 300 }}
               className="fixed left-1/2 top-[15%] z-[61] w-[95vw] max-w-[560px] -translate-x-1/2 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
             >
               {/* Search Input */}
-              <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3">
-                <Search className="h-4.5 w-4.5 shrink-0 text-gray-400" />
+              <div className="relative flex items-center gap-3 border-b border-gray-100 px-4 py-3">
+                <Search className="h-4.5 w-4.5 shrink-0 text-gray-400 z-10" />
                 <input
                   ref={inputRef}
                   type="text"
-                  placeholder="Search orders, products, customers..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="flex-1 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+                  className="flex-1 text-sm text-gray-900 placeholder-transparent focus:outline-none z-10 bg-transparent relative"
                 />
-                {isSearching && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-400" />}
+                {!query && <TypewriterPlaceholder />}
+                {isSearching && (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gray-400 z-10" />
+                )}
                 <button
                   onClick={handleClose}
-                  className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                  className="shrink-0 rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 z-10"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -286,146 +342,206 @@ export function CommandPalette() {
 
               {/* Results */}
               <div ref={resultsRef} className="max-h-[400px] overflow-y-auto p-2">
-                {/* Quick Actions */}
-                {filteredActions.length > 0 && (
-                  <div className="mb-2">
-                    <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                      Quick Actions
-                    </p>
-                    {filteredActions.map((action) => {
-                      const thisIndex = currentFlatIndex++;
-                      const Icon = action.icon;
-                      return (
-                        <button
-                          key={action.id}
-                          data-index={thisIndex}
-                          onClick={() => navigateTo(action.href)}
-                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                            selectedIndex === thisIndex ? "bg-gray-100" : "hover:bg-gray-50"
-                          }`}
-                        >
-                          <Icon className="h-4 w-4 shrink-0 text-gray-500" />
-                          <span className="flex-1 text-sm text-gray-700">{action.label}</span>
-                          <ArrowRight className="h-3 w-3 shrink-0 text-gray-400" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <motion.div variants={containerVariants} initial="hidden" animate="show">
+                  {/* Quick Actions */}
+                  {filteredActions.length > 0 && (
+                    <motion.div variants={itemVariants} className="mb-2">
+                      <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                        Quick Actions
+                      </p>
+                      {filteredActions.map((action) => {
+                        const thisIndex = currentFlatIndex++;
+                        const Icon = action.icon;
+                        const isSelected = selectedIndex === thisIndex;
+                        return (
+                          <button
+                            key={action.id}
+                            data-index={thisIndex}
+                            onClick={() => navigateTo(action.href)}
+                            className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
+                              isSelected ? "text-blue-700" : "text-gray-700 hover:bg-gray-50"
+                            }`}
+                          >
+                            {isSelected && (
+                              <motion.div
+                                layoutId="command-highlight"
+                                className="absolute inset-0 rounded-lg bg-blue-50"
+                                initial={false}
+                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                              />
+                            )}
+                            <Icon
+                              className={`h-4 w-4 shrink-0 relative z-10 ${isSelected ? "text-blue-500" : "text-gray-500"}`}
+                            />
+                            <span className="flex-1 text-sm relative z-10 font-medium">
+                              {action.label}
+                            </span>
+                            <ArrowRight
+                              className={`h-3 w-3 shrink-0 relative z-10 ${isSelected ? "text-blue-400" : "text-gray-400"}`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
 
-                {/* Search Results */}
-                {hasResults && (
-                  <>
-                    {/* Orders */}
-                    {results.orders.length > 0 && (
-                      <div className="mb-2">
-                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          Orders
-                        </p>
-                        {results.orders.map((order) => {
-                          const thisIndex = currentFlatIndex++;
-                          return (
-                            <button
-                              key={order.id}
-                              data-index={thisIndex}
-                              onClick={() => navigateTo(`/admin/orders/${order.id}`)}
-                              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                                selectedIndex === thisIndex ? "bg-gray-100" : "hover:bg-gray-50"
-                              }`}
-                            >
-                              <ShoppingCart className="h-4 w-4 shrink-0 text-blue-500" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-gray-900">
-                                  {order.orderNumber}
-                                </p>
-                                <p className="truncate text-[11px] text-gray-500">
-                                  {order.guestName || "Guest"} • ৳{order.total.toLocaleString()} •{" "}
-                                  {order.status}
-                                </p>
-                              </div>
-                              <ArrowRight className="h-3 w-3 shrink-0 text-gray-400" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                  {/* Search Results */}
+                  {hasResults && (
+                    <>
+                      {/* Orders */}
+                      {results.orders.length > 0 && (
+                        <motion.div variants={itemVariants} className="mb-2">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            Orders
+                          </p>
+                          {results.orders.map((order) => {
+                            const thisIndex = currentFlatIndex++;
+                            const isSelected = selectedIndex === thisIndex;
+                            return (
+                              <button
+                                key={order.id}
+                                data-index={thisIndex}
+                                onClick={() => navigateTo(`/admin/orders/${order.id}`)}
+                                className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors`}
+                              >
+                                {isSelected && (
+                                  <motion.div
+                                    layoutId="command-highlight"
+                                    className="absolute inset-0 rounded-lg bg-blue-50"
+                                    initial={false}
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                  />
+                                )}
+                                <ShoppingCart className="h-4 w-4 shrink-0 text-blue-500 relative z-10" />
+                                <div className="min-w-0 flex-1 relative z-10">
+                                  <p
+                                    className={`truncate text-sm font-medium ${isSelected ? "text-blue-900" : "text-gray-900"}`}
+                                  >
+                                    {order.orderNumber}
+                                  </p>
+                                  <p
+                                    className={`truncate text-[11px] ${isSelected ? "text-blue-600" : "text-gray-500"}`}
+                                  >
+                                    {order.guestName || "Guest"} • ৳{order.total.toLocaleString()} •{" "}
+                                    {order.status}
+                                  </p>
+                                </div>
+                                <ArrowRight
+                                  className={`h-3 w-3 shrink-0 relative z-10 ${isSelected ? "text-blue-400" : "text-gray-400"}`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
 
-                    {/* Products */}
-                    {results.products.length > 0 && (
-                      <div className="mb-2">
-                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          Products
-                        </p>
-                        {results.products.map((product) => {
-                          const thisIndex = currentFlatIndex++;
-                          return (
-                            <button
-                              key={product.id}
-                              data-index={thisIndex}
-                              onClick={() => navigateTo(`/admin/products/${product.id}`)}
-                              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                                selectedIndex === thisIndex ? "bg-gray-100" : "hover:bg-gray-50"
-                              }`}
-                            >
-                              <Package className="h-4 w-4 shrink-0 text-emerald-500" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-gray-900">
-                                  {product.name}
-                                </p>
-                                <p className="truncate text-[11px] text-gray-500">
-                                  ৳{product.basePrice.toLocaleString()} • {product.status}
-                                </p>
-                              </div>
-                              <ArrowRight className="h-3 w-3 shrink-0 text-gray-400" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+                      {/* Products */}
+                      {results.products.length > 0 && (
+                        <motion.div variants={itemVariants} className="mb-2">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            Products
+                          </p>
+                          {results.products.map((product) => {
+                            const thisIndex = currentFlatIndex++;
+                            const isSelected = selectedIndex === thisIndex;
+                            return (
+                              <button
+                                key={product.id}
+                                data-index={thisIndex}
+                                onClick={() => navigateTo(`/admin/products/${product.id}`)}
+                                className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors`}
+                              >
+                                {isSelected && (
+                                  <motion.div
+                                    layoutId="command-highlight"
+                                    className="absolute inset-0 rounded-lg bg-blue-50"
+                                    initial={false}
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                  />
+                                )}
+                                <Package className="h-4 w-4 shrink-0 text-emerald-500 relative z-10" />
+                                <div className="min-w-0 flex-1 relative z-10">
+                                  <p
+                                    className={`truncate text-sm font-medium ${isSelected ? "text-blue-900" : "text-gray-900"}`}
+                                  >
+                                    {product.name}
+                                  </p>
+                                  <p
+                                    className={`truncate text-[11px] ${isSelected ? "text-blue-600" : "text-gray-500"}`}
+                                  >
+                                    ৳{product.basePrice.toLocaleString()} • {product.status}
+                                  </p>
+                                </div>
+                                <ArrowRight
+                                  className={`h-3 w-3 shrink-0 relative z-10 ${isSelected ? "text-blue-400" : "text-gray-400"}`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
 
-                    {/* Customers */}
-                    {results.customers.length > 0 && (
-                      <div className="mb-2">
-                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                          Customers
-                        </p>
-                        {results.customers.map((customer) => {
-                          const thisIndex = currentFlatIndex++;
-                          return (
-                            <button
-                              key={customer.id}
-                              data-index={thisIndex}
-                              onClick={() => navigateTo(`/admin/customers/${customer.id}`)}
-                              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors ${
-                                selectedIndex === thisIndex ? "bg-gray-100" : "hover:bg-gray-50"
-                              }`}
-                            >
-                              <Users className="h-4 w-4 shrink-0 text-purple-500" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-gray-900">
-                                  {customer.name}
-                                </p>
-                                <p className="truncate text-[11px] text-gray-500">
-                                  {customer.email}
-                                  {customer.phone ? ` • ${customer.phone}` : ""}
-                                </p>
-                              </div>
-                              <ArrowRight className="h-3 w-3 shrink-0 text-gray-400" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </>
-                )}
+                      {/* Customers */}
+                      {results.customers.length > 0 && (
+                        <motion.div variants={itemVariants} className="mb-2">
+                          <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            Customers
+                          </p>
+                          {results.customers.map((customer) => {
+                            const thisIndex = currentFlatIndex++;
+                            const isSelected = selectedIndex === thisIndex;
+                            return (
+                              <button
+                                key={customer.id}
+                                data-index={thisIndex}
+                                onClick={() => navigateTo(`/admin/customers/${customer.id}`)}
+                                className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors`}
+                              >
+                                {isSelected && (
+                                  <motion.div
+                                    layoutId="command-highlight"
+                                    className="absolute inset-0 rounded-lg bg-blue-50"
+                                    initial={false}
+                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                  />
+                                )}
+                                <Users className="h-4 w-4 shrink-0 text-purple-500 relative z-10" />
+                                <div className="min-w-0 flex-1 relative z-10">
+                                  <p
+                                    className={`truncate text-sm font-medium ${isSelected ? "text-blue-900" : "text-gray-900"}`}
+                                  >
+                                    {customer.name}
+                                  </p>
+                                  <p
+                                    className={`truncate text-[11px] ${isSelected ? "text-blue-600" : "text-gray-500"}`}
+                                  >
+                                    {customer.email}
+                                    {customer.phone ? ` • ${customer.phone}` : ""}
+                                  </p>
+                                </div>
+                                <ArrowRight
+                                  className={`h-3 w-3 shrink-0 relative z-10 ${isSelected ? "text-blue-400" : "text-gray-400"}`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </>
+                  )}
+                </motion.div>
 
                 {/* No results */}
                 {query.length >= 2 && !isSearching && !hasResults && (
-                  <div className="flex flex-col items-center py-8 px-4">
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex flex-col items-center py-8 px-4"
+                  >
                     <Search className="h-8 w-8 text-gray-300" />
                     <p className="mt-2 text-sm font-medium text-gray-500">No results found</p>
                     <p className="mt-0.5 text-xs text-gray-400">Try a different search term</p>
-                  </div>
+                  </motion.div>
                 )}
               </div>
 

@@ -11,6 +11,8 @@ import { OrderExportButton } from "@/components/admin/order-export-button";
 import { OrdersTable } from "@/components/admin/orders-table";
 import { OrdersKanban } from "@/components/admin/orders-kanban";
 import { LayoutGrid, List } from "lucide-react";
+import { prisma } from "@/lib/db";
+import { OrderPipeline } from "@/components/admin/order-pipeline";
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -59,6 +61,21 @@ export default async function AdminOrdersPage({
   const orders = result.orders || [];
   const pagination = result.pagination;
 
+  // Fetch counts for the pipeline
+  let pipelineCounts = { pending: 0, confirmed: 0, processing: 0, shipped: 0, delivered: 0 };
+  try {
+    const [pending, confirmed, processing, shipped, delivered] = await Promise.all([
+      prisma.order.count({ where: { status: "PENDING" } }),
+      prisma.order.count({ where: { status: "CONFIRMED" } }),
+      prisma.order.count({ where: { status: "PROCESSING" } }),
+      prisma.order.count({ where: { status: "SHIPPED" } }),
+      prisma.order.count({ where: { status: "DELIVERED" } }),
+    ]);
+    pipelineCounts = { pending, confirmed, processing, shipped, delivered };
+  } catch (err) {
+    console.error("[DB ERROR] Failed to fetch order pipeline counts:", err);
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -95,6 +112,15 @@ export default async function AdminOrdersPage({
           <OrderExportButton />
         </div>
       </div>
+
+      {/* Order Flow Pipeline */}
+      <OrderPipeline
+        pendingCount={pipelineCounts.pending}
+        confirmedCount={pipelineCounts.confirmed}
+        processingCount={pipelineCounts.processing}
+        shippedCount={pipelineCounts.shipped}
+        deliveredCount={pipelineCounts.delivered}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">

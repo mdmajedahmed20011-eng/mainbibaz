@@ -16,6 +16,8 @@ import {
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
 import { QuickStockUpdate } from "@/components/admin/quick-stock-update";
 import { prisma } from "@/lib/db";
+import { RevenueTicker } from "@/components/admin/revenue-ticker";
+import { ConversionFunnel } from "@/components/admin/conversion-funnel";
 import {
   ShoppingCart,
   DollarSign,
@@ -169,15 +171,7 @@ export default async function AdminDashboardPage() {
           color="blue"
           href="/admin/orders?date=today"
         />
-        <StatCard
-          title="Today's Revenue"
-          value={`৳${stats.todayRevenue.toLocaleString()}`}
-          icon={<DollarSign className="h-5 w-5" />}
-          trend={stats.todayRevenue > 0 ? "up" : "neutral"}
-          trendValue={stats.todayRevenue > 0 ? "Active" : "—"}
-          color="emerald"
-          href="/admin/reports"
-        />
+        <RevenueTicker value={stats.todayRevenue} />
         <StatCard
           title="Pending"
           value={stats.pendingOrders.toString()}
@@ -279,6 +273,19 @@ export default async function AdminDashboardPage() {
             gradient="from-rose-500 to-pink-700"
           />
         </StaggeredGrid>
+
+        {/* Conversion Funnel */}
+        <div className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 shadow-xl backdrop-blur-xl relative z-10">
+          <ConversionFunnel
+            visitors={conversion?.totalVisitors ?? visitors?.sevenDay?.visitors ?? 0}
+            orders={conversion?.totalOrders ?? 0}
+            conversionRate={
+              conversion?.conversionRate !== undefined
+                ? String(conversion.conversionRate)
+                : undefined
+            }
+          />
+        </div>
 
         {/* Visitor Stats Row */}
         <StaggeredGrid className="grid grid-cols-2 gap-3 md:grid-cols-4 mb-8 relative z-10">

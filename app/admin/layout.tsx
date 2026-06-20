@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { cookies } from "next/headers";
 import { Admin2FAVerify } from "@/components/admin/admin-2fa-verify";
 import { CommandPalette } from "@/components/admin/command-palette";
+import { AnimatedToastContainer } from "@/components/admin/animated-toast";
+import { SalesCelebration } from "@/components/admin/sales-celebration";
 
 export const metadata = {
   title: "Admin Panel — BIBAZ",
@@ -63,11 +65,24 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     }
   }
 
+  // Fetch pending counts for Sidebar indicators
+  let counts = { pendingOrders: 0, lowStock: 0, abandonedCarts: 0 };
+  try {
+    const [pendingOrders, lowStock, abandonedCarts] = await Promise.all([
+      prisma.order.count({ where: { status: "PENDING" } }),
+      prisma.productVariant.count({ where: { stock: { lte: 5 }, isActive: true } }),
+      prisma.abandonedCart.count({ where: { status: "pending" } }),
+    ]);
+    counts = { pendingOrders, lowStock, abandonedCarts };
+  } catch (err) {
+    console.error("[DB ERROR] Failed to fetch sidebar counts:", err);
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-[#f8f9fc]">
       {/* Desktop Sidebar — hidden on mobile */}
       <div className="hidden lg:block">
-        <AdminSidebar role={role || "STAFF"} />
+        <AdminSidebar role={role || "STAFF"} counts={counts} />
       </div>
 
       {/* Main Content Area */}
@@ -86,6 +101,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
       {/* Global Command Palette */}
       <CommandPalette />
+
+      {/* Global Toast Container and Sales Celebration */}
+      <AnimatedToastContainer />
+      <SalesCelebration />
     </div>
   );
 }

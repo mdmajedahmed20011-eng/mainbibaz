@@ -23,6 +23,8 @@ import Link from "next/link";
 import { ReportExportButton } from "@/components/admin/report-export-button";
 import { AnalyticsCharts } from "@/components/admin/analytics-charts";
 import { getDailyRevenueTrend, getDailyVisitorTrend } from "@/actions/analytics.actions";
+import { getRevenueHeatmap } from "@/actions/heatmap.actions";
+import { RevenueHeatmap } from "@/components/admin/revenue-heatmap";
 
 export default async function AdminReportsPage(props: {
   searchParams?: Promise<{ range?: string }>;
@@ -91,6 +93,10 @@ export default async function AdminReportsPage(props: {
   ]);
   const revenueData = revenueTrendResult.data || [];
   const visitorData = visitorTrendResult.data || [];
+
+  // Fetch heatmap data
+  const heatmapResult = await getRevenueHeatmap();
+  const heatmapData = heatmapResult.data || [];
 
   // Resolve Variant IDs to actual Product Details
   const variantIds = topProductsRaw.map((item) => item.variantId);
@@ -325,6 +331,9 @@ export default async function AdminReportsPage(props: {
       </div>
 
       <AnalyticsCharts revenueData={revenueData} visitorData={visitorData} />
+
+      {/* Interactive Revenue Heatmap */}
+      <RevenueHeatmap data={heatmapData} />
 
       {/* Main Grid: Orders Status Distribution & Top Selling Products */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

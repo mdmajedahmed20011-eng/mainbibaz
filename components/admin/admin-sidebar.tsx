@@ -24,9 +24,15 @@ import {
   Layers,
 } from "lucide-react";
 import { useState } from "react";
+import { PulseIndicator, PulseDot } from "./pulse-indicator";
 
 interface AdminSidebarProps {
   role: string;
+  counts?: {
+    pendingOrders?: number;
+    lowStock?: number;
+    abandonedCarts?: number;
+  };
 }
 
 const navSections = [
@@ -148,7 +154,7 @@ const navSections = [
   },
 ];
 
-export function AdminSidebar({ role }: AdminSidebarProps) {
+export function AdminSidebar({ role, counts }: AdminSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -214,6 +220,58 @@ export function AdminSidebar({ role }: AdminSidebarProps) {
                         }`}
                       />
                       {!collapsed && <span>{item.label}</span>}
+
+                      {/* Live Pulse Indicators */}
+                      {!collapsed &&
+                        item.label === "Orders" &&
+                        counts?.pendingOrders !== undefined &&
+                        counts.pendingOrders > 0 && (
+                          <span className="ml-auto">
+                            <PulseIndicator count={counts.pendingOrders} severity="urgent" />
+                          </span>
+                        )}
+                      {!collapsed &&
+                        item.label === "Products" &&
+                        counts?.lowStock !== undefined &&
+                        counts.lowStock > 0 && (
+                          <span className="ml-auto">
+                            <PulseIndicator count={counts.lowStock} severity="warning" />
+                          </span>
+                        )}
+                      {!collapsed &&
+                        item.label === "Abandoned Carts" &&
+                        counts?.abandonedCarts !== undefined &&
+                        counts.abandonedCarts > 0 && (
+                          <span className="ml-auto">
+                            <PulseIndicator count={counts.abandonedCarts} severity="info" />
+                          </span>
+                        )}
+
+                      {/* Collapsed view small dots */}
+                      {collapsed &&
+                        item.label === "Orders" &&
+                        counts?.pendingOrders !== undefined &&
+                        counts.pendingOrders > 0 && (
+                          <span className="absolute right-2.5 top-2">
+                            <PulseDot severity="urgent" size={6} />
+                          </span>
+                        )}
+                      {collapsed &&
+                        item.label === "Products" &&
+                        counts?.lowStock !== undefined &&
+                        counts.lowStock > 0 && (
+                          <span className="absolute right-2.5 top-2">
+                            <PulseDot severity="warning" size={6} />
+                          </span>
+                        )}
+                      {collapsed &&
+                        item.label === "Abandoned Carts" &&
+                        counts?.abandonedCarts !== undefined &&
+                        counts.abandonedCarts > 0 && (
+                          <span className="absolute right-2.5 top-2">
+                            <PulseDot severity="info" size={6} />
+                          </span>
+                        )}
                     </Link>
                   );
                 })}
@@ -241,7 +299,10 @@ export function AdminSidebar({ role }: AdminSidebarProps) {
           </div>
         ) : (
           <div className="flex justify-center">
-            <div className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]" title="System Online" />
+            <div
+              className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"
+              title="System Online"
+            />
           </div>
         )}
       </div>

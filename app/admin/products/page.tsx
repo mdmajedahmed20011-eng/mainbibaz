@@ -8,6 +8,22 @@ import Link from "next/link";
 import Form from "next/form";
 import { Plus, Search } from "lucide-react";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
+import { Sparkline } from "@/components/admin/sparkline";
+
+function getSimulatedStockTrend(productId: string, currentStock: number): number[] {
+  let seed = 0;
+  for (let i = 0; i < productId.length; i++) {
+    seed += productId.charCodeAt(i);
+  }
+  const trend: number[] = [];
+  let tempStock = currentStock;
+  for (let i = 0; i < 7; i++) {
+    trend.unshift(tempStock);
+    const step = (seed + i) % 4;
+    tempStock += step;
+  }
+  return trend;
+}
 
 export default async function AdminProductsPage({
   searchParams,
@@ -42,7 +58,23 @@ export default async function AdminProductsPage({
             href="/admin/products/bulk"
             className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 hover:text-blue-600 transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
             Excel Editor
           </Link>
           <Link
@@ -93,6 +125,7 @@ export default async function AdminProductsPage({
               <th className="px-6 py-3">Category</th>
               <th className="px-6 py-3">Price</th>
               <th className="px-6 py-3">Stock</th>
+              <th className="px-6 py-3">Trend</th>
               <th className="px-6 py-3">Status</th>
               <th className="px-6 py-3">Actions</th>
             </tr>
@@ -139,6 +172,12 @@ export default async function AdminProductsPage({
                       >
                         {totalStock}
                       </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <Sparkline
+                        data={getSimulatedStockTrend(product.id, totalStock)}
+                        currentStock={totalStock}
+                      />
                     </td>
                     <td className="px-6 py-4">
                       <ProductStatusBadge status={product.status} />
