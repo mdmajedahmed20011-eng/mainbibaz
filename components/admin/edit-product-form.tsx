@@ -139,7 +139,7 @@ export function EditProductForm({
           .split(",")
           .map((c) => c.trim())
           .filter(Boolean)
-      : [""];
+      : ["As Shown"];
 
     let successCount = 0;
     const addedVariants: Variant[] = [];
@@ -148,8 +148,8 @@ export function EditProductForm({
       for (const color of colors) {
         const result = await createVariant({
           productId: product.id,
-          size: size || undefined,
-          color: color || undefined,
+          size: size || "Free Size",
+          color: color || "As Shown",
           price: newVariant.price,
           stock: newVariant.stock,
         });
@@ -526,10 +526,9 @@ export function EditProductForm({
                 <div className="flex items-center gap-4">
                   <div>
                     <p className="text-sm font-medium text-gray-900">
-                      {variant.size && `Size: ${variant.size}`}
-                      {variant.size && variant.color && " • "}
-                      {variant.color && `Color: ${variant.color}`}
-                      {!variant.size && !variant.color && "Default"}
+                      Size: {variant.size && variant.size !== "null" && variant.size !== "undefined" ? variant.size : "Free Size"}
+                      {" • "}
+                      Color: {variant.color && variant.color !== "null" && variant.color !== "undefined" ? variant.color : "As Shown"}
                     </p>
                     <p className="text-xs text-gray-500">SKU: {variant.sku}</p>
                   </div>

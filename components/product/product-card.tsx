@@ -23,9 +23,24 @@ export interface ProductCardProps {
   category?: string;
   isNew?: boolean;
   isSoldOut?: boolean;
+  images?: string[];
+  secondaryImage?: string;
 }
 
-function getSecondaryImage(image: string): string {
+function getSecondaryImage(
+  image: string,
+  images?: string[],
+  explicitSecondary?: string
+): string {
+  if (explicitSecondary && explicitSecondary !== image) return explicitSecondary;
+  if (images && Array.isArray(images) && images.length > 1) {
+    const second = images.find(
+      (img) => img && img !== image && img !== "null" && img !== "undefined"
+    );
+    if (second) return second;
+  }
+  if (!image) return "";
+
   if (image.includes("borka 1")) return "/images/products/borka/borka 2.jpg";
   if (image.includes("borka 2")) return "/images/products/borka/borka 3.jpg";
   if (image.includes("borka 3")) return "/images/products/borka/borka 4.jpg";
@@ -60,18 +75,23 @@ export function ProductCard({
   category,
   isNew,
   isSoldOut,
+  images,
+  secondaryImage: explicitSecondary,
 }: ProductCardProps) {
   const hasDiscount = compareAtPrice && compareAtPrice > price;
   const discountPercent = hasDiscount
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
     : 0;
 
-  const secondaryImage = getSecondaryImage(image);
-  const hasSecondaryImage = secondaryImage !== image;
+  const secondaryImage = getSecondaryImage(image, images, explicitSecondary);
+  const hasSecondaryImage = secondaryImage !== image && Boolean(secondaryImage);
 
   const openQuickView = useQuickViewStore((state) => state.openQuickView);
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
+  const [secondaryError, setSecondaryError] = useState(false);
+
+  const canShowSecondary = hasSecondaryImage && secondaryLoaded && !secondaryError;
 
   const handleQuickViewClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -102,31 +122,33 @@ export function ProductCard({
 
         {/* Primary Image */}
         <Image
-          src={image}
+          src={image || "/images/products/placeholder.png"}
           alt={name}
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className={`object-cover transition-all duration-[800ms] cubic-bezier(0.25, 1, 0.5, 1) ${
             primaryLoaded ? "opacity-100" : "opacity-0"
           } ${
-            hasSecondaryImage
+            canShowSecondary
               ? "group-hover:opacity-0 scale-100 group-hover:scale-105"
               : "group-hover:scale-105"
           }`}
           onLoad={() => setPrimaryLoaded(true)}
+          onError={() => setPrimaryLoaded(true)}
         />
 
         {/* Secondary Image Swap on Hover */}
-        {hasSecondaryImage && (
+        {hasSecondaryImage && !secondaryError && (
           <Image
             src={secondaryImage}
             alt={`${name} detail view`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={`object-cover absolute inset-0 transition-all duration-[800ms] cubic-bezier(0.25, 1, 0.5, 1) scale-103 group-hover:scale-100 ${
-              secondaryLoaded ? "opacity-0 group-hover:opacity-100" : "opacity-0"
+              canShowSecondary ? "opacity-0 group-hover:opacity-100" : "opacity-0"
             }`}
             onLoad={() => setSecondaryLoaded(true)}
+            onError={() => setSecondaryError(true)}
           />
         )}
 

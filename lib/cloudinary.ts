@@ -36,6 +36,27 @@ interface CloudinaryResponse {
 // UPLOAD FUNCTION
 // ═══════════════════════════════════════════
 
+function getCloudinaryConfig() {
+  let cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  let apiKey = process.env.CLOUDINARY_API_KEY;
+  let apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+  if ((!cloudName || !apiKey || !apiSecret) && process.env.CLOUDINARY_URL) {
+    try {
+      const url = new URL(process.env.CLOUDINARY_URL);
+      if (url.protocol === "cloudinary:") {
+        apiKey = apiKey || url.username;
+        apiSecret = apiSecret || url.password;
+        cloudName = cloudName || url.hostname;
+      }
+    } catch {
+      console.error("[CLOUDINARY] Failed to parse CLOUDINARY_URL");
+    }
+  }
+
+  return { cloudName, apiKey, apiSecret };
+}
+
 /**
  * Upload image to Cloudinary (server-side)
  * @param file - File or base64 data URL
@@ -45,9 +66,7 @@ export async function uploadImage(
   file: File | string,
   folder: string = "products"
 ): Promise<UploadResult> {
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
 
   if (!cloudName || !apiKey || !apiSecret) {
     return { success: false, error: "Cloudinary not configured" };
@@ -137,9 +156,7 @@ export async function uploadImage(
  * Delete image from Cloudinary
  */
 export async function deleteImage(publicId: string): Promise<{ success: boolean }> {
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
 
   if (!cloudName || !apiKey || !apiSecret) {
     return { success: false };

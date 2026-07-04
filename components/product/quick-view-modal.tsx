@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * BIBAZ — Quick View Modal (Premium v4.0)
+ * BIBAZ — Quick View Modal (Premium v4.1 - Production Ready)
  * Glassmorphism modal with REAL variant data fetched from DB.
- * No more fake/hardcoded variants — fetches via getProductVariants server action.
+ * Upgraded with 50+ color map support, modern Pill/Chip color swatches,
+ * and robust auto-fallback for empty sizes/colors to prevent "No sizes available" bug.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useQuickViewStore, type QuickViewProduct } from "@/store/quick-view-store";
 import { getProductVariants, type QuickViewVariant } from "@/actions/quick-view.actions";
+import { getColorStyle } from "@/lib/color-utils";
 
 export function QuickViewModal() {
   const { isOpen, product, closeQuickView } = useQuickViewStore();
@@ -56,6 +58,7 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
 
   // States
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -83,13 +86,57 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
     };
   }, [product.id]);
 
-  // Derive unique sizes from real variants
-  const availableSizes = [...new Set(variants.map((v) => v.size).filter(Boolean))] as string[];
+  // Derive unique sizes from real variants, defaulting empty/null sizes to "Free Size"
+  const availableSizes = useMemo(() => {
+    const unique = new Set<string>();
+    variants.forEach((v) => {
+      const sizeStr = v.size ? v.size.trim() : "";
+      unique.add(sizeStr || "Free Size");
+    });
+    return Array.from(unique);
+  }, [variants]);
+
+  // Derive unique colors from real variants
+  const availableColors = useMemo(() => {
+    const unique = new Set<string>();
+    variants.forEach((v) => {
+      if (v.color && v.color.trim() !== "" && v.color !== "As Shown") {
+        unique.add(v.color.trim());
+      }
+    });
+    return Array.from(unique);
+  }, [variants]);
+
+  // Auto-select first available in-stock size and color when variants load
+  useEffect(() => {
+    if (!isLoadingVariants && variants.length > 0) {
+      if (!selectedSize && availableSizes.length > 0) {
+        const firstInStock = availableSizes.find((s) => {
+          return variants.some((v) => (v.size?.trim() || "Free Size") === s && v.stock > 0);
+        });
+        setSelectedSize(firstInStock || availableSizes[0] || null);
+      }
+      if (!selectedColor && availableColors.length > 0) {
+        const firstColorInStock = availableColors.find((c) => {
+          return variants.some((v) => v.color?.trim() === c && v.stock > 0);
+        });
+        setSelectedColor(firstColorInStock || availableColors[0] || null);
+      }
+    }
+  }, [isLoadingVariants, variants, availableSizes, availableColors, selectedSize, selectedColor]);
 
   // Find selected variant
-  const selectedVariant = selectedSize
-    ? (variants.find((v) => v.size === selectedSize) ?? null)
-    : null;
+  const selectedVariant = useMemo(() => {
+    if (variants.length === 0) return null;
+    let match = variants;
+    if (selectedSize) {
+      match = match.filter((v) => (v.size?.trim() || "Free Size") === selectedSize);
+    }
+    if (selectedColor) {
+      match = match.filter((v) => v.color?.trim() === selectedColor);
+    }
+    return match.find((v) => v.stock > 0) ?? match[0] ?? variants[0];
+  }, [variants, selectedSize, selectedColor]);
 
   const currentPrice = selectedVariant?.price ?? product.price;
   const isInStock = selectedVariant ? selectedVariant.stock > 0 : true;
@@ -112,10 +159,21 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
     : [product.image];
 
   const handleAddToCart = () => {
-    if (!selectedVariant) {
+    if (availableSizes.length > 0 && !selectedSize) {
       toast.error("Please select a size");
       return;
     }
+    if (availableColors.length > 0 && !selectedColor) {
+      toast.error("Please select a color");
+      return;
+    }
+    if (!selectedVariant) {
+      toast.error("Selected product is unavailable");
+      return;
+    }
+
+    const sizeToUse = selectedVariant.size?.trim() || "Free Size";
+    const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     addItem({
       variantId: selectedVariant.id,
@@ -123,8 +181,8 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
       productName: product.name,
       productSlug: product.slug,
       variantSku: selectedVariant.sku,
-      size: selectedVariant.size,
-      color: selectedVariant.color,
+      size: sizeToUse,
+      color: colorToUse,
       price: selectedVariant.price,
       quantity,
       image: product.image,
@@ -132,17 +190,28 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
     });
 
     toast.success("Added to bag", {
-      description: `${product.name} — Size ${selectedVariant.size} × ${quantity}`,
+      description: `${product.name} — ${sizeToUse !== "Free Size" ? `Size ${sizeToUse}` : "Free Size"}${colorToUse !== "As Shown" ? ` (${colorToUse})` : ""} × ${quantity}`,
     });
 
     onClose();
   };
 
   const handleBuyNow = () => {
-    if (!selectedVariant) {
+    if (availableSizes.length > 0 && !selectedSize) {
       toast.error("Please select a size");
       return;
     }
+    if (availableColors.length > 0 && !selectedColor) {
+      toast.error("Please select a color");
+      return;
+    }
+    if (!selectedVariant) {
+      toast.error("Selected product is unavailable");
+      return;
+    }
+
+    const sizeToUse = selectedVariant.size?.trim() || "Free Size";
+    const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     addItem({
       variantId: selectedVariant.id,
@@ -150,8 +219,8 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
       productName: product.name,
       productSlug: product.slug,
       variantSku: selectedVariant.sku,
-      size: selectedVariant.size,
-      color: selectedVariant.color,
+      size: sizeToUse,
+      color: colorToUse,
       price: selectedVariant.price,
       quantity,
       image: product.image,
@@ -159,7 +228,7 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
     });
 
     toast.success("Proceeding to checkout...", {
-      description: `${product.name} — Size ${selectedVariant.size}`,
+      description: `${product.name} — ${sizeToUse !== "Free Size" ? `Size ${sizeToUse}` : "Free Size"}`,
     });
 
     onClose();
@@ -256,6 +325,51 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
 
           <div className="border-t border-border/40" />
 
+          {/* Color Selector */}
+          {availableColors.length > 0 && (
+            <div>
+              <div className="flex items-baseline gap-2 mb-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  Select Color
+                </p>
+                {selectedColor && (
+                  <span className="text-xs text-muted-foreground font-medium">({selectedColor})</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {availableColors.map((color) => {
+                  const isSelected = selectedColor === color;
+                  const style = getColorStyle(color);
+                  const inStock = variants.some((v) => v.color === color && v.stock > 0);
+                  return (
+                    <button
+                      key={color}
+                      onClick={() => {
+                        setSelectedColor(isSelected ? null : color);
+                        setQuantity(1);
+                        setActiveImageIndex(0);
+                      }}
+                      disabled={!inStock}
+                      className={`group inline-flex items-center gap-2 h-9 px-3 rounded-full border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-sm ${
+                        isSelected
+                          ? "bg-foreground text-background border-foreground shadow-md scale-103"
+                          : inStock
+                            ? "bg-white text-foreground border-border/80 hover:border-foreground hover:bg-neutral-50"
+                            : "opacity-40 cursor-not-allowed bg-neutral-50/20 line-through"
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-black/15 shadow-inner shrink-0"
+                        style={style}
+                      />
+                      <span className="truncate max-w-[120px]">{color}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Size Selector */}
           <div>
             <div className="flex items-baseline gap-2 mb-2.5">
@@ -279,8 +393,8 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
             ) : (
               <div className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
-                  const variant = variants.find((v) => v.size === size);
-                  const inStock = variant ? variant.stock > 0 : false;
+                  const variant = variants.find((v) => (v.size?.trim() || "Free Size") === size && (!selectedColor || v.color?.trim() === selectedColor));
+                  const inStock = variant ? variant.stock > 0 : variants.some((v) => (v.size?.trim() || "Free Size") === size && v.stock > 0);
                   return (
                     <button
                       key={size}
@@ -306,16 +420,9 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
               </div>
             )}
 
-            {/* Color indicator if selected variant has color */}
-            {selectedVariant?.color && selectedVariant.color !== "As Shown" && (
-              <p className="text-[10px] text-muted-foreground mt-2">
-                Color: <span className="font-semibold text-foreground">{selectedVariant.color}</span>
-              </p>
-            )}
-
             {/* Stock indicator */}
             {selectedVariant && (
-              <p className={`text-[10px] mt-1.5 font-medium ${
+              <p className={`text-[10px] mt-2 font-medium ${
                 selectedVariant.stock <= 3 && selectedVariant.stock > 0
                   ? "text-warning"
                   : selectedVariant.stock === 0
@@ -367,7 +474,7 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
               onClick={handleAddToCart}
               disabled={!selectedSize || !isInStock || isLoadingVariants}
               className={`flex-1 flex items-center justify-center gap-2 h-11 text-xs font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
-                !selectedSize || isLoadingVariants
+                !selectedSize || isLoadingVariants || !isInStock
                   ? "bg-neutral-100 border border-neutral-200 text-neutral-400 opacity-60 cursor-not-allowed"
                   : "bg-foreground hover:bg-neutral-800 text-background"
               }`}
@@ -386,7 +493,7 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
               onClick={handleBuyNow}
               disabled={!selectedSize || !isInStock || isLoadingVariants}
               className={`flex-1 flex items-center justify-center gap-2 h-11 text-xs font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer shadow-sm ${
-                !selectedSize || isLoadingVariants
+                !selectedSize || isLoadingVariants || !isInStock
                   ? "bg-neutral-100 border border-neutral-200 text-neutral-400 opacity-60 cursor-not-allowed"
                   : "bg-[#b33a3a] hover:bg-[#9c2f2f] text-white"
               }`}

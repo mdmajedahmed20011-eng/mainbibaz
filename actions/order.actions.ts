@@ -338,11 +338,26 @@ export async function createOrder(data: CreateOrderInput | any) {
             const emailData = orderConfirmationEmail({
               orderNumber,
               customerName: shippingAddress.name,
-              items: orderItems.map((item, i) => ({
-                name: `Item ${i + 1}`,
-                quantity: item.quantity,
-                price: item.totalPrice,
-              })),
+              items: orderItems.map((item) => {
+                const variant = variants.find((v) => v.id === item.variantId);
+                const prodName = variant?.product?.name || "Garment Item";
+                const sizeStr =
+                  variant?.size && variant.size !== "null" && variant.size !== "undefined"
+                    ? `Size: ${variant.size}`
+                    : "Free Size";
+                const colorStr =
+                  variant?.color &&
+                  variant.color !== "null" &&
+                  variant.color !== "undefined" &&
+                  variant.color !== "As Shown"
+                    ? ` | Color: ${variant.color}`
+                    : "";
+                return {
+                  name: `${prodName} (${sizeStr}${colorStr})`,
+                  quantity: item.quantity,
+                  price: item.totalPrice,
+                };
+              }),
               subtotal,
               shipping: shippingCharge,
               discount,
@@ -384,10 +399,12 @@ export async function createOrder(data: CreateOrderInput | any) {
           if (lowStockVariants.length > 0) {
             // DB notification for low stock
             for (const v of lowStockVariants) {
+              const sText = v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
+              const cText = v.color && v.color !== "null" && v.color !== "undefined" ? v.color : "As Shown";
               await notify({
                 type: "LOW_STOCK",
                 title: `Low Stock: ${v.product.name}`,
-                message: `${v.product.name} (Size: ${v.size || "OS"}, Color: ${v.color || "None"}) has only ${v.stock} units left`,
+                message: `${v.product.name} (${sText}, ${cText}) has only ${v.stock} units left`,
                 data: { variantId: v.id, stock: v.stock },
               });
             }
@@ -404,13 +421,15 @@ export async function createOrder(data: CreateOrderInput | any) {
               </thead>
               <tbody>
                 ${lowStockVariants
-                  .map(
-                    (v) => `
+                  .map((v) => {
+                    const sText = v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
+                    const cText = v.color && v.color !== "null" && v.color !== "undefined" ? v.color : "As Shown";
+                    return `
                   <tr>
-                    <td>${v.product.name} (Size: ${v.size || "OS"}, Color: ${v.color || "None"})</td>
+                    <td>${v.product.name} (${sText}, ${cText})</td>
                     <td style="color: red; font-weight: bold;">${v.stock}</td>
-                  </tr>`
-                  )
+                  </tr>`;
+                  })
                   .join("")}
               </tbody>
             </table>

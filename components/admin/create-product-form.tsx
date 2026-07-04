@@ -98,14 +98,14 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
             .split(",")
             .map((c) => c.trim())
             .filter(Boolean)
-        : [""];
+        : ["As Shown"];
 
       for (const size of sizes) {
         for (const color of colors) {
           await createVariant({
             productId: productResult.product.id,
-            size: size || undefined,
-            color: color || undefined,
+            size: size || "Free Size",
+            color: color || "As Shown",
             price: parseFloat(basePrice),
             stock: variantStock,
             images: images,

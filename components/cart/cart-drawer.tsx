@@ -205,12 +205,20 @@ export function CartDrawer() {
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          <span className="text-[10px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2 py-0.5 font-medium">
-                            Size {item.size}
-                          </span>
-                          {item.color && (
-                            <span className="text-[10px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2 py-0.5 font-medium">
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          {item.size && item.size !== "null" && item.size !== "undefined" ? (
+                            <span className="text-[10px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2 py-0.5 font-medium rounded-sm border border-border/40">
+                              {item.size.toLowerCase().includes("size") || item.size === "Free Size"
+                                ? item.size
+                                : `Size ${item.size}`}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2 py-0.5 font-medium rounded-sm border border-border/40">
+                              Free Size
+                            </span>
+                          )}
+                          {item.color && item.color !== "null" && item.color !== "undefined" && item.color !== "As Shown" && (
+                            <span className="text-[10px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2 py-0.5 font-medium rounded-sm border border-border/40">
                               {item.color}
                             </span>
                           )}

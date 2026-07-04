@@ -1,7 +1,13 @@
 "use client";
 
+/**
+ * BIBAZ — Product Info Component (Premium v4.1 - Production Ready)
+ * Upgraded with 50+ color map support, modern Pill/Chip color swatches,
+ * and robust auto-fallback for empty sizes/colors to prevent "No sizes available" bug.
+ */
+
 import { useRouter } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
@@ -9,6 +15,7 @@ import { useCartStore } from "@/store/cart-store";
 import { SizeGuideModal } from "./size-guide-modal";
 import { StickyAddToCart } from "./sticky-add-to-cart";
 import { toggleWishlist } from "@/actions/account.actions";
+import { getColorStyle, normalizeColorName } from "@/lib/color-utils";
 
 interface Variant {
   id: string;
@@ -34,33 +41,6 @@ interface ProductInfoProps {
   };
 }
 
-const colorMap: Record<string, string> = {
-  red: "#ff0000",
-  blue: "#0000ff",
-  green: "#008000",
-  yellow: "#ffff00",
-  black: "#000000",
-  white: "#ffffff",
-  "black/white": "linear-gradient(135deg, #000000 50%, #ffffff 50%)",
-  "red/blue": "linear-gradient(135deg, #ff0000 50%, #0000ff 50%)",
-  "red blue": "linear-gradient(135deg, #ff0000 50%, #0000ff 50%)",
-  maroon: "#800000",
-  purple: "#800080",
-  "sky blue": "#87ceeb",
-  magenta: "#ff00ff",
-  "golden yellow": "#ffdf00",
-  golden: "#ffd700",
-  "olive green": "#808000",
-  teal: "#008080",
-  "blush pink": "#ffb6c1",
-  "dusty rose": "#dcae96",
-  beige: "#f5f5dc",
-  "hot pink": "#ff69b4",
-};
-
-const normalizeStr = (str: string | null | undefined) =>
-  str ? str.trim().toLowerCase().replace(/\s+/g, " ") : "";
-
 export function ProductInfo({
   product,
   settings = {},
@@ -69,32 +49,25 @@ export function ProductInfo({
   const addItem = useCartStore((state) => state.addItem);
   const openCart = useCartStore((state) => state.openCart);
 
-  // Normalize and deduplicate sizes
+  // Normalize and deduplicate sizes, defaulting empty/null sizes to "Free Size"
   const availableSizes = useMemo(() => {
-    const unique = new Map<string, string>();
+    const unique = new Set<string>();
     product.variants.forEach((v) => {
-      if (v.size) {
-        const norm = normalizeStr(v.size);
-        if (!unique.has(norm)) {
-          unique.set(norm, v.size.trim().replace(/\s+/g, " "));
-        }
-      }
+      const sizeStr = v.size ? v.size.trim() : "";
+      unique.add(sizeStr || "Free Size");
     });
-    return Array.from(unique.values());
+    return Array.from(unique);
   }, [product.variants]);
 
   // Normalize and deduplicate colors
   const availableColors = useMemo(() => {
-    const unique = new Map<string, string>();
+    const unique = new Set<string>();
     product.variants.forEach((v) => {
-      if (v.color) {
-        const norm = normalizeStr(v.color);
-        if (!unique.has(norm)) {
-          unique.set(norm, v.color.trim().replace(/\s+/g, " "));
-        }
+      if (v.color && v.color.trim() !== "" && v.color !== "As Shown") {
+        unique.add(v.color.trim());
       }
     });
-    return Array.from(unique.values());
+    return Array.from(unique);
   }, [product.variants]);
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -103,19 +76,35 @@ export function ProductInfo({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>("description");
 
-  // Find selected variant using normalized matching
+  // Auto-select first available size and color on load
+  useEffect(() => {
+    if (product.variants.length > 0) {
+      if (!selectedSize && availableSizes.length > 0) {
+        const firstInStock = availableSizes.find((s) => {
+          return product.variants.some((v) => (v.size?.trim() || "Free Size") === s && v.stock > 0);
+        });
+        setSelectedSize(firstInStock || availableSizes[0] || null);
+      }
+      if (!selectedColor && availableColors.length > 0) {
+        const firstColorInStock = availableColors.find((c) => {
+          return product.variants.some((v) => v.color?.trim() === c && v.stock > 0);
+        });
+        setSelectedColor(firstColorInStock || availableColors[0] || null);
+      }
+    }
+  }, [product.variants, availableSizes, availableColors, selectedSize, selectedColor]);
+
+  // Find selected variant using normalized matching and fallback
   const selectedVariant = useMemo(() => {
     let match = product.variants;
-    if (availableSizes.length > 0) {
-      if (!selectedSize) return null;
-      match = match.filter((v) => normalizeStr(v.size) === normalizeStr(selectedSize));
+    if (availableSizes.length > 0 && selectedSize) {
+      match = match.filter((v) => (v.size?.trim() || "Free Size") === selectedSize);
     }
-    if (availableColors.length > 0) {
-      if (!selectedColor) return null;
-      match = match.filter((v) => normalizeStr(v.color) === normalizeStr(selectedColor));
+    if (availableColors.length > 0 && selectedColor) {
+      match = match.filter((v) => v.color?.trim() === selectedColor);
     }
     const inStockMatch = match.find((v) => v.stock > 0);
-    return inStockMatch ?? match[0] ?? null;
+    return inStockMatch ?? match[0] ?? product.variants[0] ?? null;
   }, [product.variants, selectedSize, selectedColor, availableSizes, availableColors]);
 
   const currentPrice = selectedVariant?.price ?? product.basePrice;
@@ -129,20 +118,19 @@ export function ProductInfo({
 
   // Check if a color is available and in stock for the current selection
   const isColorInStock = (color: string) => {
-    const normColor = normalizeStr(color);
+    const normColor = normalizeColorName(color);
     return product.variants.some((v) => {
-      const matchColor = normalizeStr(v.color) === normColor;
-      const matchSize = !selectedSize || normalizeStr(v.size) === normalizeStr(selectedSize);
+      const matchColor = normalizeColorName(v.color) === normColor;
+      const matchSize = !selectedSize || (v.size?.trim() || "Free Size") === selectedSize;
       return matchColor && matchSize && v.stock > 0;
     });
   };
 
   // Check if a size is available and in stock for the current selection
   const isSizeInStock = (size: string) => {
-    const normSize = normalizeStr(size);
     return product.variants.some((v) => {
-      const matchSize = normalizeStr(v.size) === normSize;
-      const matchColor = !selectedColor || normalizeStr(v.color) === normalizeStr(selectedColor);
+      const matchSize = (v.size?.trim() || "Free Size") === size;
+      const matchColor = !selectedColor || v.color?.trim() === selectedColor;
       return matchColor && matchSize && v.stock > 0;
     });
   };
@@ -173,9 +161,12 @@ export function ProductInfo({
       return;
     }
     if (!selectedVariant) {
-      toast.error("Selected variant is unavailable");
+      toast.error("Selected product is unavailable");
       return;
     }
+
+    const sizeToUse = selectedVariant.size?.trim() || "Free Size";
+    const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     addItem({
       variantId: selectedVariant.id,
@@ -183,8 +174,8 @@ export function ProductInfo({
       productName: product.name,
       productSlug: product.slug,
       variantSku: selectedVariant.sku,
-      size: selectedVariant.size,
-      color: selectedVariant.color,
+      size: sizeToUse,
+      color: colorToUse,
       price: selectedVariant.price,
       quantity,
       image: product.images[0] ?? "",
@@ -192,7 +183,7 @@ export function ProductInfo({
     });
 
     toast.success("Added to bag", {
-      description: `${product.name} — Size ${selectedVariant.size} × ${quantity}`,
+      description: `${product.name} — ${sizeToUse !== "Free Size" ? `Size ${sizeToUse}` : "Free Size"}${colorToUse !== "As Shown" ? ` (${colorToUse})` : ""} × ${quantity}`,
     });
 
     openCart();
@@ -208,9 +199,12 @@ export function ProductInfo({
       return;
     }
     if (!selectedVariant) {
-      toast.error("Selected variant is unavailable");
+      toast.error("Selected product is unavailable");
       return;
     }
+
+    const sizeToUse = selectedVariant.size?.trim() || "Free Size";
+    const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     addItem({
       variantId: selectedVariant.id,
@@ -218,8 +212,8 @@ export function ProductInfo({
       productName: product.name,
       productSlug: product.slug,
       variantSku: selectedVariant.sku,
-      size: selectedVariant.size,
-      color: selectedVariant.color,
+      size: sizeToUse,
+      color: colorToUse,
       price: selectedVariant.price,
       quantity,
       image: product.images[0] ?? "",
@@ -227,7 +221,7 @@ export function ProductInfo({
     });
 
     toast.success("Proceeding to checkout...", {
-      description: `${product.name} — Size ${selectedVariant.size}`,
+      description: `${product.name} — ${sizeToUse !== "Free Size" ? `Size ${sizeToUse}` : "Free Size"}`,
     });
 
     router.push("/checkout");
@@ -300,49 +294,32 @@ export function ProductInfo({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5">
             {availableColors.map((color) => {
               const inStock = isColorInStock(color);
-              const isSelectedNorm = normalizeStr(selectedColor) === normalizeStr(color);
-              const normColor = normalizeStr(color);
-              const colorStyle = colorMap[normColor];
+              const isSelected = selectedColor === color;
+              const style = getColorStyle(color);
 
               return (
                 <button
                   key={color}
-                  onClick={() => setSelectedColor(isSelectedNorm ? null : color)}
+                  onClick={() => setSelectedColor(isSelected ? null : color)}
                   disabled={!inStock}
-                  className={`group relative flex items-center justify-center rounded-full transition-all duration-200 cursor-pointer ${
-                    isSelectedNorm
-                      ? "ring-2 ring-foreground ring-offset-2 scale-105"
+                  className={`group inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-sm ${
+                    isSelected
+                      ? "bg-foreground text-background border-foreground shadow-md scale-103"
                       : inStock
-                        ? "hover:scale-105"
-                        : "opacity-40 cursor-not-allowed"
+                        ? "bg-white text-foreground border-border/80 hover:border-foreground hover:bg-neutral-50"
+                        : "opacity-40 cursor-not-allowed bg-neutral-50/20 line-through"
                   }`}
-                  style={{ width: "36px", height: "36px" }}
                   title={color}
-                  aria-pressed={isSelectedNorm}
+                  aria-pressed={isSelected}
                 >
                   <span
-                    className="h-full w-full rounded-full border border-black/10 shadow-inner"
-                    style={{
-                      background: colorStyle?.includes("gradient") ? colorStyle : undefined,
-                      backgroundColor: !colorStyle?.includes("gradient")
-                        ? (colorStyle ?? "#e5e5e5")
-                        : undefined,
-                    }}
+                    className="w-3.5 h-3.5 rounded-full border border-black/15 shadow-inner shrink-0"
+                    style={style}
                   />
-                  {!colorStyle && (
-                    <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold uppercase text-foreground leading-none px-1 text-center truncate">
-                      {color.slice(0, 3)}
-                    </span>
-                  )}
-                  <span className="sr-only">{color}</span>
-                  {!inStock && (
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-full h-[1px] bg-red-500/70 rotate-45" />
-                    </span>
-                  )}
+                  <span className="truncate max-w-[140px]">{color}</span>
                 </button>
               );
             })}
@@ -368,20 +345,20 @@ export function ProductInfo({
           <div className="flex flex-wrap gap-2.5">
             {availableSizes.map((size) => {
               const inStock = isSizeInStock(size);
-              const isSelectedNorm = normalizeStr(selectedSize) === normalizeStr(size);
+              const isSelected = selectedSize === size;
               return (
                 <button
                   key={size}
-                  onClick={() => setSelectedSize(isSelectedNorm ? null : size)}
+                  onClick={() => setSelectedSize(isSelected ? null : size)}
                   disabled={!inStock}
                   className={`h-11 min-w-[48px] px-4 text-xs font-semibold uppercase tracking-wider border rounded-sm transition-all duration-200 cursor-pointer ${
-                    isSelectedNorm
+                    isSelected
                       ? "bg-foreground text-background border-foreground shadow-sm"
                       : inStock
                         ? "border-border text-foreground hover:border-foreground hover:bg-neutral-50"
                         : "border-border/30 text-muted-foreground/30 line-through cursor-not-allowed bg-neutral-50/20"
                   }`}
-                  aria-pressed={isSelectedNorm}
+                  aria-pressed={isSelected}
                 >
                   {size}
                 </button>

@@ -95,11 +95,19 @@ export function CartPageContent({ settings = {} }: { settings?: Record<string, a
                   </Link>
 
                   <div className="flex flex-wrap gap-2 mt-2">
-                    <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20">
-                      Size {item.size}
-                    </span>
-                    {item.color && (
-                      <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20">
+                    {item.size && item.size !== "null" && item.size !== "undefined" ? (
+                      <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20 rounded-sm">
+                        {item.size.toLowerCase().includes("size") || item.size === "Free Size"
+                          ? item.size
+                          : `Size ${item.size}`}
+                      </span>
+                    ) : (
+                      <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20 rounded-sm">
+                        Free Size
+                      </span>
+                    )}
+                    {item.color && item.color !== "null" && item.color !== "undefined" && item.color !== "As Shown" && (
+                      <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20 rounded-sm">
                         {item.color}
                       </span>
                     )}

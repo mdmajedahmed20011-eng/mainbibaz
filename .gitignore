@@ -48,6 +48,8 @@ Thumbs.db
 
 # Prisma
 prisma/migrations/**/migration_lock.toml
+*.db
+*.db-journal
 
 # Testing
 /coverage
