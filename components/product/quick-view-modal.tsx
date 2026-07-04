@@ -332,11 +332,13 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                   Select Color
                 </p>
-                {selectedColor && (
-                  <span className="text-xs text-muted-foreground font-medium">({selectedColor})</span>
+                {selectedColor ? (
+                  <span className="text-xs text-foreground font-semibold">({selectedColor})</span>
+                ) : (
+                  <span className="text-xs text-muted-foreground font-medium italic">(Select a color)</span>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5 items-center">
                 {availableColors.map((color) => {
                   const isSelected = selectedColor === color;
                   const style = getColorStyle(color);
@@ -350,19 +352,26 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
                         setActiveImageIndex(0);
                       }}
                       disabled={!inStock}
-                      className={`group inline-flex items-center gap-2 h-9 px-3 rounded-full border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-sm ${
+                      className={`group relative w-8 h-8 rounded-full transition-all duration-200 cursor-pointer flex items-center justify-center ${
                         isSelected
-                          ? "bg-foreground text-background border-foreground shadow-md scale-103"
+                          ? "ring-2 ring-foreground ring-offset-2 scale-110 shadow-md border border-black/20 dark:border-white/20"
                           : inStock
-                            ? "bg-white text-foreground border-border/80 hover:border-foreground hover:bg-neutral-50"
-                            : "opacity-40 cursor-not-allowed bg-neutral-50/20 line-through"
+                            ? "hover:scale-105 hover:ring-1 hover:ring-foreground/50 hover:ring-offset-1 border border-black/15 shadow-sm"
+                            : "opacity-30 cursor-not-allowed border border-black/10"
                       }`}
+                      title={color}
+                      aria-label={color}
+                      aria-pressed={isSelected}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-black/15 shadow-inner shrink-0"
+                        className="w-full h-full rounded-full shadow-inner block"
                         style={style}
                       />
-                      <span className="truncate max-w-[120px]">{color}</span>
+                      {!inStock && (
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <span className="w-full h-[1.5px] bg-red-500 rotate-45 transform" />
+                        </span>
+                      )}
                     </button>
                   );
                 })}
