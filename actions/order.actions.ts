@@ -208,7 +208,6 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       // Atomic Checkout Transaction
       const year = new Date().getFullYear();
-      const { redis } = await import("@/lib/redis");
 
       const order = await prisma.$transaction(async (tx) => {
         // 1. Generate unique order number safely (Redis with DB fallback)
@@ -256,15 +255,17 @@ export async function createOrder(data: CreateOrderInput | any) {
         });
 
         // 3. Deduct stock safely (Prevents race conditions)
-        for (const item of items) {
-          const updateRes = await tx.productVariant.updateMany({
-            where: { id: item.variantId, stock: { gte: item.quantity } },
-            data: { stock: { decrement: item.quantity } },
-          });
+        const stockUpdates = await Promise.all(
+          items.map((item) =>
+            tx.productVariant.updateMany({
+              where: { id: item.variantId, stock: { gte: item.quantity } },
+              data: { stock: { decrement: item.quantity } },
+            })
+          )
+        );
 
-          if (updateRes.count === 0) {
-            throw new Error("One or more items in your cart went out of stock during checkout.");
-          }
+        if (stockUpdates.some((res) => res.count === 0)) {
+          throw new Error("One or more items in your cart went out of stock during checkout.");
         }
 
         // 4. Increment coupon usage safely inside transaction
