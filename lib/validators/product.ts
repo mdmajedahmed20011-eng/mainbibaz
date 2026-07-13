@@ -24,6 +24,10 @@ export const createProductSchema = z.object({
   isFeatured: z.boolean().default(false),
   seoTitle: z.string().max(60, "SEO title max 60 characters").optional(),
   seoDesc: z.string().max(160, "SEO description max 160 characters").optional(),
+  specifications: z.array(z.object({
+    label: z.string().min(1, "Label is required"),
+    value: z.string().min(1, "Value is required")
+  })).optional(),
 });
 
 // Update product schema (Admin)

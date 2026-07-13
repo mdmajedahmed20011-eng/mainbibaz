@@ -35,7 +35,7 @@ interface ProductInfoProps {
     basePrice: number;
     compareAtPrice?: number | null;
     variants: Variant[];
-    features: string[];
+    specifications?: { label: string; value: string }[] | null;
     deliveryInfo: string;
     images: string[];
   };
@@ -473,21 +473,25 @@ export function ProductInfo({
           <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>
         </AccordionItem>
 
-        {/* Features / Details */}
-        <AccordionItem
-          title="Details & Care"
-          isOpen={openSection === "details"}
-          onToggle={() => toggleSection("details")}
-        >
-          <ul className="space-y-1.5">
-            {product.features.map((feature, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <span className="mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50 shrink-0" />
-                {feature}
-              </li>
-            ))}
-          </ul>
-        </AccordionItem>
+        {/* Specifications / Details */}
+        {product.specifications && Array.isArray(product.specifications) && product.specifications.length > 0 && (
+          <AccordionItem
+            title="Specifications"
+            isOpen={openSection === "details"}
+            onToggle={() => toggleSection("details")}
+          >
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {product.specifications.map((spec, i) => (
+                <div key={i} className="flex flex-col border-b border-border/50 pb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    {spec.label}
+                  </span>
+                  <span className="text-sm font-medium text-foreground">{spec.value}</span>
+                </div>
+              ))}
+            </div>
+          </AccordionItem>
+        )}
 
         {/* Shipping */}
         <AccordionItem

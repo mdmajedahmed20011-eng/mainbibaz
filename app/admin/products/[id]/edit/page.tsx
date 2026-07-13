@@ -33,6 +33,7 @@ export default async function AdminEditProductPage({
           seoTitle: true,
           seoDesc: true,
           ogImage: true,
+          specifications: true,
           createdAt: true,
           updatedAt: true,
           variants: {
@@ -71,6 +72,7 @@ export default async function AdminEditProductPage({
   // Serialize Decimal fields for client component
   const serializedProduct = {
     ...product,
+    specifications: product.specifications,
     basePrice: Number(product.basePrice),
     compareAtPrice: null,
     variants: product.variants.map((v) => ({

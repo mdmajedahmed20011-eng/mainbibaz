@@ -44,6 +44,7 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDesc, setSeoDesc] = useState("");
   const [selectedCollectionIds, setSelectedCollectionIds] = useState<string[]>([]);
+  const [specifications, setSpecifications] = useState<{label: string, value: string}[]>([]);
 
   // Initial variant
   const [variantSize, setVariantSize] = useState("Free Size");
@@ -73,6 +74,7 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
         isFeatured,
         seoTitle: seoTitle || undefined,
         seoDesc: seoDesc || undefined,
+        specifications: specifications.length > 0 ? specifications.filter(s => s.label.trim() && s.value.trim()) : undefined,
       });
 
       if (!productResult.success || !productResult.product) {
@@ -241,6 +243,58 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
               </div>
             </div>
           )}
+
+          {/* Specifications */}
+          <div className="border-t border-gray-100 pt-4 mt-4">
+            <div className="mb-2 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                Product Specifications (Optional)
+              </label>
+              <button
+                type="button"
+                onClick={() => setSpecifications([...specifications, { label: "", value: "" }])}
+                className="text-xs font-medium text-blue-600 hover:text-blue-700"
+              >
+                + Add Spec
+              </button>
+            </div>
+            <div className="space-y-2">
+              {specifications.map((spec, index) => (
+                <div key={index} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={spec.label}
+                    onChange={(e) => {
+                      const newSpecs = specifications.map((s, i) => i === index ? { ...s, label: e.target.value } : s);
+                      setSpecifications(newSpecs);
+                    }}
+                    placeholder="e.g. Fabric"
+                    className="w-1/3 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={spec.value}
+                    onChange={(e) => {
+                      const newSpecs = specifications.map((s, i) => i === index ? { ...s, value: e.target.value } : s);
+                      setSpecifications(newSpecs);
+                    }}
+                    placeholder="e.g. Crape Silk"
+                    className="flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-400 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSpecifications(specifications.filter((_, i) => i !== index))}
+                    className="text-red-500 hover:text-red-700 px-2 text-lg font-bold"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              {specifications.length === 0 && (
+                <p className="text-xs text-gray-500">No specifications added yet. Add variants like Outfit, Fabric, Body size, etc.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

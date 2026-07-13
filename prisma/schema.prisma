@@ -161,6 +161,7 @@ model Product {
   categoryId     String         @map("category_id")
   status      ProductStatus @default(DRAFT)
   isFeatured  Boolean       @default(false) @map("is_featured")
+  specifications Json?      @map("specifications")
   seoTitle    String?       @map("seo_title")
   seoDesc     String?       @db.Text @map("seo_desc")
   ogImage     String?       @map("og_image")

@@ -16,40 +16,6 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-function getFeatures(categoryName: string): string[] {
-  const features: Record<string, string[]> = {
-    Saree: [
-      "Premium quality fabric",
-      "Beautiful color combination",
-      "Lightweight & comfortable",
-      "Easy to drape",
-      "Blouse piece included",
-    ],
-    "Three Piece": [
-      "Premium embroidered fabric",
-      "Includes kurta, bottom & dupatta",
-      "Comfortable fit",
-      "Machine washable (gentle cycle)",
-      "Available in multiple sizes",
-    ],
-    Boutique: [
-      "Exclusive designer piece",
-      "Premium embroidery work",
-      "Comfortable fit for all-day wear",
-      "High-quality fabric",
-      "Elegant silhouette",
-    ],
-    "Borka & Abaya": [
-      "Premium quality fabric",
-      "Elegant embroidery/detailing",
-      "Comfortable modest wear",
-      "Machine washable (gentle cycle)",
-      "Fluid & graceful silhouette",
-    ],
-  };
-  return features[categoryName] ?? features["Boutique"]!;
-}
-
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const result = await getProductBySlug(slug);
@@ -124,7 +90,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     },
     images,
     variants: mappedVariants,
-    features: getFeatures(product.category?.name || "Uncategorized"),
+    specifications: product.specifications as { label: string; value: string }[] | null,
     deliveryInfo: `Dhaka: ৳${shippingDhaka} (2-3 days) | Outside Dhaka: ৳${shippingOutside} (3-5 days)${freeShippingThreshold > 0 ? ` | Free shipping on orders above ৳${freeShippingThreshold.toLocaleString()}` : ""}`,
   };
 
@@ -157,7 +123,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {/* Related Products */}
-      <RelatedProducts categorySlug={displayProduct.category.slug} />
+      <RelatedProducts categorySlug={displayProduct.category.slug} currentProductId={displayProduct.id} />
 
       {/* JSON-LD Structured Data */}
       <script

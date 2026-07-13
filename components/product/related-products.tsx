@@ -8,51 +8,57 @@
 
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProductCard, type ProductCardProps } from "./product-card";
-
-// Placeholder related products
-const relatedProducts: ProductCardProps[] = [
-  {
-    id: "rel-1",
-    name: "Classic Black Borka — Everyday Elegance",
-    slug: "classic-black-borka-everyday",
-    price: 2200,
-    image: "/images/products/borka/borka 1.jpg",
-    category: "Borka",
-  },
-  {
-    id: "rel-2",
-    name: "Embroidered Borka — Floral Pattern",
-    slug: "embroidered-borka-floral",
-    price: 3100,
-    compareAtPrice: 3500,
-    image: "/images/products/borka/borka 2.jpg",
-    category: "Borka",
-  },
-  {
-    id: "rel-3",
-    name: "Premium Silk Borka — Pearl White",
-    slug: "premium-silk-borka-pearl-white",
-    price: 3800,
-    image: "/images/products/borka/borka 3.jpg",
-    category: "Borka",
-    isNew: true,
-  },
-  {
-    id: "rel-4",
-    name: "Casual Borka — Dusty Rose",
-    slug: "casual-borka-dusty-rose",
-    price: 1950,
-    image: "/images/products/borka/borka 4.jpg",
-    category: "Borka",
-  },
-];
+import { prisma } from "@/lib/db";
 
 interface RelatedProductsProps {
   categorySlug: string;
+  currentProductId?: string;
 }
 
-export function RelatedProducts({ categorySlug }: RelatedProductsProps) {
-  // TODO: Fetch related products from DB based on categorySlug
+export async function RelatedProducts({ categorySlug, currentProductId }: RelatedProductsProps) {
+  const dbProducts = await prisma.product.findMany({
+    where: {
+      category: { slug: categorySlug },
+      status: "ACTIVE",
+      ...(currentProductId ? { id: { not: currentProductId } } : {}),
+    },
+    include: {
+      variants: {
+        select: { price: true, images: true },
+      },
+      category: { select: { name: true } },
+    },
+    take: 4,
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (dbProducts.length === 0) return null;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const relatedProducts: ProductCardProps[] = dbProducts.map((p: any) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const prices = p.variants.map((v: any) => Number(v.price));
+    const minPrice = prices.length > 0 ? Math.min(...prices) : Number(p.basePrice);
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const firstVariant: any = p.variants[0];
+    const variantImages = firstVariant?.images;
+    const image =
+      Array.isArray(variantImages) && variantImages.length > 0
+        ? (variantImages[0] as string)
+        : "/images/products/placeholder.svg";
+
+    return {
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      price: minPrice,
+      image,
+      category: p.category?.name || "Uncategorized",
+      isNew: false,
+    };
+  });
+
   return (
     <section className="mt-16 md:mt-20">
       <SectionHeading
