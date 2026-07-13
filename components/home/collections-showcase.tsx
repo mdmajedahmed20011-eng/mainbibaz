@@ -120,9 +120,9 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
 
         <motion.div
           variants={containerVariants}
-          className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5"
         >
-          {collections.map((collection) => (
+          {collections.slice(0, 4).map((collection) => (
             <motion.div key={collection.title} variants={cardVariants}>
               <Link
                 href={collection.href}
@@ -132,7 +132,7 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
                   src={collection.image}
                   alt={collection.title}
                   className="object-cover transition-transform duration-[1200ms] group-hover:scale-105 group-active:scale-105"
-                  sizes="(max-width: 768px) 50vw, 33vw"
+                  sizes="(max-width: 768px) 50vw, 25vw"
                 />
                 <div className="absolute inset-3 border border-white/10 group-hover:border-white/25 transition-colors pointer-events-none z-10" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
@@ -153,6 +153,16 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
               </Link>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* Explore All Collections Button */}
+        <motion.div variants={headingVariants} className="mt-12 text-center">
+          <Link
+            href="/collections"
+            className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-foreground text-background text-xs uppercase tracking-[0.2em] font-bold rounded-sm hover:bg-accent hover:text-white transition-all duration-300 shadow-md"
+          >
+            Explore All Collections →
+          </Link>
         </motion.div>
       </motion.div>
     </section>

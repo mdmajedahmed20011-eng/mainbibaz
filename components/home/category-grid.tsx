@@ -121,12 +121,12 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           />
         </motion.div>
 
-        {/* Category cards with staggered animation — ALL categories */}
+        {/* Category cards with staggered animation — Top 4 categories */}
         <motion.div
           variants={containerVariants}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5"
         >
-          {categories.map((category) => (
+          {categories.slice(0, 4).map((category) => (
             <motion.div key={category.slug} variants={cardVariants}>
               <Link
                 href={`/collections/${category.slug}`}
@@ -154,6 +154,16 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
               </Link>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* Visit All Categories Button */}
+        <motion.div variants={headingVariants} className="mt-12 text-center">
+          <Link
+            href="/collections"
+            className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-foreground text-background text-xs uppercase tracking-[0.2em] font-bold rounded-sm hover:bg-accent hover:text-white transition-all duration-300 shadow-md"
+          >
+            Visit All Categories →
+          </Link>
         </motion.div>
       </motion.div>
     </section>
