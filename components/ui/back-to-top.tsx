@@ -45,7 +45,7 @@ export function BackToTop() {
           exit={{ opacity: 0, scale: 0.8 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           onClick={scrollToTop}
-          className="fixed bottom-20 md:bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-border/30 text-foreground hover:bg-neutral-50 transition-colors group cursor-pointer"
+          className="fixed bottom-24 md:bottom-12 left-6 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 backdrop-blur-md shadow-lg border border-border/30 text-foreground hover:bg-neutral-50 transition-colors group cursor-pointer"
           aria-label="Back to top"
         >
           {/* SVG Progress Ring */}

@@ -105,16 +105,16 @@ export function FloatingChat({
           {/* Main Toggle Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.25)] border-[1.5px] border-[#c9a96e]/30 z-[100] transition-all duration-400 ease-out ${
+            className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.25)] border-[1.5px] border-white/20 z-[100] transition-all duration-400 ease-out ${
               isOpen 
-                ? "bg-[#1a1a1a] text-[#c9a96e] rotate-180" 
-                : "bg-[#252525] text-[#c9a96e] hover:scale-105 hover:bg-[#1a1a1a] hover:border-[#c9a96e]/60 hover:shadow-[0_8px_30px_rgba(201,169,110,0.25)]"
+                ? "bg-[#1a1a1a] text-white rotate-180" 
+                : "bg-[#252525] text-white hover:scale-105 hover:bg-[#1a1a1a] hover:border-white/40 hover:shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
             }`}
             aria-label="Toggle contact menu"
           >
             {/* Very subtle background pulse behind the button to draw attention without being messy */}
             {!isOpen && (
-              <div className="absolute inset-0 rounded-full bg-[#c9a96e] opacity-20 animate-ping pointer-events-none" style={{ animationDuration: '3s' }} />
+              <div className="absolute inset-0 rounded-full bg-white opacity-10 animate-ping pointer-events-none" style={{ animationDuration: '3s' }} />
             )}
             
             <AnimatePresence mode="wait">
