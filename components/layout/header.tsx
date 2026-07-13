@@ -136,18 +136,22 @@ export function Header({ settings = {} }: { settings?: Record<string, unknown> }
   const freeShippingThreshold = Number(settings.free_shipping_threshold || 0);
   const announcementText =
     freeShippingThreshold > 0
-      ? `Free delivery on orders above ৳${freeShippingThreshold.toLocaleString()} | Cash on Delivery available`
-      : "Free delivery on orders above ৳10,000 | Cash on Delivery available";
+      ? `Complimentary Luxury Express Delivery on orders above ৳${freeShippingThreshold.toLocaleString()} | Nationwide Cash on Delivery`
+      : "Complimentary Luxury Express Delivery on orders above ৳10,000 | Nationwide Cash on Delivery";
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80 transition-shadow duration-300">
-      {/* Announcement Bar — subtle */}
+    <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80 border-b border-[#e8e6e1] shadow-sm transition-all duration-300">
+      {/* Editorial Announcement Bar */}
       {showAnnouncement && (
-        <div className="bg-foreground text-background text-center text-[11px] tracking-wide py-2 px-4 relative">
-          <p>{announcementText}</p>
+        <div className="bg-[#0f0e0d] text-[#e8ce9e] border-b border-[#c9a96e]/25 text-center text-[10.5px] font-semibold tracking-[0.18em] uppercase py-2.5 px-4 relative">
+          <p className="flex items-center justify-center gap-2">
+            <span className="text-[#c9a96e]">✦</span>
+            <span>{announcementText}</span>
+            <span className="text-[#c9a96e]">✦</span>
+          </p>
           <button
             onClick={dismissAnnouncement}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-background/80 hover:text-background transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#e8ce9e]/70 hover:text-[#e8ce9e] transition-colors p-1"
             aria-label="Close announcement"
           >
             <X className="h-3.5 w-3.5" />
@@ -155,29 +159,29 @@ export function Header({ settings = {} }: { settings?: Record<string, unknown> }
         </div>
       )}
 
-      {/* Main Header — 64px */}
-      <div className="border-b border-border/60 relative">
-        <div className="container mx-auto px-6 md:px-8 static">
-          <div className="flex h-16 items-center justify-between">
-            {/* Left: Mobile menu + Logo */}
-            <div className="flex items-center gap-4">
+      {/* Main Luxury Header — 72px */}
+      <div className="relative">
+        <div className="container mx-auto px-6 md:px-12 static">
+          <div className="flex h-[72px] items-center justify-between">
+            {/* Left: Mobile menu + Brand Logo */}
+            <div className="flex items-center gap-5">
               <MobileNav links={navLinks} />
-              <Link href="/" className="flex items-center">
+              <Link href="/" className="flex items-center group">
                 <Image
                   src={
                     (settings.store_logo as string) ||
                     "/images/logo/348254398_927747708509948_4192295653740697805_n.jpg"
                   }
                   alt="BIBAZ"
-                  width={36}
-                  height={36}
-                  className="h-9 w-auto"
+                  width={42}
+                  height={42}
+                  className="h-10 w-auto group-hover:scale-105 transition-transform duration-300"
                 />
               </Link>
             </div>
 
-            {/* Center: Desktop Navigation with Mega Menu */}
-            <nav className="hidden lg:flex items-center gap-8 static" aria-label="Main navigation">
+            {/* Center: Haute-Couture Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-9 static" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const hasMegaMenu = link.label in megaMenuData;
                 const menu = megaMenuData[link.label];
@@ -193,7 +197,7 @@ export function Header({ settings = {} }: { settings?: Record<string, unknown> }
                     key={link.href}
                     href={link.href}
                     prefetch={true}
-                    className="text-[13px] font-medium text-foreground/70 tracking-[0.02em] hover:text-foreground py-6 block transition-colors relative after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-accent after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300"
+                    className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-[#0f0e0d]/80 hover:text-[#c9a96e] py-6 block transition-colors relative after:absolute after:bottom-1.5 after:left-0 after:w-full after:h-[1.5px] after:bg-[#c9a96e] after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300"
                   >
                     {link.label}
                   </Link>
@@ -202,15 +206,15 @@ export function Header({ settings = {} }: { settings?: Record<string, unknown> }
             </nav>
 
             {/* Right: Search + Cart + User */}
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-1.5">
               <SearchBar />
               <CartButton />
               <Link
                 href="/account"
-                className="flex items-center justify-center size-10 text-foreground/60 hover:text-foreground transition-colors"
+                className="flex items-center justify-center size-10 rounded-full text-[#0f0e0d]/70 hover:text-[#0f0e0d] hover:bg-[#f9f7f2] transition-all"
                 aria-label="My account"
               >
-                <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <User className="h-5 w-5" strokeWidth={1.5} />
               </Link>
             </div>
           </div>

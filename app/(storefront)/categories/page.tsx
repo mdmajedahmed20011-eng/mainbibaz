@@ -31,32 +31,32 @@ export default async function CategoriesPage() {
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
         <Breadcrumb items={[{ label: "All Categories" }]} />
 
-        {/* Header */}
-        <div className="mt-8 mb-12 text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-[#b8935a] uppercase mb-3">
-            SHOP BY CATEGORY
-          </p>
-          <h1 className="text-4xl md:text-5xl font-serif font-light tracking-wide text-[#1a1a1a]">
+        {/* Luxury Haute-Couture Header */}
+        <div className="mt-10 mb-14 text-center">
+          <span className="inline-block px-3.5 py-1 rounded-full border border-[#c9a96e]/50 bg-[#c9a96e]/10 text-[#0f0e0d] text-[10px] uppercase tracking-[0.28em] font-bold mb-4">
+            ✦ SHOP ATELIER CATEGORIES ✦
+          </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#0f0e0d] font-heading">
             All Categories
           </h1>
-          <div className="w-16 h-0.5 bg-[#b8935a] mx-auto mt-4" />
-          <p className="text-[#666] mt-4 text-base">
-            Explore our complete range of categories curated for every occasion
+          <div className="w-20 h-[2px] bg-[#c9a96e] mx-auto mt-5" />
+          <p className="text-neutral-600 mt-4 text-sm md:text-base max-w-xl mx-auto font-sans">
+            Explore our complete range of categories curated for bridal trousseau, festive celebrations, and everyday luxury.
           </p>
         </div>
 
         {/* Categories Grid */}
         {categories.length === 0 ? (
           <div className="text-center py-20 text-[#999]">
-            <p className="text-lg">No categories found.</p>
+            <p className="text-lg font-heading">No categories found.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-8 mb-24">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/collections/${cat.slug}`}
-                className="group relative overflow-hidden rounded-sm shadow-sm hover:shadow-xl transition-all duration-500 aspect-[3/4] bg-neutral-100 block"
+                className="group relative overflow-hidden rounded-sm shadow-luxury hover:shadow-gold-glow transition-all duration-500 aspect-[3/4] bg-neutral-900 block border border-[#e8e6e1]/40"
               >
                 <Image
                   src={
@@ -66,19 +66,19 @@ export default async function CategoriesPage() {
                   alt={cat.name}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover group-hover:scale-110 transition-transform duration-[1200ms]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                <div className="absolute inset-3 border border-white/10 group-hover:border-white/25 transition-colors pointer-events-none z-10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                <div className="absolute inset-3.5 border border-[#c9a96e]/25 group-hover:border-[#c9a96e]/70 transition-all duration-500 pointer-events-none z-10" />
 
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 z-20">
-                  <span className="text-[10px] tracking-widest text-[#b8935a] uppercase font-bold block mb-1">
-                    {cat._count.products} Products
+                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7 z-20">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#c9a96e]/20 border border-[#c9a96e]/40 text-[#e8ce9e] text-[9.5px] uppercase tracking-[0.24em] font-bold mb-2.5">
+                    ✦ {cat._count.products} Products
                   </span>
-                  <h2 className="text-lg md:text-xl font-serif text-white group-hover:text-[#b8935a] transition-colors">
+                  <h2 className="text-xl md:text-2xl font-bold font-heading text-white group-hover:text-[#e8ce9e] transition-colors">
                     {cat.name}
                   </h2>
-                  <span className="text-[11px] text-white/80 uppercase tracking-wider font-semibold mt-2 inline-block group-hover:translate-x-1 transition-transform">
+                  <span className="text-[11px] text-[#e8ce9e] uppercase tracking-[0.16em] font-bold mt-3 inline-flex items-center gap-1.5 group-hover:translate-x-1.5 transition-transform">
                     Explore Category →
                   </span>
                 </div>

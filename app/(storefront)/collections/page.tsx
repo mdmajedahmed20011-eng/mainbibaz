@@ -74,49 +74,49 @@ export default async function CollectionsPage() {
       <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
         <Breadcrumb items={[{ label: "All Collections" }]} />
 
-        {/* Header */}
-        <div className="mt-8 mb-12 text-center">
-          <p className="text-xs font-semibold tracking-[0.25em] text-[#b8935a] uppercase mb-3">
-            ATELIER EDITIONS
-          </p>
-          <h1 className="text-4xl md:text-5xl font-serif font-light tracking-wide text-[#1a1a1a]">
+        {/* Luxury Haute-Couture Header */}
+        <div className="mt-10 mb-14 text-center">
+          <span className="inline-block px-3.5 py-1 rounded-full border border-[#c9a96e]/50 bg-[#c9a96e]/10 text-[#0f0e0d] text-[10px] uppercase tracking-[0.28em] font-bold mb-4">
+            ✦ EXCLUSIVE ATELIER EDITIONS ✦
+          </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#0f0e0d] font-heading">
             All Collections
           </h1>
-          <div className="w-16 h-0.5 bg-[#b8935a] mx-auto mt-4" />
-          <p className="text-[#666] mt-4 text-base">
-            Discover our curated seasonal edits and signature design series
+          <div className="w-20 h-[2px] bg-[#c9a96e] mx-auto mt-5" />
+          <p className="text-neutral-600 mt-4 text-sm md:text-base max-w-xl mx-auto font-sans">
+            Discover our curated seasonal edits, haute-couture bridal trousseau series, and luxury everyday silhouettes.
           </p>
         </div>
 
         {/* Curated Collections Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 md:gap-9 mb-24">
           {curatedCollections.map((col) => (
             <Link
               key={col.title}
               href={col.href}
-              className="group relative overflow-hidden rounded-sm shadow-sm hover:shadow-xl transition-all duration-500 aspect-[4/5] bg-neutral-100 block"
+              className="group relative overflow-hidden rounded-sm shadow-luxury hover:shadow-gold-glow transition-all duration-500 aspect-[4/5] bg-neutral-900 block border border-[#e8e6e1]/40"
             >
               <Image
                 src={col.image}
                 alt={col.title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
+                className="object-cover group-hover:scale-110 transition-transform duration-[1200ms]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-              <div className="absolute inset-3 border border-white/10 group-hover:border-white/25 transition-colors pointer-events-none z-10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="absolute inset-3.5 border border-[#c9a96e]/25 group-hover:border-[#c9a96e]/70 transition-all duration-500 pointer-events-none z-10" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7 z-20">
-                <span className="text-[10px] tracking-widest text-[#b8935a] uppercase font-bold block mb-1.5">
-                  {col.tag}
+              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 z-20">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#c9a96e]/20 border border-[#c9a96e]/40 text-[#e8ce9e] text-[9.5px] uppercase tracking-[0.24em] font-bold mb-2.5">
+                  ✦ {col.tag}
                 </span>
-                <h2 className="text-xl md:text-2xl font-serif text-white group-hover:text-[#b8935a] transition-colors">
+                <h2 className="text-2xl md:text-3xl font-bold font-heading text-white group-hover:text-[#e8ce9e] transition-colors">
                   {col.title}
                 </h2>
-                <p className="text-xs text-white/75 mt-1.5 line-clamp-2">
+                <p className="text-xs md:text-sm text-neutral-300 mt-2 line-clamp-2 leading-relaxed">
                   {col.desc}
                 </p>
-                <span className="text-[11px] text-white uppercase tracking-wider font-semibold mt-3 inline-block group-hover:translate-x-1 transition-transform">
+                <span className="text-[11px] text-[#e8ce9e] uppercase tracking-[0.16em] font-bold mt-4 inline-flex items-center gap-1.5 group-hover:translate-x-1.5 transition-transform">
                   Explore Collection →
                 </span>
               </div>

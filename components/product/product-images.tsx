@@ -56,8 +56,8 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
                 onClick={() => setSelectedIndex(index)}
                 className={`relative w-full aspect-[3/4] overflow-hidden bg-neutral-100 transition-all duration-300 rounded-sm cursor-pointer ${
                   selectedIndex === index
-                    ? "ring-1.5 ring-accent ring-offset-1 opacity-100"
-                    : "opacity-60 hover:opacity-100 border border-neutral-200/40"
+                    ? "ring-2 ring-[#c9a96e] ring-offset-2 ring-offset-white opacity-100 shadow-sm scale-[1.02]"
+                    : "opacity-60 hover:opacity-100 border border-neutral-200/60"
                 }`}
                 aria-label={`View image ${index + 1}`}
               >
@@ -76,21 +76,22 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
         {/* 2. Main Large Image Display Card */}
         <div 
           onClick={() => setIsLightboxOpen(true)}
-          className="flex-1 relative aspect-[3/4] overflow-hidden bg-[#faf9f6] cursor-zoom-in group shadow-sm rounded-sm"
+          className="flex-1 relative aspect-[3/4] overflow-hidden bg-[#f9f7f2] cursor-zoom-in group shadow-luxury hover:shadow-gold-glow border border-[#e8e6e1] rounded-sm transition-all duration-300"
         >
           <Image
             src={selectedImage}
             alt={`${productName} - Main image view`}
             fill
             sizes="(max-width: 1024px) 100vw, 55vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.08]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
             priority
           />
           
           {/* Subtle gold lighting overlay and hover zoom icon */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(201,169,110,0.05),transparent_40%)]" />
-          <div className="absolute bottom-4 right-4 bg-white/80 backdrop-blur-sm p-2 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-            <Maximize2 className="h-4 w-4 text-foreground/75" strokeWidth={1.5} />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(201,169,110,0.08),transparent_50%)] pointer-events-none" />
+          <div className="absolute bottom-4 right-4 bg-[#0f0e0d]/80 backdrop-blur-md px-3.5 py-2 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 flex items-center gap-2 text-[#e8ce9e] text-xs font-bold uppercase tracking-widest">
+            <span>Expand</span>
+            <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
           </div>
         </div>
 

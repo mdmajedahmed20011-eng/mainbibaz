@@ -78,27 +78,20 @@ export function NewArrivalsGrid({ products }: NewArrivalsGridProps) {
           className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-16 gap-4"
         >
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <motion.span
-                initial={{ width: 0 }}
-                whileInView={{ width: 24 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="h-[2px] bg-accent"
-              />
-              <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-bold">
-                JUST RELEASED
-              </p>
+            <div className="flex items-center gap-3 mb-3">
+              <span className="inline-block px-3 py-1 rounded-full border border-[#c9a96e]/50 bg-[#c9a96e]/10 text-[#0f0e0d] text-[10px] uppercase tracking-[0.26em] font-bold">
+                ✦ JUST RELEASED ATELIER DROP ✦
+              </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-[38px] font-bold tracking-tight text-foreground font-heading">
+            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-[#0f0e0d] font-heading">
               New Arrivals
             </h2>
           </div>
           <Link
             href="/collections/new-arrivals"
-            className="text-xs font-bold uppercase tracking-[0.2em] text-foreground border-b border-accent hover:border-foreground pb-1.5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            className="text-xs font-bold uppercase tracking-[0.22em] text-[#0f0e0d] border-b-2 border-[#c9a96e] hover:border-[#0f0e0d] pb-1.5 transition-colors inline-flex items-center gap-2 cursor-pointer group/link"
           >
-            Browse All Items <ArrowUpRight className="h-3.5 w-3.5" />
+            Browse All Items <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 text-[#c9a96e] group-hover/link:text-[#0f0e0d]" />
           </Link>
         </motion.div>
 

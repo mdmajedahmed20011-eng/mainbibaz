@@ -14,20 +14,20 @@
    THEME — Premium Color System
    ═══════════════════════════════════════════ */
 @theme inline {
-  --color-primary: #1a1a1a;
+  --color-primary: #0f0e0d;
   --color-primary-foreground: #ffffff;
   --color-secondary: #6b7280;
   --color-secondary-foreground: #ffffff;
   --color-accent: #c9a96e;
-  --color-accent-foreground: #1a1a1a;
-  --color-accent-light: #f5efe6;
+  --color-accent-foreground: #0f0e0d;
+  --color-accent-light: #f7f3eb;
   --color-background: #ffffff;
-  --color-foreground: #1a1a1a;
-  --color-surface: #fafafa;
-  --color-surface-warm: #f8f5f0;
-  --color-muted: #f5f5f5;
+  --color-foreground: #0f0e0d;
+  --color-surface: #faf9f6;
+  --color-surface-warm: #f9f7f2;
+  --color-muted: #f5f5f3;
   --color-muted-foreground: #6b7280;
-  --color-border: #e8e8e8;
+  --color-border: #e8e6e1;
   --color-destructive: #dc2626;
   --color-success: #16a34a;
   --color-warning: #f59e0b;
@@ -634,4 +634,52 @@ body {
   .scrollbar-hide::-webkit-scrollbar {
     display: none; /* Chrome, Safari and Opera */
   }
+
+  /* Haute-Couture Luxury Shadows & Elevation */
+  .shadow-luxury {
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 4px 12px -4px rgba(0, 0, 0, 0.04);
+  }
+  .shadow-luxury-lg {
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.12), 0 8px 20px -8px rgba(0, 0, 0, 0.06);
+  }
+  .shadow-gold-glow {
+    box-shadow: 0 8px 25px -6px rgba(201, 169, 110, 0.35);
+  }
+  .shadow-gold-glow-lg {
+    box-shadow: 0 12px 35px -8px rgba(201, 169, 110, 0.48);
+  }
+
+  /* Champagne & Metallic Gold Gradients */
+  .bg-gradient-gold {
+    background: linear-gradient(135deg, #dfc086 0%, #c9a96e 50%, #ad8a4d 100%);
+  }
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #e8ce9e 0%, #c9a96e 50%, #9e7d44 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .border-gold-subtle {
+    border-color: rgba(201, 169, 110, 0.3);
+  }
+
+  /* Shimmer Shine effect for Luxury CTAs */
+  @keyframes goldShimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  .animate-gold-shimmer {
+    background: linear-gradient(90deg, #1a1a1a 0%, #2a2218 50%, #1a1a1a 100%);
+    background-size: 200% 100%;
+    animation: goldShimmer 6s infinite linear;
+  }
+}
+
+/* Editorial Selection Styling */
+::selection {
+  background-color: #c9a96e;
+  color: #1a1a1a;
 }

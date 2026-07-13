@@ -139,27 +139,27 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                       : "opacity-0 translate-y-8"
                   }`}
                 >
-                  {/* Overline with animated line */}
-                  <div className="flex items-center gap-2 mb-4">
+                  {/* Overline with animated gold badge */}
+                  <div className="flex items-center gap-3 mb-5">
                     <span
-                      className={`h-[1px] bg-accent transition-all duration-700 delay-500 ${
-                        isActive && heroReady ? "w-8" : "w-0"
+                      className={`h-[1.5px] bg-[#c9a96e] transition-all duration-700 delay-500 ${
+                        isActive && heroReady ? "w-10" : "w-0"
                       }`}
                     />
-                    <p
-                      className={`text-[10px] md:text-xs uppercase tracking-[0.3em] text-accent font-bold transition-all duration-700 delay-500 ${
+                    <span
+                      className={`inline-block px-3.5 py-1 rounded-full border border-[#c9a96e]/50 bg-[#0f0e0d]/60 backdrop-blur-md text-[#e8ce9e] text-[10px] md:text-xs uppercase tracking-[0.28em] font-bold transition-all duration-700 delay-500 shadow-sm ${
                         isActive && heroReady
                           ? "opacity-100 translate-x-0"
                           : "opacity-0 -translate-x-4"
                       }`}
                     >
-                      {slide.overline}
-                    </p>
+                      ✦ {slide.overline} ✦
+                    </span>
                   </div>
 
                   {/* Title */}
                   <h1
-                    className={`text-[32px] sm:text-[44px] md:text-[56px] lg:text-[68px] font-bold text-white leading-[1.05] tracking-tight mb-5 font-heading transition-all duration-[800ms] delay-[400ms] ${
+                    className={`text-[34px] sm:text-[48px] md:text-[60px] lg:text-[72px] font-bold text-white leading-[1.04] tracking-tight mb-5 font-heading drop-shadow-md transition-all duration-[800ms] delay-[400ms] ${
                       isActive && heroReady
                         ? "opacity-100 translate-y-0"
                         : "opacity-0 translate-y-6"
@@ -169,7 +169,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   </h1>
 
                   <p
-                    className={`text-xs sm:text-sm md:text-base text-neutral-200 max-w-md leading-relaxed mb-8 md:mb-10 font-medium font-sans transition-all duration-[800ms] delay-[600ms] ${
+                    className={`text-xs sm:text-sm md:text-base text-neutral-200 max-w-lg leading-relaxed mb-8 md:mb-10 font-medium font-sans transition-all duration-[800ms] delay-[600ms] ${
                       isActive && heroReady
                         ? "opacity-100 translate-y-0"
                         : "opacity-0 translate-y-4"
@@ -187,10 +187,10 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   >
                     <Link
                       href={slide.link}
-                      className="inline-flex items-center justify-center gap-2 h-12 md:h-13 px-8 bg-white hover:bg-neutral-100 text-black text-xs font-bold uppercase tracking-[0.15em] transition-all rounded-sm shadow-lg hover:shadow-xl active:scale-[0.97] group/btn cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 h-13 md:h-14 px-9 bg-white hover:bg-[#e8ce9e] text-[#0f0e0d] text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 rounded-sm shadow-luxury hover:shadow-gold-glow active:scale-[0.98] group/btn cursor-pointer border border-white/20"
                     >
                       Shop Collection
-                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                     </Link>
                   </div>
                 </div>

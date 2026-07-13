@@ -29,42 +29,44 @@ const helpLinks = [
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function Footer({ settings = {} }: { settings?: Record<string, any> }) {
   return (
-    <footer className="bg-[#fafafa] border-t border-border/50">
-      {/* 1. Global Integrated Newsletter Section — Dark, Editorial */}
-      <div className="bg-foreground text-background py-14 md:py-16">
-        <div className="container mx-auto px-6 md:px-8">
-          <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-2 text-center md:text-left">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold">
-                Join the World of BIBAZ
-              </p>
-              <h3 className="text-xl md:text-2xl font-bold tracking-tight text-white font-heading">
+    <footer className="bg-[#faf9f6] border-t border-[#e8e6e1]">
+      {/* 1. Global Haute-Couture Integrated Newsletter Section */}
+      <div className="bg-[#0f0e0d] text-white py-16 md:py-20 border-y border-[#c9a96e]/30 relative overflow-hidden">
+        {/* Subtle gold radial glow background */}
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-48 bg-[#c9a96e]/10 blur-3xl pointer-events-none rounded-full" />
+
+        <div className="container mx-auto px-6 md:px-12 relative z-10">
+          <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
+            <div className="space-y-3 text-center md:text-left max-w-lg">
+              <span className="inline-block px-3 py-1 rounded-full border border-[#c9a96e]/40 bg-[#c9a96e]/10 text-[#e8ce9e] text-[9.5px] uppercase tracking-[0.28em] font-bold">
+                PRIVATE ATELIER CIRCLE
+              </span>
+              <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white font-heading">
                 Subscribe for Exclusive Access
               </h3>
-              <p className="text-xs text-neutral-400 max-w-sm leading-relaxed">
-                Be the first to discover new arrivals, designer edits, and private seasonal
-                promotions.
+              <p className="text-xs md:text-sm text-neutral-300 leading-relaxed font-sans">
+                Be the first to experience new seasonal drops, limited-edition bridal trousseau edits, and private VIP previews.
               </p>
             </div>
 
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                alert("Thank you for subscribing to our newsletter!");
+                alert("Thank you for subscribing to the BIBAZ Atelier Circle!");
               }}
-              className="w-full md:w-auto flex flex-col sm:flex-row gap-3 items-stretch max-w-md"
+              className="w-full md:w-auto flex flex-col sm:flex-row gap-3 items-stretch max-w-md shrink-0"
             >
               <input
                 type="email"
                 required
                 placeholder="Enter your email address"
-                className="h-11 px-4 bg-neutral-800 border border-neutral-700 text-white text-xs placeholder:text-neutral-500 rounded-md focus:outline-none focus:border-accent w-full sm:w-64 transition-colors"
+                className="h-12 px-5 bg-neutral-900/90 border border-neutral-700/80 text-white text-xs placeholder:text-neutral-500 rounded-sm focus:outline-none focus:border-[#c9a96e] w-full sm:w-72 transition-colors"
               />
               <button
                 type="submit"
-                className="h-11 px-6 bg-white hover:bg-neutral-100 text-black text-xs font-semibold uppercase tracking-[0.1em] rounded-md transition-all active:scale-[0.98]"
+                className="h-12 px-7 bg-gradient-gold hover:opacity-95 text-[#0f0e0d] text-xs font-bold uppercase tracking-[0.16em] rounded-sm transition-all shadow-gold-glow active:scale-[0.98] cursor-pointer"
               >
-                Subscribe
+                Join Now
               </button>
             </form>
           </div>

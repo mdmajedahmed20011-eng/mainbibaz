@@ -126,28 +126,28 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
             <motion.div key={collection.title} variants={cardVariants}>
               <Link
                 href={collection.href}
-                className="group relative overflow-hidden rounded-sm aspect-[4/5] shadow-sm bg-neutral-100 block"
+                className="group relative overflow-hidden rounded-sm aspect-[3/4] shadow-luxury hover:shadow-gold-glow bg-neutral-900 block border border-[#e8e6e1]/30 transition-all duration-500"
               >
                 <ImageWithSkeleton
                   src={collection.image}
                   alt={collection.title}
-                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-105 group-active:scale-105"
+                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-110 group-active:scale-105"
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />
-                <div className="absolute inset-3 border border-white/10 group-hover:border-white/25 transition-colors pointer-events-none z-10" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 z-20">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-accent font-bold mb-1.5">
-                    {collection.tag}
-                  </p>
-                  <h3 className="text-white text-sm md:text-lg font-bold tracking-tight">
+                <div className="absolute inset-3.5 border border-[#c9a96e]/25 group-hover:border-[#c9a96e]/70 transition-all duration-500 pointer-events-none z-10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 z-20">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#c9a96e]/20 border border-[#c9a96e]/40 text-[#e8ce9e] text-[9px] uppercase tracking-[0.24em] font-bold mb-2">
+                    ✦ {collection.tag}
+                  </span>
+                  <h3 className="text-white text-base md:text-xl font-bold tracking-tight font-heading">
                     {collection.title}
                   </h3>
-                  <div className="mt-2 flex items-center gap-1.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-300">
-                    <span className="text-[10px] text-white/80 uppercase tracking-wider font-bold font-sans">
-                      Shop Now
+                  <div className="mt-2.5 flex items-center gap-1.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-300">
+                    <span className="text-[10.5px] text-[#e8ce9e] uppercase tracking-[0.16em] font-bold font-sans">
+                      Explore Collection
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-white/80" />
+                    <ArrowUpRight className="h-4 w-4 text-[#e8ce9e]" />
                   </div>
                 </div>
               </Link>
@@ -155,11 +155,11 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
           ))}
         </motion.div>
 
-        {/* Explore All Collections Button */}
-        <div className="mt-10 md:mt-14 text-center">
+        {/* Haute-Couture Explore All Collections Button */}
+        <div className="mt-12 md:mt-16 text-center">
           <Link
             href="/collections"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#1a1a1a] text-white text-xs uppercase tracking-[0.25em] font-bold rounded-sm hover:bg-accent hover:text-white transition-all duration-300 shadow-lg border border-black/10"
+            className="inline-flex items-center justify-center gap-3 px-10 py-4.5 bg-[#0f0e0d] text-[#e8ce9e] text-xs uppercase tracking-[0.24em] font-bold rounded-sm hover:bg-gradient-gold hover:text-[#0f0e0d] transition-all duration-300 shadow-luxury hover:shadow-gold-glow border border-[#c9a96e]/30 active:scale-[0.98]"
           >
             Explore All Collections →
           </Link>

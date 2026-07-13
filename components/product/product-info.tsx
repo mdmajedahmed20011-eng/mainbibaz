@@ -473,31 +473,31 @@ export function ProductInfo({
           </div>
         </div>
 
-        {/* Add to Bag & Buy Now Actions */}
-        <div className="flex gap-3">
+        {/* Haute-Couture Add to Bag & Buy Now Actions */}
+        <div className="flex gap-3.5">
           <button
             onClick={handleAddToCart}
             disabled={buttonDisabled}
-            className={`flex-1 flex items-center justify-center gap-2 h-12 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 rounded-sm cursor-pointer active:scale-[0.98] ${
+            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
               buttonDisabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-600 font-bold opacity-100 cursor-not-allowed"
-                : "bg-foreground hover:bg-neutral-800 text-background"
+                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury hover:shadow-gold-glow"
             }`}
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
             {getButtonLabel()}
           </button>
 
           <button
             onClick={handleBuyNow}
             disabled={buttonDisabled}
-            className={`flex-1 flex items-center justify-center gap-2 h-12 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 rounded-sm cursor-pointer shadow-sm active:scale-[0.98] ${
+            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
               buttonDisabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-600 font-bold opacity-100 cursor-not-allowed"
-                : "bg-[#b33a3a] hover:bg-[#9c2f2f] text-white"
+                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
             }`}
           >
-            {!isSelectionComplete ? getButtonLabel() : "BUY NOW"}
+            {!isSelectionComplete ? getButtonLabel() : "✦ BUY NOW"}
           </button>
 
           {/* Wishlist */}

@@ -52,31 +52,31 @@ export function TrustBadges() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="bg-surface-warm border-y border-accent/15 py-12 md:py-16">
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+    <section ref={sectionRef} className="bg-[#f9f7f2] border-y border-[#c9a96e]/25 py-14 md:py-18 relative">
+      <div className="container mx-auto px-6 md:px-12">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
           {badges.map((badge, i) => (
             <div
               key={badge.title}
-              className={`group flex flex-col items-center text-center gap-4 p-5 md:p-6 rounded-sm bg-white border border-accent/10 shadow-[0_4px_20px_rgba(201,169,110,0.02)] transition-all duration-500 hover:shadow-[0_8px_30px_rgba(201,169,110,0.08)] hover:border-accent/40 hover:-translate-y-1 ${
+              className={`group flex flex-col items-center text-center gap-4.5 p-6 md:p-7 rounded-sm bg-white border border-[#e8e6e1] shadow-luxury transition-all duration-500 hover:shadow-gold-glow hover:border-[#c9a96e]/60 hover:-translate-y-1.5 ${
                 isVisible
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-6 scale-[0.98]"
               }`}
               style={{
-                transitionDelay: isVisible ? `${i * 80}ms` : "0ms",
+                transitionDelay: isVisible ? `${i * 85}ms` : "0ms",
               }}
             >
               {/* Circular Gold Icon Wrapper */}
-              <div className="flex items-center justify-center size-12 md:size-13 rounded-full bg-accent-light text-accent transition-all duration-500 group-hover:bg-accent group-hover:text-white shadow-sm scale-100 group-hover:scale-105">
-                <badge.icon className="h-5.5 w-5.5 md:h-6 md:w-6 stroke-[1.25]" />
+              <div className="flex items-center justify-center size-14 md:size-15 rounded-full bg-[#f7f3eb] text-[#c9a96e] transition-all duration-500 group-hover:bg-[#0f0e0d] group-hover:text-[#e8ce9e] shadow-sm scale-100 group-hover:scale-110">
+                <badge.icon className="h-6 w-6 md:h-6.5 md:w-6.5 stroke-[1.3]" />
               </div>
 
-              <div className="space-y-1">
-                <p className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.15em] text-foreground font-sans">
+              <div className="space-y-1.5">
+                <p className="text-[11px] md:text-xs font-bold uppercase tracking-[0.18em] text-[#0f0e0d] font-sans">
                   {badge.title}
                 </p>
-                <p className="text-[10px] md:text-[11px] text-muted-foreground leading-relaxed font-sans font-medium">
+                <p className="text-[11px] md:text-xs text-neutral-500 leading-relaxed font-sans font-medium">
                   {badge.description}
                 </p>
               </div>

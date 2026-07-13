@@ -130,24 +130,24 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
             <motion.div key={category.slug} variants={cardVariants}>
               <Link
                 href={`/collections/${category.slug}`}
-                className="group relative overflow-hidden rounded-sm aspect-[3/4] shadow-sm bg-neutral-100 block"
+                className="group relative overflow-hidden rounded-sm aspect-[3/4] shadow-luxury hover:shadow-gold-glow bg-neutral-900 block border border-[#e8e6e1]/30 transition-all duration-500"
               >
                 <ImageWithSkeleton
                   src={category.image}
                   alt={category.name}
-                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-105 group-active:scale-105"
+                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-110 group-active:scale-105"
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />
-                <div className="absolute inset-3 border border-white/10 group-hover:border-white/20 transition-colors pointer-events-none z-10" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 z-20">
-                  <p className="text-[9px] uppercase tracking-[0.2em] text-accent font-bold mb-1">
-                    {category.productCount} Products
-                  </p>
-                  <h3 className="text-white text-sm md:text-lg font-bold tracking-tight mb-2">
+                <div className="absolute inset-3.5 border border-[#c9a96e]/25 group-hover:border-[#c9a96e]/70 transition-all duration-500 pointer-events-none z-10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 z-20">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#c9a96e]/20 border border-[#c9a96e]/40 text-[#e8ce9e] text-[9px] uppercase tracking-[0.24em] font-bold mb-2">
+                    ✦ {category.productCount} Products
+                  </span>
+                  <h3 className="text-white text-base md:text-xl font-bold tracking-tight mb-2 font-heading">
                     {category.name}
                   </h3>
-                  <p className="text-[10px] text-white/70 uppercase tracking-wider font-semibold opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-300 font-sans">
+                  <p className="text-[10.5px] text-[#e8ce9e] uppercase tracking-[0.16em] font-bold opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-300 font-sans">
                     Explore Category →
                   </p>
                 </div>
@@ -156,11 +156,11 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           ))}
         </motion.div>
 
-        {/* Visit All Categories Button */}
-        <div className="mt-10 md:mt-14 text-center">
+        {/* Haute-Couture Visit All Categories Button */}
+        <div className="mt-12 md:mt-16 text-center">
           <Link
             href="/categories"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#1a1a1a] text-white text-xs uppercase tracking-[0.25em] font-bold rounded-sm hover:bg-accent hover:text-white transition-all duration-300 shadow-lg border border-black/10"
+            className="inline-flex items-center justify-center gap-3 px-10 py-4.5 bg-[#0f0e0d] text-[#e8ce9e] text-xs uppercase tracking-[0.24em] font-bold rounded-sm hover:bg-gradient-gold hover:text-[#0f0e0d] transition-all duration-300 shadow-luxury hover:shadow-gold-glow border border-[#c9a96e]/30 active:scale-[0.98]"
           >
             Visit All Categories →
           </Link>
