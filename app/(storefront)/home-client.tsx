@@ -286,14 +286,14 @@ export function HomeUI({
         ];
 
   /* ── Collections showcase ── */
-  const allCollections: CollectionShowcaseItem[] = dbCategories.slice(0, 6).map((c, i) => {
+  const allCollections: CollectionShowcaseItem[] = dbCategories.slice(0, 12).map((c, i) => {
     const fallbackImages = [
-      "/images/products/boutique/bouthik 2.webp",
-      "/images/products/three-piece/tree prices 1.webp",
-      "/images/products/borka/borka 2.jpg",
-      "/images/products/saree/shari 3.webp",
-      "/images/products/boutique/bouthik 4.webp",
-      "/images/products/three-piece/tree prices 3.webp",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
+      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
     ];
     return {
       title: c.name,
