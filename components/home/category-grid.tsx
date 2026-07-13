@@ -107,10 +107,10 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           className="text-center max-w-lg mx-auto mb-10 md:mb-16"
         >
           <p className="text-[10px] uppercase tracking-[0.25em] text-accent font-bold mb-3">
-            ATELIER CATEGORIES
+            SHOP BY CATEGORY
           </p>
           <h2 className="text-2xl md:text-[36px] font-bold tracking-tight text-foreground font-heading">
-            Shop Collections
+            All Categories
           </h2>
           <motion.div
             initial={{ width: 0 }}
@@ -148,7 +148,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
                     {category.name}
                   </h3>
                   <p className="text-[10px] text-white/70 uppercase tracking-wider font-semibold opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-300 font-sans">
-                    Explore Collection →
+                    Explore Category →
                   </p>
                 </div>
               </Link>
