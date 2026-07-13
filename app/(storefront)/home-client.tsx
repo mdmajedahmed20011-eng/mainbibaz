@@ -198,8 +198,8 @@ export function HomeUI({
   dbProducts: any[];
   dbCategories: any[];
 }) {
-  /* ── Map database categories to UI ── */
-  const mappedCategories: CategoryItem[] = dbCategories.slice(0, 4).map((c, i) => {
+  /* ── Map ALL database categories to UI ── */
+  const mappedCategories: CategoryItem[] = dbCategories.map((c, i) => {
     const fallbackImages = [
       "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
       "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",

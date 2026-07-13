@@ -121,10 +121,10 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
           />
         </motion.div>
 
-        {/* Category cards with staggered animation */}
+        {/* Category cards with staggered animation — ALL categories */}
         <motion.div
           variants={containerVariants}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
         >
           {categories.map((category) => (
             <motion.div key={category.slug} variants={cardVariants}>
