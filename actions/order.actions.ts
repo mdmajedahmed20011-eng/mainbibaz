@@ -116,39 +116,35 @@ export async function createOrder(data: CreateOrderInput | any) {
     }
 
     try {
-      const variants = await prisma.productVariant.findMany({
-        where: { id: { in: variantIds }, isActive: true },
-        include: { product: { select: { status: true, name: true } } },
-      });
+      const [variants, settingsList, coupon] = await Promise.all([
+        prisma.productVariant.findMany({
+          where: { id: { in: variantIds }, isActive: true },
+          include: { product: { select: { status: true, name: true } } },
+        }),
+        prisma.siteSetting.findMany({
+          where: {
+            key: { in: ["shipping_dhaka", "shipping_outside", "free_shipping_threshold"] },
+          },
+        }),
+        couponCode ? prisma.coupon.findUnique({
+          where: { code: couponCode.toUpperCase() },
+        }) : Promise.resolve(null)
+      ]);
 
       // Validate all variants exist and are active
       if (variants.length !== items.length) {
-        // Find which variants are missing
-        const foundIds = new Set(variants.map((v) => v.id));
-        const missingIds = variantIds.filter((id) => !foundIds.has(id));
-        console.error("[ORDER] Missing variant IDs:", missingIds);
         return {
           success: false,
-          error:
-            "Your cart contains items that are no longer available. Please clear your cart and re-add products.",
+          error: "Your cart contains items that are no longer available.",
         };
       }
 
       // Validate stock
       for (const item of items) {
         const variant = variants.find((v) => v.id === item.variantId);
-        if (!variant) {
-          return { success: false, error: "Product variant not found" };
-        }
-        if (variant.product.status !== "ACTIVE") {
-          return { success: false, error: `${variant.product.name} is not available` };
-        }
-        if (variant.stock < item.quantity) {
-          return {
-            success: false,
-            error: `${variant.product.name}: only ${variant.stock} in stock`,
-          };
-        }
+        if (!variant) return { success: false, error: "Product variant not found" };
+        if (variant.product.status !== "ACTIVE") return { success: false, error: `${variant.product.name} is not available` };
+        if (variant.stock < item.quantity) return { success: false, error: `${variant.product.name}: only ${variant.stock} in stock` };
       }
 
       // Calculate subtotal from DB prices
@@ -166,38 +162,17 @@ export async function createOrder(data: CreateOrderInput | any) {
         };
       });
 
-      // Calculate shipping from DB settings
-      const settingsList = await prisma.siteSetting.findMany({
-        where: {
-          key: { in: ["shipping_dhaka", "shipping_outside", "free_shipping_threshold"] },
-        },
-      });
-
-      const shippingDhaka = Number(
-        settingsList.find((s) => s.key === "shipping_dhaka")?.value ?? 80
-      );
-      const shippingOutside = Number(
-        settingsList.find((s) => s.key === "shipping_outside")?.value ?? 150
-      );
-      const freeShippingThreshold = Number(
-        settingsList.find((s) => s.key === "free_shipping_threshold")?.value ?? 0
-      );
-
+      const shippingDhaka = Number(settingsList.find((s) => s.key === "shipping_dhaka")?.value ?? 80);
+      const shippingOutside = Number(settingsList.find((s) => s.key === "shipping_outside")?.value ?? 150);
+      const freeShippingThreshold = Number(settingsList.find((s) => s.key === "free_shipping_threshold")?.value ?? 0);
       const isDhaka = shippingAddress.city.toLowerCase().includes("dhaka");
       let shippingCharge = isDhaka ? shippingDhaka : shippingOutside;
-
-      if (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold) {
-        shippingCharge = 0;
-      }
+      if (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold) shippingCharge = 0;
 
       // Apply coupon if provided
       let discount = 0;
       let couponId: string | null = null;
       if (couponCode) {
-        const coupon = await prisma.coupon.findUnique({
-          where: { code: couponCode.toUpperCase() },
-        });
-
         if (!coupon) {
           return { success: false, error: "Invalid coupon code" };
         }
@@ -237,17 +212,7 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       const order = await prisma.$transaction(async (tx) => {
         // 1. Generate unique order number safely (Redis with DB fallback)
-        const orderCounterKey = `order_count:${year}`;
-
         let orderCountThisYear = 1;
-        try {
-          orderCountThisYear = await redis.incr(orderCounterKey);
-        } catch (redisErr) {
-          console.warn("[ORDER] Redis counter failed, falling back to database count:", redisErr);
-          const dbCount = await tx.order.count();
-          orderCountThisYear = dbCount + 1;
-        }
-
         const maxOrder = await tx.order.findFirst({
           orderBy: { createdAt: "desc" },
           select: { orderNumber: true },
@@ -257,13 +222,8 @@ export async function createOrder(data: CreateOrderInput | any) {
           const parts = maxOrder.orderNumber.split("-");
           if (parts.length === 3 && parts[2]) {
             const dbMax = parseInt(parts[2], 10);
-            if (!isNaN(dbMax) && dbMax >= orderCountThisYear) {
+            if (!isNaN(dbMax)) {
               orderCountThisYear = dbMax + 1;
-              try {
-                await redis.set(orderCounterKey, orderCountThisYear.toString());
-              } catch {
-                // Ignore redis set error on fallback
-              }
             }
           }
         }
@@ -483,7 +443,8 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       return { success: true, orderNumber: order.orderNumber, orderId: order.id, paymentURL };
     } finally {
-      await releaseInventoryLocks(variantIds, lockToken);
+      // Do not await to speed up response
+      releaseInventoryLocks(variantIds, lockToken).catch(console.error);
     }
   } catch (error) {
     console.error("[ORDER] createOrder error:", error);
