@@ -498,12 +498,13 @@ const COUPONS = [
 async function main() {
   console.log("🌱 Starting BIBAZ Official Production Seed...\n");
 
-  // 1. Clean existing demo data
-  console.log("🧹 Cleaning old demo products and variants...");
+  // 1. Clean ALL existing data (products, variants, categories)
+  console.log("🧹 Cleaning all old demo data...");
   await prisma.orderItem.deleteMany({});
   await prisma.productVariant.deleteMany({});
   await prisma.product.deleteMany({});
-  console.log("  ✓ Demo products cleared successfully");
+  await prisma.category.deleteMany({});
+  console.log("  ✓ All old demo products, variants and categories cleared successfully");
 
   // 2. Seed Official Categories
   console.log("\n📁 Seeding official PDF categories...");
