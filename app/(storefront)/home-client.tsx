@@ -286,31 +286,44 @@ export function HomeUI({
         ];
 
   /* ── Collections showcase ── */
-  const allCollections: CollectionShowcaseItem[] = dbCategories.slice(0, 12).map((c, i) => {
-    const fallbackImages = [
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
-      "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
-    ];
-    return {
-      title: c.name,
-      image: c.image || fallbackImages[i % 6],
-      href: `/collections/${c.slug}`,
-      tag: "COLLECTION",
-    };
-  });
-
-  if (allCollections.length === 0) {
-    allCollections.push({
-      title: "New Arrivals",
-      image: "/images/products/boutique/bouthik 2.webp",
-      href: "/collections/new-arrivals",
-      tag: "JUST IN",
-    });
-  }
+  const allCollections: CollectionShowcaseItem[] = [
+    {
+      title: "Eid & Festive Edit",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
+      href: "/collections/eid-festive-edit",
+      tag: "FESTIVE COLLECTION 2026",
+    },
+    {
+      title: "Bridal & Trousseau",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      href: "/collections/bridal-trousseau",
+      tag: "ROYAL BRIDAL LUXE",
+    },
+    {
+      title: "Everyday Luxury",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      href: "/collections/everyday-luxury",
+      tag: "DAILY ELEGANCE",
+    },
+    {
+      title: "Tye Dye Crape Silk Series",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      href: "/collections/kaftan",
+      tag: "SIGNATURE OMBRE EDIT",
+    },
+    {
+      title: "Velvet Heritage Collection",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
+      href: "/collections/kaftan",
+      tag: "SHIMMERY VELVET LUXE",
+    },
+    {
+      title: "Bespoke Designer Cord Sets",
+      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      href: "/collections/cord-set",
+      tag: "MODERN CO-ORD EDIT",
+    },
+  ];
 
   return (
     <div className="flex flex-col bg-[#fdfcfa] overflow-hidden">
