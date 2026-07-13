@@ -98,6 +98,14 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
         console.error("Error loading coupon from storage");
       }
     }
+    
+    // Load pending custom notes
+    const customNote = localStorage.getItem("bibaz_pending_custom_note");
+    if (customNote) {
+      setTimeout(() => {
+        setNote(customNote);
+      }, 0);
+    }
   }, []);
 
   const subtotal = getSubtotal();
@@ -251,6 +259,7 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
       setOrderPlaced(true);
       clearCart();
       localStorage.removeItem("bibaz_applied_coupon");
+      localStorage.removeItem("bibaz_pending_custom_note");
 
       // Fire confetti!
       confetti({
