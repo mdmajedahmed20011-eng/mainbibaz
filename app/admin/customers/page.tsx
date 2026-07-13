@@ -19,7 +19,7 @@ export default async function AdminCustomersPage() {
     redirect("/admin");
   }
 
-  // Fetch customers with their successful orders to calculate total LTV spend
+  // 1. Fetch registered customers with their successful orders
   const rawCustomers = await prisma.user.findMany({
     where: { role: "CUSTOMER" },
     orderBy: { createdAt: "desc" },
@@ -42,10 +42,92 @@ export default async function AdminCustomersPage() {
     },
   });
 
+  // 2. Fetch all guest orders (where userId is null and not deleted)
+  const guestOrders = await prisma.order.findMany({
+    where: {
+      userId: null,
+      deletedAt: null,
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      guestName: true,
+      guestPhone: true,
+      guestEmail: true,
+      total: true,
+      status: true,
+      createdAt: true,
+      shippingAddress: true,
+    },
+  });
+
+  // Build a set of registered phone numbers to avoid double listing if a registered user ordered as guest
+  const registeredPhones = new Set(
+    rawCustomers.map((c) => (c.phone || "").trim()).filter(Boolean)
+  );
+
+  // Group guest orders by phone number
+  const guestCustomersMap = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      email: string;
+      phone: string;
+      createdAt: Date;
+      totalSpent: number;
+      orderCount: number;
+      isGuest: true;
+    }
+  >();
+
+  guestOrders.forEach((order) => {
+    const phone = (order.guestPhone || "").trim();
+    if (!phone || registeredPhones.has(phone)) return;
+
+    const isValidSpend = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"].includes(order.status);
+    const orderSpend = isValidSpend ? Number(order.total) : 0;
+
+    if (!guestCustomersMap.has(phone)) {
+      guestCustomersMap.set(phone, {
+        id: `guest-${encodeURIComponent(phone)}`,
+        name: order.guestName || "Guest Buyer",
+        email: order.guestEmail || "Guest Checkout",
+        phone,
+        createdAt: order.createdAt,
+        totalSpent: orderSpend,
+        orderCount: 1,
+        isGuest: true,
+      });
+    } else {
+      const existing = guestCustomersMap.get(phone)!;
+      existing.totalSpent += orderSpend;
+      existing.orderCount += 1;
+      if (order.createdAt < existing.createdAt) {
+        existing.createdAt = order.createdAt;
+      }
+    }
+  });
+
+  // Combine registered and guest customers
+  const combinedCustomers = [
+    ...rawCustomers.map((c) => ({
+      id: c.id,
+      name: c.name,
+      email: c.email || "—",
+      phone: c.phone || "—",
+      createdAt: c.createdAt,
+      totalSpent: c.orders.reduce((sum, o) => sum + Number(o.total), 0),
+      orderCount: c._count.orders,
+      isGuest: false,
+    })),
+    ...Array.from(guestCustomersMap.values()),
+  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
   // Calculate dynamic LTV and tiering for each customer
-  const customers = rawCustomers.map((c) => {
-    const totalSpent = c.orders.reduce((sum, o) => sum + Number(o.total), 0);
-    const orderCount = c._count.orders;
+  const customers = combinedCustomers.map((c) => {
+    const totalSpent = c.totalSpent;
+    const orderCount = c.orderCount;
     const joinedDaysAgo = Math.floor(
       (Date.now() - new Date(c.createdAt).getTime()) / (1000 * 60 * 60 * 24)
     );
@@ -69,7 +151,6 @@ export default async function AdminCustomersPage() {
 
     return {
       ...c,
-      totalSpent,
       tier,
       tierColor,
     };
@@ -136,9 +217,9 @@ export default async function AdminCustomersPage() {
       <div className="rounded-2xl border border-gray-200/80 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-gray-100 px-5 py-4 sm:px-6 flex items-center justify-between bg-gray-50/40">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Registered Accounts</h2>
+            <h2 className="text-sm font-bold text-gray-900">All Customer Profiles (Registered & Guest Buyers)</h2>
             <p className="text-[11px] text-gray-500 mt-0.5">
-              Showing latest {customers.length} profiles
+              Showing {customers.length} customer & buyer profiles
             </p>
           </div>
           <span className="inline-flex rounded-lg bg-gray-100 px-2.5 py-1 text-[10px] font-mono text-gray-600">
@@ -170,12 +251,23 @@ export default async function AdminCustomersPage() {
                 customers.map((customer) => (
                   <tr key={customer.id} className="hover:bg-gray-50/30 transition-colors">
                     <td className="px-6 py-3.5 font-bold text-gray-900">
-                      <Link
-                        href={`/admin/customers/${customer.id}`}
-                        className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
-                      >
-                        {customer.name}
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/admin/customers/${customer.id}`}
+                          className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
+                        >
+                          {customer.name}
+                        </Link>
+                        {customer.isGuest ? (
+                          <span className="inline-flex rounded bg-purple-50 px-1.5 py-0.5 text-[9px] font-medium text-purple-700 border border-purple-200">
+                            Guest Buyer
+                          </span>
+                        ) : (
+                          <span className="inline-flex rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-medium text-emerald-700 border border-emerald-200">
+                            Account
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-6 py-3.5 text-gray-550">{customer.email}</td>
                     <td className="px-6 py-3.5 font-mono text-gray-550">{customer.phone || "—"}</td>
@@ -189,7 +281,7 @@ export default async function AdminCustomersPage() {
                     <td className="px-6 py-3.5 text-center font-bold text-gray-900">
                       <span className="inline-flex items-center gap-1 justify-center rounded-lg bg-gray-50 px-2 py-1 border border-gray-100">
                         <Package className="h-3 w-3 text-gray-450" />
-                        {customer._count.orders}
+                        {customer.orderCount}
                       </span>
                     </td>
                     <td className="px-6 py-3.5 text-right font-bold text-emerald-600 font-mono">

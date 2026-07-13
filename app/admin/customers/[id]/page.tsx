@@ -49,6 +49,8 @@ export default async function AdminCustomerDetailPage({
     return sum;
   }, 0);
 
+  const isGuest = "isGuest" in customer && Boolean((customer as { isGuest?: boolean }).isGuest);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -61,9 +63,20 @@ export default async function AdminCustomerDetailPage({
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{customer.name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-gray-900">{customer.name}</h1>
+              {isGuest ? (
+                <span className="inline-flex rounded bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-700 border border-purple-200">
+                  Guest Buyer
+                </span>
+              ) : (
+                <span className="inline-flex rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                  Registered Account
+                </span>
+              )}
+            </div>
             <p className="text-sm text-gray-500">
-              Joined on{" "}
+              First order / Joined on{" "}
               {new Date(customer.createdAt).toLocaleDateString("en-BD", {
                 day: "numeric",
                 month: "long",
@@ -73,7 +86,7 @@ export default async function AdminCustomerDetailPage({
           </div>
         </div>
         <div>
-          <DeleteCustomerButton customerId={customer.id} />
+          {!isGuest && <DeleteCustomerButton customerId={customer.id} />}
         </div>
       </div>
 

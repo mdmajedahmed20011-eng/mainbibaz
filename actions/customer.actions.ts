@@ -170,6 +170,45 @@ export async function getCustomerDetail(userId: string) {
   }
 
   try {
+    if (userId.startsWith("guest-")) {
+      const phone = decodeURIComponent(userId.replace("guest-", ""));
+      const guestOrders = await prisma.order.findMany({
+        where: { guestPhone: phone, deletedAt: null },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          total: true,
+          createdAt: true,
+          guestName: true,
+          guestEmail: true,
+          shippingAddress: true,
+        },
+      });
+
+      const firstOrder = guestOrders[0];
+      if (!firstOrder) {
+        return { success: false, error: "Guest customer not found" };
+      }
+      return {
+        success: true,
+        customer: serializeDecimals({
+          id: userId,
+          name: firstOrder.guestName || "Guest Buyer",
+          email: firstOrder.guestEmail || "Guest Checkout",
+          phone: phone,
+          createdAt: (guestOrders[guestOrders.length - 1] || firstOrder).createdAt,
+          deletedAt: null,
+          addresses: [firstOrder.shippingAddress],
+          orders: guestOrders,
+          _count: { orders: guestOrders.length, reviews: 0, wishlists: 0 },
+          isGuest: true,
+        }),
+      };
+    }
+
     const customer = await prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -199,7 +238,7 @@ export async function getCustomerDetail(userId: string) {
       return { success: false, error: "Customer not found" };
     }
 
-    return { success: true, customer: serializeDecimals(customer) };
+    return { success: true, customer: serializeDecimals({ ...customer, isGuest: false }) };
   } catch (error) {
     console.error("[CUSTOMER] getCustomerDetail error:", error);
     return { success: false, error: "Failed to fetch customer" };
