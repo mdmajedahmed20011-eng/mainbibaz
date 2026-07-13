@@ -233,10 +233,10 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       // Atomic Checkout Transaction
       const year = new Date().getFullYear();
+      const { redis } = await import("@/lib/redis");
 
       const order = await prisma.$transaction(async (tx) => {
         // 1. Generate unique order number safely (Redis with DB fallback)
-        const { redis } = await import("@/lib/redis");
         const orderCounterKey = `order_count:${year}`;
 
         let orderCountThisYear = 1;
@@ -332,6 +332,9 @@ export async function createOrder(data: CreateOrderInput | any) {
         });
 
         return newOrder;
+      }, {
+        maxWait: 5000, // 5 seconds max wait to acquire transaction lock
+        timeout: 20000, // 20 seconds max timeout for the transaction to complete
       });
 
       const orderNumber = order.orderNumber;
