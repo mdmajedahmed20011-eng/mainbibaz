@@ -53,8 +53,6 @@ interface Product {
   isFeatured: boolean;
   seoTitle: string | null;
   seoDesc: string | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  specifications: any;
   variants: Variant[];
 }
 
@@ -78,9 +76,7 @@ export function EditProductForm({
   const [variants, setVariants] = useState(product.variants);
   const [selectedCollectionIds, setSelectedCollectionIds] =
     useState<string[]>(initialCollectionIds);
-  const [specifications, setSpecifications] = useState<{label: string, value: string}[]>(
-    Array.isArray(product.specifications) ? product.specifications : []
-  );
+  const [specifications, setSpecifications] = useState<{label: string, value: string}[]>([]);
 
   // Variant form state
   const [showVariantForm, setShowVariantForm] = useState(false);
