@@ -8,7 +8,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
-import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown, Scissors, Info } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown, Scissors, Info, ShieldCheck, Star } from "lucide-react";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -395,15 +395,22 @@ export function ProductInfo({
           </div>
 
           {/* Custom Tailoring Toggle */}
-          <div className="mt-6 pt-5 border-t border-border/40">
+          <div className="mt-8">
             <button
               onClick={() => setSelectedSize(selectedSize === "CUSTOM" ? null : "CUSTOM")}
-              className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors ${
-                selectedSize === "CUSTOM" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              className={`w-full flex items-center justify-between p-4 rounded-sm border transition-all duration-300 ${
+                selectedSize === "CUSTOM" 
+                  ? "bg-[#252525] border-[#252525] text-[#f8f5f0]" 
+                  : "bg-[#f8f5f0] border-[#e8e2d5] text-[#252525] hover:border-[#d4cbb8] hover:bg-[#f3eee5]"
               }`}
             >
-              <Scissors className="h-4 w-4" />
-              Need Custom Tailoring?
+              <div className="flex items-center gap-3">
+                <Scissors className={`h-5 w-5 ${selectedSize === "CUSTOM" ? "text-amber-400" : "text-amber-600"}`} />
+                <span className="text-sm font-bold uppercase tracking-widest">
+                  {selectedSize === "CUSTOM" ? "Custom Tailoring Selected" : "Need Custom Tailoring?"}
+                </span>
+              </div>
+              <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${selectedSize === "CUSTOM" ? "rotate-180" : ""}`} />
             </button>
             
             {selectedSize === "CUSTOM" && (
@@ -507,19 +514,27 @@ export function ProductInfo({
             <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
           </button>
         </div>
+        </div>
       </div>
 
-      {/* Delivery Info */}
-      <div className="flex items-start gap-3 py-4 border-y border-border">
-        <Truck className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" strokeWidth={1.5} />
-        <div>
-          <p className="text-sm font-medium">Delivery Information</p>
-          <p className="text-xs text-muted-foreground mt-0.5">{product.deliveryInfo}</p>
+      {/* Trust Badges */}
+      <div className="grid grid-cols-3 gap-2 py-5 border-b border-border/60">
+        <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
+          <Truck className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Fast<br/>Delivery</span>
+        </div>
+        <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
+          <ShieldCheck className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Secure<br/>Checkout</span>
+        </div>
+        <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
+          <Star className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Premium<br/>Quality</span>
         </div>
       </div>
 
       {/* Accordion Sections — Aarong Style */}
-      <div className="divide-y divide-border">
+      <div className="divide-y divide-border pt-2">
         {/* Description */}
         <AccordionItem
           title="Product Description"
