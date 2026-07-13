@@ -7,23 +7,7 @@ import { getProducts } from "@/actions/product.actions";
 import Link from "next/link";
 import Form from "next/form";
 import { Plus, Search } from "lucide-react";
-import { ProductStatusBadge } from "@/components/admin/product-status-badge";
-import { Sparkline } from "@/components/admin/sparkline";
-
-function getSimulatedStockTrend(productId: string, currentStock: number): number[] {
-  let seed = 0;
-  for (let i = 0; i < productId.length; i++) {
-    seed += productId.charCodeAt(i);
-  }
-  const trend: number[] = [];
-  let tempStock = currentStock;
-  for (let i = 0; i < 7; i++) {
-    trend.unshift(tempStock);
-    const step = (seed + i) % 4;
-    tempStock += step;
-  }
-  return trend;
-}
+import { AdminProductsTable } from "@/components/admin/admin-products-table";
 
 export default async function AdminProductsPage({
   searchParams,
@@ -116,87 +100,14 @@ export default async function AdminProductsPage({
         </div>
       </div>
 
-      {/* Products Table */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase text-gray-500">
-              <th className="px-6 py-3">Product</th>
-              <th className="px-6 py-3">Category</th>
-              <th className="px-6 py-3">Price</th>
-              <th className="px-6 py-3">Stock</th>
-              <th className="px-6 py-3">Trend</th>
-              <th className="px-6 py-3">Status</th>
-              <th className="px-6 py-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {products.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-500">
-                  {search
-                    ? `No products found for "${search}"`
-                    : "No products yet. Create your first product!"}
-                </td>
-              </tr>
-            ) : (
-              products.map((product) => {
-                const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
-                return (
-                  <tr key={product.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{product.name}</p>
-                          <p className="text-xs text-gray-500">
-                            {product.variants.length} variant(s)
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {product.category?.name || "—"}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      ৳{Number(product.basePrice).toLocaleString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`text-sm font-medium ${
-                          totalStock === 0
-                            ? "text-red-600"
-                            : totalStock < 5
-                              ? "text-yellow-600"
-                              : "text-green-600"
-                        }`}
-                      >
-                        {totalStock}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <Sparkline
-                        data={getSimulatedStockTrend(product.id, totalStock)}
-                        currentStock={totalStock}
-                      />
-                    </td>
-                    <td className="px-6 py-4">
-                      <ProductStatusBadge status={product.status} />
-                    </td>
-                    <td className="px-6 py-4">
-                      <Link
-                        href={`/admin/products/${product.id}/edit`}
-                        className="text-sm font-medium text-blue-600 hover:text-blue-700"
-                      >
-                        Edit
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Products Table with Bulk Delete */}
+      <AdminProductsTable
+        products={products.map((p) => ({
+          ...p,
+          basePrice: Number(p.basePrice),
+        }))}
+        search={search}
+      />
 
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (

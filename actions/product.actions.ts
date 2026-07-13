@@ -521,6 +521,43 @@ export async function deleteProduct(productId: string) {
 }
 
 /**
+ * Soft delete multiple products in bulk (Admin+)
+ */
+export async function deleteProductsBulk(productIds: string[]) {
+  const { authorized, error, userId } = await requireAdmin();
+  if (!authorized) return { success: false, error };
+
+  if (!productIds || productIds.length === 0) {
+    return { success: false, error: "No products selected" };
+  }
+
+  try {
+    const result = await prisma.product.updateMany({
+      where: { id: { in: productIds } },
+      data: { deletedAt: new Date(), status: "ARCHIVED" },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        adminId: userId!,
+        action: "BULK_DELETE_PRODUCTS",
+        entity: "Product",
+        entityId: "BULK",
+        oldValue: { count: result.count, productIds },
+      },
+    });
+
+    revalidatePath("/admin/products");
+    revalidatePath("/");
+
+    return { success: true, count: result.count };
+  } catch (error) {
+    console.error("[PRODUCT] deleteProductsBulk error:", error);
+    return { success: false, error: "Failed to delete products in bulk" };
+  }
+}
+
+/**
  * Create a product variant (Admin+)
  */
 export async function createVariant(data: CreateVariantInput) {
