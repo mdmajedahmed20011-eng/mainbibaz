@@ -69,6 +69,9 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
     postalCode: "",
   });
   const [paymentMethod, setPaymentMethod] = useState("COD");
+  const [paymentSenderNumber, setPaymentSenderNumber] = useState("");
+  const [paymentTrxId, setPaymentTrxId] = useState("");
+  const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof AddressData, string>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -188,6 +191,11 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
     if (!address.street.trim()) newErrors.street = "Street address / Delivery point is required";
     if (!address.city.trim()) newErrors.city = "City is required";
     if (!address.area.trim()) newErrors.area = "Area / Police Station is required";
+    if (paymentMethod !== "COD") {
+      if (!paymentSenderNumber.trim()) newErrors.name = "Payment Sender Number is required for this method.";
+      if (!paymentTrxId.trim()) newErrors.phone = "Transaction ID is required for this method.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -212,6 +220,11 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
       return;
     }
 
+    let finalNote = note.trim();
+    if (paymentMethod !== "COD") {
+      finalNote = `[Manual Payment] Method: ${paymentMethod}, Sender: ${paymentSenderNumber}, TrxID: ${paymentTrxId}\n\n${finalNote}`.trim();
+    }
+
     const orderData = {
       address,
       paymentMethod,
@@ -221,6 +234,7 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
       discount: discountAmount,
       total,
       couponCode: appliedCoupon?.code,
+      note: finalNote || undefined,
     };
 
     const res = await createOrder(orderData);
@@ -352,6 +366,18 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
             <Lock className="h-3.5 w-3.5 text-emerald-600" />
             256-bit encryption
           </div>
+        </div>
+
+        {/* Pre-Order Policy Alert */}
+        <div className="bg-amber-50 border border-amber-200/60 rounded-md p-4">
+          <h3 className="text-[11px] font-bold text-amber-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <CheckCircle2 className="h-4 w-4 text-amber-600" /> Pre-Order & Advance Policy
+          </h3>
+          <ul className="text-[10px] text-amber-800 space-y-1.5 uppercase tracking-widest leading-relaxed font-semibold list-disc pl-5">
+            <li>We're Pre-Order based.</li>
+            <li>1,020 TK advance must required for inside & outside Dhaka.</li>
+            <li>For any customization order, 100% advance is required for placing order.</li>
+          </ul>
         </div>
 
         {/* Section 1: Delivery Information */}
@@ -517,6 +543,24 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
                 </p>
               )}
             </div>
+
+            {/* Order Note / Customization Details */}
+            <div className="md:col-span-2 space-y-1.5">
+              <label
+                htmlFor="note"
+                className="text-[10px] uppercase tracking-wider text-foreground font-semibold flex items-center gap-1"
+              >
+                Order Notes / Customization Details (Optional)
+              </label>
+              <textarea
+                id="note"
+                rows={2}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="w-full p-4 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent rounded-sm placeholder:text-muted-foreground/30 font-medium text-foreground hover:border-accent/40 resize-none"
+                placeholder="E.g., Please make the length 54 inches. Or any special delivery instructions."
+              />
+            </div>
           </div>
         </div>
 
@@ -568,67 +612,145 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
             {/* bKash Wallet */}
             <div
               onClick={() => setPaymentMethod("BKASH")}
-              className={`flex flex-col p-5 border transition-all cursor-pointer rounded-lg relative overflow-hidden select-none ${
+              className={`flex flex-col transition-all cursor-pointer rounded-lg relative overflow-hidden select-none ${
                 paymentMethod === "BKASH"
-                  ? "border-accent bg-[#fcf9f2] ring-1 ring-accent"
-                  : "border-border/60 hover:bg-[#fcfcfc] hover:border-accent/40"
+                  ? "border border-accent bg-[#fcf9f2] ring-1 ring-accent"
+                  : "border border-border/60 p-5 hover:bg-[#fcfcfc] hover:border-accent/40"
               }`}
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center">
-                    <CreditCard className="h-4.5 w-4.5" strokeWidth={1.5} />
+              <div className={paymentMethod === "BKASH" ? "p-5 border-b border-accent/20" : ""}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="size-8 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center">
+                      <CreditCard className="h-4.5 w-4.5" strokeWidth={1.5} />
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                      bKash
+                    </span>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                    bKash
-                  </span>
+                  <div
+                    className={`size-4 rounded-full border flex items-center justify-center ${
+                      paymentMethod === "BKASH"
+                        ? "border-accent bg-accent"
+                        : "border-neutral-300 bg-white"
+                    }`}
+                  >
+                    {paymentMethod === "BKASH" && <div className="size-1.5 rounded-full bg-white" />}
+                  </div>
                 </div>
-                <div
-                  className={`size-4 rounded-full border flex items-center justify-center ${
-                    paymentMethod === "BKASH"
-                      ? "border-accent bg-accent"
-                      : "border-neutral-300 bg-white"
-                  }`}
-                >
-                  {paymentMethod === "BKASH" && <div className="size-1.5 rounded-full bg-white" />}
-                </div>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
+                  Pay advance securely via bKash Personal.
+                </p>
               </div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-                Pay securely via bKash online payment gateway.
-              </p>
+
+              {/* bKash Manual Fields */}
+              {paymentMethod === "BKASH" && (
+                <div className="p-5 space-y-4 bg-white/50">
+                  <div className="flex items-center gap-1.5 p-2.5 bg-pink-50 text-pink-700 rounded-sm border border-pink-100">
+                    <PhoneCall className="h-4 w-4 shrink-0" />
+                    <p className="text-[10px] uppercase tracking-wider font-bold">
+                      Send Money to: 017XXXXXXXX (Personal)
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
+                      bKash Sender Number *
+                    </label>
+                    <input
+                      type="tel"
+                      value={paymentSenderNumber}
+                      onChange={(e) => setPaymentSenderNumber(e.target.value)}
+                      className="w-full h-10 px-3 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent rounded-sm placeholder:text-muted-foreground/30 font-medium"
+                      placeholder="e.g. 017XXXXXXXX"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
+                      Transaction ID (TrxID) *
+                    </label>
+                    <input
+                      type="text"
+                      value={paymentTrxId}
+                      onChange={(e) => setPaymentTrxId(e.target.value)}
+                      className="w-full h-10 px-3 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent rounded-sm placeholder:text-muted-foreground/30 font-medium"
+                      placeholder="e.g. 8A7B6C5D4E"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Nagad Wallet */}
             <div
               onClick={() => setPaymentMethod("NAGAD")}
-              className={`flex flex-col p-5 border transition-all cursor-pointer rounded-lg relative overflow-hidden select-none ${
+              className={`flex flex-col transition-all cursor-pointer rounded-lg relative overflow-hidden select-none ${
                 paymentMethod === "NAGAD"
-                  ? "border-accent bg-[#fcf9f2] ring-1 ring-accent"
-                  : "border-border/60 hover:bg-[#fcfcfc] hover:border-accent/40"
+                  ? "border border-accent bg-[#fcf9f2] ring-1 ring-accent"
+                  : "border border-border/60 p-5 hover:bg-[#fcfcfc] hover:border-accent/40"
               }`}
             >
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center">
-                    <CreditCard className="h-4.5 w-4.5" strokeWidth={1.5} />
+              <div className={paymentMethod === "NAGAD" ? "p-5 border-b border-accent/20" : ""}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="size-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center">
+                      <CreditCard className="h-4.5 w-4.5" strokeWidth={1.5} />
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                      Nagad
+                    </span>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                    Nagad
-                  </span>
+                  <div
+                    className={`size-4 rounded-full border flex items-center justify-center ${
+                      paymentMethod === "NAGAD"
+                        ? "border-accent bg-accent"
+                        : "border-neutral-300 bg-white"
+                    }`}
+                  >
+                    {paymentMethod === "NAGAD" && <div className="size-1.5 rounded-full bg-white" />}
+                  </div>
                 </div>
-                <div
-                  className={`size-4 rounded-full border flex items-center justify-center ${
-                    paymentMethod === "NAGAD"
-                      ? "border-accent bg-accent"
-                      : "border-neutral-300 bg-white"
-                  }`}
-                >
-                  {paymentMethod === "NAGAD" && <div className="size-1.5 rounded-full bg-white" />}
-                </div>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
+                  Pay advance securely via Nagad Personal.
+                </p>
               </div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
-                Pay securely via Nagad online payment gateway.
-              </p>
+
+              {/* Nagad Manual Fields */}
+              {paymentMethod === "NAGAD" && (
+                <div className="p-5 space-y-4 bg-white/50">
+                  <div className="flex items-center gap-1.5 p-2.5 bg-orange-50 text-orange-700 rounded-sm border border-orange-100">
+                    <PhoneCall className="h-4 w-4 shrink-0" />
+                    <p className="text-[10px] uppercase tracking-wider font-bold">
+                      Send Money to: 017XXXXXXXX (Personal)
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
+                      Nagad Sender Number *
+                    </label>
+                    <input
+                      type="tel"
+                      value={paymentSenderNumber}
+                      onChange={(e) => setPaymentSenderNumber(e.target.value)}
+                      className="w-full h-10 px-3 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent rounded-sm placeholder:text-muted-foreground/30 font-medium"
+                      placeholder="e.g. 017XXXXXXXX"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
+                      Transaction ID (TrxID) *
+                    </label>
+                    <input
+                      type="text"
+                      value={paymentTrxId}
+                      onChange={(e) => setPaymentTrxId(e.target.value)}
+                      className="w-full h-10 px-3 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent rounded-sm placeholder:text-muted-foreground/30 font-medium"
+                      placeholder="e.g. 8A7B6C5D4E"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

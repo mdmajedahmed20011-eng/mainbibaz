@@ -61,6 +61,7 @@ export async function createOrder(data: CreateOrderInput | any) {
     let paymentMethod: "COD" | "BKASH" | "NAGAD" | "SSLCOMMERZ";
     let guestEmail: string | undefined;
     let couponCode: string | undefined;
+    let note: string | undefined;
 
     if (data.shippingAddress) {
       // New typed format (CreateOrderInput)
@@ -74,6 +75,7 @@ export async function createOrder(data: CreateOrderInput | any) {
       paymentMethod = parsed.data.paymentMethod;
       guestEmail = parsed.data.guestEmail;
       couponCode = parsed.data.couponCode;
+      note = parsed.data.note;
     } else if (data.address) {
       // Legacy checkout form format
       items = (data.items || []).map(
@@ -93,6 +95,7 @@ export async function createOrder(data: CreateOrderInput | any) {
       paymentMethod = (data.paymentMethod || "COD") as "COD" | "BKASH" | "NAGAD" | "SSLCOMMERZ";
       guestEmail = data.address.email;
       couponCode = data.couponCode;
+      note = data.note;
     } else {
       return { success: false, error: "Invalid order data" };
     }
@@ -284,6 +287,7 @@ export async function createOrder(data: CreateOrderInput | any) {
             paymentStatus: "UNPAID",
             status: "PENDING",
             couponId,
+            notes: note || null,
             items: { create: orderItems },
             timeline: {
               create: { status: "PENDING", note: "Order placed", createdBy: userId || "GUEST" },
@@ -471,19 +475,8 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       let paymentURL: string | undefined;
 
-      if (paymentMethod === "BKASH") {
-        const { createPayment } = await import("@/lib/payment/bkash");
-        const paymentRes = await createPayment(order.orderNumber, total);
-        if (paymentRes.success && paymentRes.bkashURL) {
-          paymentURL = paymentRes.bkashURL;
-        }
-      } else if (paymentMethod === "NAGAD") {
-        const { createNagadPayment } = await import("@/lib/payment/nagad");
-        const paymentRes = await createNagadPayment(order.orderNumber, total);
-        if (paymentRes.success && paymentRes.nagadURL) {
-          paymentURL = paymentRes.nagadURL;
-        }
-      }
+      // We are using manual payments for bKash and Nagad now.
+      // Do not generate payment gateway URLs.
 
       return { success: true, orderNumber: order.orderNumber, orderId: order.id, paymentURL };
     } finally {
