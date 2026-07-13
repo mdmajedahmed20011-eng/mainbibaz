@@ -74,7 +74,6 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
         isFeatured,
         seoTitle: seoTitle || undefined,
         seoDesc: seoDesc || undefined,
-        specifications: specifications.length > 0 ? specifications.filter(s => s.label.trim() && s.value.trim()) : undefined,
       });
 
       if (!productResult.success || !productResult.product) {

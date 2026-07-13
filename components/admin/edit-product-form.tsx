@@ -106,7 +106,6 @@ export function EditProductForm({
       isFeatured: formData.get("isFeatured") === "on",
       seoTitle: (formData.get("seoTitle") as string) || undefined,
       seoDesc: (formData.get("seoDesc") as string) || undefined,
-      specifications: specifications.length > 0 ? specifications.filter(s => s.label.trim() && s.value.trim()) : undefined,
     };
 
     const result = await updateProduct(product.id, data);
