@@ -8,7 +8,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
-import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown, Scissors, Info } from "lucide-react";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -392,39 +392,42 @@ export function ProductInfo({
                 </button>
               );
             })}
-            
-            {/* Custom Option Button */}
-            <button
-              onClick={() => setSelectedSize(selectedSize === "CUSTOM" ? null : "CUSTOM")}
-              className={`h-11 min-w-[48px] px-4 text-xs font-semibold uppercase tracking-wider border rounded-sm transition-all duration-200 cursor-pointer ${
-                selectedSize === "CUSTOM"
-                  ? "bg-foreground text-background border-foreground shadow-sm"
-                  : "border-border text-foreground hover:border-foreground hover:bg-neutral-50"
-              }`}
-              aria-pressed={selectedSize === "CUSTOM"}
-            >
-              CUSTOM
-            </button>
           </div>
 
-          {selectedSize === "CUSTOM" && (
-            <div className="mt-4 p-4 border border-foreground/10 bg-neutral-50/50 rounded-sm animate-in fade-in slide-in-from-top-2 duration-300">
-              <label htmlFor="customNote" className="block text-xs font-semibold uppercase tracking-wider text-foreground mb-2">
-                Your Measurements / Customization Details
-              </label>
-              <textarea
-                id="customNote"
-                rows={3}
-                value={customNote}
-                onChange={(e) => setCustomNote(e.target.value)}
-                placeholder="E.g., I want the body length to be 54 inches. Or any specific adjustments you need..."
-                className="w-full p-3 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground rounded-sm resize-none"
-              />
-              <p className="text-[10px] text-foreground/60 mt-2 font-medium">
-                Note: Custom orders require 100% advance payment (Tk 1020 minimum) for placing the order.
-              </p>
-            </div>
-          )}
+          {/* Custom Tailoring Toggle */}
+          <div className="mt-6 pt-5 border-t border-border/40">
+            <button
+              onClick={() => setSelectedSize(selectedSize === "CUSTOM" ? null : "CUSTOM")}
+              className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                selectedSize === "CUSTOM" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Scissors className="h-4 w-4" />
+              Need Custom Tailoring?
+            </button>
+            
+            {selectedSize === "CUSTOM" && (
+              <div className="mt-4 p-5 border border-foreground/10 bg-[#fafafa] rounded-md animate-in fade-in slide-in-from-top-2 duration-300 shadow-sm">
+                <label htmlFor="customNote" className="block text-xs font-bold uppercase tracking-wider text-foreground mb-3">
+                  Your Measurements & Requirements
+                </label>
+                <textarea
+                  id="customNote"
+                  rows={3}
+                  value={customNote}
+                  onChange={(e) => setCustomNote(e.target.value)}
+                  placeholder="E.g., I want the body length to be 54 inches. Or any specific adjustments you need..."
+                  className="w-full p-3.5 border border-border/60 bg-white text-sm transition-all focus:outline-none focus:border-foreground focus:ring-1 focus:ring-foreground rounded-sm resize-none shadow-inner"
+                />
+                <div className="mt-3 flex items-start gap-2 bg-amber-50 p-3 rounded-sm border border-amber-100">
+                  <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                  <p className="text-[10px] text-amber-800 font-medium leading-relaxed">
+                    Custom orders require 100% advance payment (Tk 1020 minimum) for placing the order.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
 
           {selectedVariant && selectedVariant.stock <= 3 && selectedVariant.stock > 0 && (
             <p className="text-xs font-medium text-sale mt-2.5 animate-pulse">
