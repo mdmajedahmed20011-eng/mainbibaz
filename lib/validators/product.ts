@@ -32,20 +32,20 @@ export const updateProductSchema = createProductSchema.partial();
 // Create variant schema (Admin)
 export const createVariantSchema = z.object({
   productId: z.string().min(1, "Product ID is required"),
-  size: z.string().optional(),
-  color: z.string().optional(),
+  size: z.string().max(50, "Size is too long").optional(),
+  color: z.string().max(50, "Color is too long").optional(),
   price: z.number().positive("Price must be positive"),
   stock: z.number().int().min(0, "Stock cannot be negative"),
-  images: z.array(z.string()).optional(),
+  images: z.array(z.string().url("Invalid image URL").max(1000, "Image URL too long")).max(10, "Maximum 10 images allowed").optional(),
 });
 
 // Update variant schema (Admin)
 export const updateVariantSchema = z.object({
-  size: z.string().optional(),
-  color: z.string().optional(),
+  size: z.string().max(50, "Size is too long").optional(),
+  color: z.string().max(50, "Color is too long").optional(),
   price: z.number().positive("Price must be positive").optional(),
   stock: z.number().int().min(0, "Stock cannot be negative").optional(),
-  images: z.array(z.string()).optional(),
+  images: z.array(z.string().url("Invalid image URL").max(1000, "Image URL too long")).max(10, "Maximum 10 images allowed").optional(),
   isActive: z.boolean().optional(),
 });
 

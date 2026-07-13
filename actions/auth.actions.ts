@@ -8,7 +8,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { registerSchema, type RegisterInput } from "@/lib/validators/auth";
-
+import { sign2FACookie } from "@/lib/permissions";
 import { checkRateLimit, getClientIP } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 
@@ -298,7 +298,7 @@ export async function enable2FAAction(token: string) {
 
     // Mark as verified for the current session
     const cookieStore = await cookies();
-    cookieStore.set("admin_2fa_verified", session.user.id, {
+    cookieStore.set("admin_2fa_verified", sign2FACookie(session.user.id), {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
@@ -385,7 +385,7 @@ export async function verifyAdmin2FATokenAction(token: string) {
 
     // Set HTTP-only cookie indicating verification
     const cookieStore = await cookies();
-    cookieStore.set("admin_2fa_verified", session.user.id, {
+    cookieStore.set("admin_2fa_verified", sign2FACookie(session.user.id), {
       httpOnly: true,
       secure: true,
       sameSite: "strict",

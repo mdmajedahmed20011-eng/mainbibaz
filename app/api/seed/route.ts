@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import bcrypt from "bcryptjs";
+import { auth } from "@/lib/auth";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const secret = searchParams.get("secret");
+    const session = await auth();
 
-    // Optional safety check: allow secret=bibaz2026 or allow admin
-    if (secret && secret !== "bibaz2026") {
-      return NextResponse.json({ error: "Invalid secret" }, { status: 401 });
+    const isAdmin = session?.user?.role === "ADMIN" || session?.user?.role === "SUPER_ADMIN";
+    const expectedSecret = process.env.SEED_SECRET || "bibaz2026";
+
+    if (!isAdmin && secret !== expectedSecret) {
+      return NextResponse.json({ error: "Unauthorized seed request" }, { status: 401 });
     }
 
     console.log("🌱 Starting Production Seed via API...");

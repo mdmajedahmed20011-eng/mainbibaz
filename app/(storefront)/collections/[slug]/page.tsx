@@ -15,7 +15,7 @@ import { prisma } from "@/lib/db";
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ size?: string | string[]; price?: string; sort?: string }>;
+  searchParams: Promise<{ size?: string | string[]; price?: string; sort?: string; q?: string }>;
 }
 
 // Special category descriptions
@@ -112,6 +112,28 @@ export default async function CollectionPage({ params, searchParams }: Collectio
         return productPrice >= minVal && productPrice <= maxVal;
       });
     }
+  }
+
+  // Server-side size filter
+  const sizeParam = resolvedSearchParams.size;
+  if (sizeParam) {
+    const selectedSizes = Array.isArray(sizeParam) ? sizeParam : [sizeParam];
+    if (selectedSizes.length > 0) {
+      products = products.filter((p) =>
+        p.variants?.some((v: { size?: string }) => v.size && selectedSizes.includes(v.size))
+      );
+    }
+  }
+
+  // Server-side search query filter
+  const searchQuery = resolvedSearchParams.q;
+  if (searchQuery && typeof searchQuery === "string" && searchQuery.trim().length > 0) {
+    const qLower = searchQuery.trim().toLowerCase();
+    products = products.filter(
+      (p) =>
+        p.name?.toLowerCase().includes(qLower) ||
+        p.description?.toLowerCase().includes(qLower)
+    );
   }
 
   // Map DB products to ProductCard format

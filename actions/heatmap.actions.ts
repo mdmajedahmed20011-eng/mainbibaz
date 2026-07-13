@@ -7,6 +7,7 @@
  */
 
 import { prisma } from "@/lib/db";
+import { auth } from "@/lib/auth";
 
 export interface HeatmapCell {
   day: number; // 0=Sun, 1=Mon, ..., 6=Sat
@@ -20,6 +21,12 @@ export async function getRevenueHeatmap(
   days: number = 7
 ): Promise<{ success: boolean; data: HeatmapCell[] }> {
   try {
+    const session = await auth();
+    const role = (session?.user as { role?: string })?.role;
+    if (!["ADMIN", "SUPER_ADMIN", "MANAGER"].includes(role || "")) {
+      return { success: false, data: [] };
+    }
+
     const since = new Date();
     since.setDate(since.getDate() - days);
 
@@ -71,6 +78,6 @@ export async function getRevenueHeatmap(
     return { success: true, data: result };
   } catch (error) {
     console.error("[Heatmap] Failed to fetch revenue heatmap:", error);
-    return { success: true, data: [] };
+    return { success: false, data: [] };
   }
 }

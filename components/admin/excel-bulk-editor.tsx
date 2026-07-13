@@ -37,11 +37,11 @@ export function ExcelBulkEditor({ initialProducts }: { initialProducts: Product[
     triggerChange();
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleVariantChange = (
     productId: string,
     variantId: string,
     field: keyof ProductVariant,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     value: any
   ) => {
     setProducts((prev) =>

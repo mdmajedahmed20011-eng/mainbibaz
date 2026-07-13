@@ -83,13 +83,13 @@ export function ProductInfo({
         const firstInStock = availableSizes.find((s) => {
           return product.variants.some((v) => (v.size?.trim() || "Free Size") === s && v.stock > 0);
         });
-        setSelectedSize(firstInStock || availableSizes[0] || null);
+        setTimeout(() => setSelectedSize(firstInStock || availableSizes[0] || null), 0);
       }
       if (!selectedColor && availableColors.length > 0) {
         const firstColorInStock = availableColors.find((c) => {
           return product.variants.some((v) => v.color?.trim() === c && v.stock > 0);
         });
-        setSelectedColor(firstColorInStock || availableColors[0] || null);
+        setTimeout(() => setSelectedColor(firstColorInStock || availableColors[0] || null), 0);
       }
     }
   }, [product.variants, availableSizes, availableColors, selectedSize, selectedColor]);
@@ -235,7 +235,7 @@ export function ProductInfo({
     } else {
       if (res.error?.includes("Unauthorized")) {
         toast.error("Please login to use wishlist");
-        router.push("/login?callbackUrl=/product/" + product.slug);
+        router.push("/login?callbackUrl=/products/" + product.slug);
       } else {
         toast.error(res.error || "Failed to update wishlist");
       }

@@ -27,6 +27,6 @@ export async function validateCartItems(variantIds: string[]) {
     return { success: true, validIds, invalidIds };
   } catch (error) {
     console.error("[CART] validateCartItems error:", error);
-    return { success: false, validIds: [], invalidIds: variantIds };
+    return { success: false, validIds: variantIds, invalidIds: [], error: "Cart validation temporarily unavailable" };
   }
 }

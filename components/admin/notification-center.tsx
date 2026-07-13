@@ -112,10 +112,9 @@ export function NotificationCenter() {
           message: n.message,
           createdAt: n.createdAt,
           isRead: n.isRead,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           href:
             n.data && typeof n.data === "object" && "href" in n.data
-              ? String((n.data as any).href)
+              ? String((n.data as { href: unknown }).href)
               : "/admin",
         })) as AdminNotification[];
 

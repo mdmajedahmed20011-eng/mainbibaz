@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { signIn } from "next-auth/react";
@@ -21,7 +21,20 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/account";
+  const rawCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+      ? rawCallback
+      : "/account";
+
+  const errorParam = searchParams.get("error");
+  useEffect(() => {
+    if (errorParam === "OAuthAccountNotLinked") {
+      setTimeout(() => setError("This email is already linked with another login method."), 0);
+    } else if (errorParam) {
+      setTimeout(() => setError("Authentication failed. Please try again."), 0);
+    }
+  }, [errorParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

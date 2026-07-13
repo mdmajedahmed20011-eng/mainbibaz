@@ -7,6 +7,7 @@ import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { prisma } from "@/lib/db";
 import { cookies } from "next/headers";
 import { Admin2FAVerify } from "@/components/admin/admin-2fa-verify";
+import { verify2FACookieValue } from "@/lib/permissions";
 import { CommandPalette } from "@/components/admin/command-palette";
 import { AnimatedToastContainer } from "@/components/admin/animated-toast";
 import { SalesCelebration } from "@/components/admin/sales-celebration";
@@ -60,7 +61,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     const verifiedCookie = cookieStore.get("admin_2fa_verified")?.value;
 
     // Challenge 2FA if not verified for this session
-    if (verifiedCookie !== session.user.id) {
+    if (!verify2FACookieValue(session.user.id, verifiedCookie)) {
       return <Admin2FAVerify />;
     }
   }

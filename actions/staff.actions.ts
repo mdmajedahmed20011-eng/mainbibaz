@@ -41,8 +41,11 @@ export async function assignRole(userId: string, newRole: string) {
     return { success: false, error: "Unauthorized" };
   }
 
-  const validRoles = ["CUSTOMER", "STAFF", "MANAGER", "ADMIN"];
-  if (!validRoles.includes(newRole) && currentUserRole !== "SUPER_ADMIN") {
+  const validRoles = ["CUSTOMER", "STAFF", "MANAGER"];
+  if (newRole === "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
+    return { success: false, error: "Only SUPER_ADMIN can assign ADMIN role" };
+  }
+  if (!validRoles.includes(newRole) && newRole !== "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
     return { success: false, error: "Invalid role assignment" };
   }
 
@@ -57,6 +60,17 @@ export async function assignRole(userId: string, newRole: string) {
       where: { id: userId },
       data: { role: newRole as Role },
     });
+
+    if (session?.user?.id) {
+      await prisma.auditLog.create({
+        data: {
+          adminId: session.user.id,
+          action: `ASSIGN_ROLE_${newRole}`,
+          entity: "User",
+          entityId: userId,
+        },
+      });
+    }
 
     revalidatePath("/admin/staff");
     return { success: true };
@@ -101,27 +115,42 @@ export async function createStaffMember(data: {
     return { success: false, error: "Unauthorized" };
   }
 
-  const validRoles = ["STAFF", "MANAGER", "ADMIN"];
-  if (!validRoles.includes(data.role) && currentUserRole !== "SUPER_ADMIN") {
+  const validRoles = ["STAFF", "MANAGER"];
+  if (data.role === "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
+    return { success: false, error: "Only SUPER_ADMIN can create an ADMIN" };
+  }
+  if (!validRoles.includes(data.role) && data.role !== "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
     return { success: false, error: "Invalid role assignment" };
   }
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email: data.email } });
+    const emailLower = data.email.toLowerCase();
+    const existing = await prisma.user.findUnique({ where: { email: emailLower } });
     if (existing) {
       return { success: false, error: "User with this email already exists" };
     }
 
-    const passwordHash = data.password ? await bcrypt.hash(data.password, 10) : undefined;
+    const passwordHash = data.password ? await bcrypt.hash(data.password, 12) : undefined;
 
-    await prisma.user.create({
+    const newUser = await prisma.user.create({
       data: {
         name: data.name,
-        email: data.email,
+        email: emailLower,
         role: data.role as Role,
         passwordHash,
       },
     });
+
+    if (session?.user?.id) {
+      await prisma.auditLog.create({
+        data: {
+          adminId: session.user.id,
+          action: `CREATE_STAFF_${data.role}`,
+          entity: "User",
+          entityId: newUser.id,
+        },
+      });
+    }
 
     revalidatePath("/admin/staff");
     return { success: true };

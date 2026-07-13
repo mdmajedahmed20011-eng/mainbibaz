@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { registerUserAction } from "@/actions/auth.actions";
@@ -31,7 +31,11 @@ interface FormErrors {
 
 export function RegisterForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/account";
+  const rawCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+      ? rawCallback
+      : "/account";
 
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -44,6 +48,15 @@ export function RegisterForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
+
+  const errorParam = searchParams.get("error");
+  useEffect(() => {
+    if (errorParam === "OAuthAccountNotLinked") {
+      setTimeout(() => setServerError("This email is already linked with another login method."), 0);
+    } else if (errorParam) {
+      setTimeout(() => setServerError("Authentication failed. Please try again."), 0);
+    }
+  }, [errorParam]);
 
   const updateField = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -113,8 +126,8 @@ export function RegisterForm() {
         return;
       }
 
-      // Successful auto login, redirect to account dashboard
-      window.location.href = "/account";
+      // Successful auto login, redirect to callbackUrl
+      window.location.href = callbackUrl;
     } catch (err: unknown) {
       console.error(err);
       setServerError("An unexpected error occurred. Please try again.");

@@ -97,22 +97,27 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async signIn({ user, account }) {
       if (account?.provider !== "credentials" && user.email) {
         try {
-          const existingUser = await prisma.user.findUnique({
-            where: { email: user.email.toLowerCase() },
+          const emailLower = user.email.toLowerCase();
+          const dbUser = await prisma.user.upsert({
+            where: { email: emailLower },
+            update: {
+              name: user.name || undefined,
+              image: user.image || undefined,
+            },
+            create: {
+              name: user.name || "OAuth User",
+              email: emailLower,
+              image: user.image,
+              role: "CUSTOMER",
+              emailVerified: new Date(),
+            },
           });
-
-          if (!existingUser) {
-            await prisma.user.create({
-              data: {
-                name: user.name || "OAuth User",
-                email: user.email.toLowerCase(),
-                image: user.image,
-                role: "CUSTOMER",
-                emailVerified: new Date(),
-              },
-            });
-            console.log(`[AUTH] Created new OAuth user in database: ${user.email}`);
+          if (dbUser.deletedAt) {
+            console.warn(`[AUTH] Blocked sign-in attempt for soft-deleted user: ${emailLower}`);
+            return false;
           }
+          user.id = dbUser.id;
+          (user as { role?: string }).role = dbUser.role;
         } catch (error) {
           console.error("[AUTH] Error syncing OAuth user to database:", error);
           return false;
@@ -120,24 +125,32 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return true;
     },
-    async jwt({ token, user, account }) {
-      // On initial sign in, add user data to token
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = (user as { role: string }).role || "CUSTOMER";
         token.phone = (user as { phone: string | null }).phone || null;
       }
-      // For OAuth users, fetch role from DB
-      if (account && account.provider !== "credentials") {
-        const dbUser = await prisma.user.findUnique({
-          where: { email: token.email! },
+      const lookupEmail = token.email ? token.email.toLowerCase() : undefined;
+      const lookupId = typeof token.id === "string" ? token.id : undefined;
+      if (lookupId || lookupEmail) {
+        const dbUser = await prisma.user.findFirst({
+          where: {
+            OR: [
+              ...(lookupId ? [{ id: lookupId }] : []),
+              ...(lookupEmail ? [{ email: lookupEmail }] : []),
+            ],
+            deletedAt: null,
+          },
           select: { id: true, role: true, phone: true },
         });
-        if (dbUser) {
-          token.id = dbUser.id;
-          token.role = dbUser.role;
-          token.phone = dbUser.phone;
+        if (!dbUser) {
+          token.role = "CUSTOMER";
+          return token;
         }
+        token.id = dbUser.id;
+        token.role = dbUser.role;
+        token.phone = dbUser.phone;
       }
       return token;
     },

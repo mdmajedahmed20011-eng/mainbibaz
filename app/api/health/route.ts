@@ -9,42 +9,22 @@ import { prisma } from "@/lib/db";
 
 export async function GET() {
   let dbStatus = "not_checked";
-  let dbResult = null;
-  let dbError = null;
 
   try {
-    dbResult = await prisma.order.aggregate({
-      where: {
-        status: { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] },
-        deletedAt: null,
-      },
-      _sum: { total: true },
-    });
+    await prisma.$queryRaw`SELECT 1`;
     dbStatus = "ok";
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (e: any) {
+  } catch {
     dbStatus = "error";
-    dbError = {
-      message: e.message || "Unknown error",
-      stack: e.stack || "",
-    };
   }
 
+  const isHealthy = dbStatus === "ok";
+
   const healthCheck = {
-    status: "ok",
+    status: isHealthy ? "ok" : "degraded",
     timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    memory: {
-      used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
-      total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024),
-    },
-    version: process.env.npm_package_version || "0.1.0",
-    db: {
-      status: dbStatus,
-      result: dbResult,
-      error: dbError,
-    },
+    uptime: Math.round(process.uptime()),
+    db: dbStatus,
   };
 
-  return NextResponse.json(healthCheck, { status: 200 });
+  return NextResponse.json(healthCheck, { status: isHealthy ? 200 : 503 });
 }

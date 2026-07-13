@@ -45,15 +45,15 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const address = order.shippingAddress as {
-      name: string;
-      phone: string;
-      street: string;
-      area: string;
-      city: string;
-      postalCode: string;
+    const address = (order.shippingAddress as {
+      name?: string;
+      phone?: string;
+      street?: string;
+      area?: string;
+      city?: string;
+      postalCode?: string;
       email?: string;
-    };
+    }) || {};
 
     const invoiceData = {
       orderNumber: order.orderNumber,
@@ -62,19 +62,19 @@ export async function GET(
         month: "long",
         year: "numeric",
       }),
-      customerName: order.guestName || address.name,
-      customerPhone: order.guestPhone,
-      customerEmail: order.guestEmail || undefined,
+      customerName: order.guestName || address.name || "Customer",
+      customerPhone: order.guestPhone || address.phone || "",
+      customerEmail: order.guestEmail || address.email || undefined,
       address: {
-        street: address.street,
-        area: address.area,
-        city: address.city,
-        postalCode: address.postalCode,
+        street: address.street || "",
+        area: address.area || "",
+        city: address.city || "",
+        postalCode: address.postalCode || "",
       },
       items: order.items.map((item) => ({
-        name: item.variant.product.name,
-        size: item.variant.size || undefined,
-        color: item.variant.color || undefined,
+        name: item.variant?.product?.name || "Deleted Product",
+        size: item.variant?.size || undefined,
+        color: item.variant?.color || undefined,
         quantity: item.quantity,
         unitPrice: Number(item.unitPrice),
         totalPrice: Number(item.totalPrice),

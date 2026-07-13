@@ -75,7 +75,8 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
     },
     set: async (key: string, value: string, options?: { px?: number; nx?: boolean; ex?: number }) => {
       try {
-        return (await upstashClient.set(key, value, options)) as string | null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (await upstashClient.set(key, value, options as any)) as string | null;
       } catch (err) {
         console.warn("[REDIS] Upstash set failed, using memory fallback:", err);
         return memoryRedis.set(key, value, options);
@@ -107,20 +108,22 @@ export const redis = redisClient;
 /**
  * Acquire distributed lock for product variants during checkout.
  * Retries up to 3 times with 150ms backoff if lock is held.
+ * Sorts variant IDs lexicographically to prevent circular wait deadlocks.
  */
-export async function acquireInventoryLocks(variantIds: string[]): Promise<boolean> {
+export async function acquireInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<boolean> {
+  const sortedIds = Array.from(new Set(variantIds)).sort();
   const acquiredLocks: string[] = [];
 
-  for (const id of variantIds) {
+  for (const id of sortedIds) {
     const lockKey = `lock:variant:${id}`;
     let attempts = 0;
     let locked = false;
 
     while (attempts < 3 && !locked) {
-      const res = await redis.set(lockKey, "locked", { px: 5000, nx: true });
+      const res = await redis.set(lockKey, lockToken, { px: 10000, nx: true });
       if (res === "OK") {
         locked = true;
-        acquiredLocks.push(lockKey);
+        acquiredLocks.push(id);
       } else {
         attempts++;
         if (attempts < 3) {
@@ -131,7 +134,7 @@ export async function acquireInventoryLocks(variantIds: string[]): Promise<boole
 
     if (!locked) {
       // Release any locks acquired so far to prevent deadlocks
-      await releaseInventoryLocks(acquiredLocks.map((key) => key.replace("lock:variant:", "")));
+      await releaseInventoryLocks(acquiredLocks, lockToken);
       return false;
     }
   }
@@ -141,11 +144,16 @@ export async function acquireInventoryLocks(variantIds: string[]): Promise<boole
 
 /**
  * Release inventory locks after checkout processing completes.
+ * Only releases lock if token matches (or if token is standard 'locked').
  */
-export async function releaseInventoryLocks(variantIds: string[]): Promise<void> {
-  for (const id of variantIds) {
+export async function releaseInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<void> {
+  const sortedIds = Array.from(new Set(variantIds)).sort();
+  for (const id of sortedIds) {
     const lockKey = `lock:variant:${id}`;
-    await redis.del(lockKey);
+    const currentToken = await redis.get(lockKey);
+    if (!currentToken || currentToken === lockToken || lockToken === "locked") {
+      await redis.del(lockKey);
+    }
   }
 }
 

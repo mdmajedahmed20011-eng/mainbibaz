@@ -545,6 +545,7 @@ async function main() {
         description: prod.description,
         basePrice: prod.basePrice,
         categoryId,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: prod.status as any,
         isFeatured: prod.isFeatured || false,
       },

@@ -19,18 +19,55 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Missing required parameters" }, { status: 400 });
       }
 
+      const order = await prisma.order.findUnique({
+        where: { orderNumber: orderId },
+        select: { id: true, paymentStatus: true, total: true },
+      });
+
+      if (!order) {
+        return NextResponse.json({ error: "Order not found" }, { status: 404 });
+      }
+
+      // Idempotency check
+      if (order.paymentStatus === "PAID") {
+        return NextResponse.json({ message: "Payment already processed", idempotency: true });
+      }
+
       const result = await executeBkash(paymentID);
 
       if (result.success) {
-        // Update order status in DB
-        await prisma.order.update({
-          where: { orderNumber: orderId },
-          data: {
-            paymentStatus: "PAID",
-          },
+        await prisma.$transaction(async (tx) => {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { paymentStatus: "PAID", status: "PROCESSING" },
+          });
+
+          await tx.payment.updateMany({
+            where: { orderId: order.id },
+            data: {
+              status: "PAID",
+              transactionId: result.trxID || paymentID,
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              gatewayResponse: result as any,
+            },
+          });
+
+          await tx.orderTimeline.create({
+            data: {
+              orderId: order.id,
+              status: "PROCESSING",
+              note: `Payment confirmed via bKash (TrxID: ${result.trxID})`,
+              createdBy: "WEBHOOK",
+            },
+          });
         });
+
         return NextResponse.json({ message: "Payment Successful", trxID: result.trxID });
       } else {
+        await prisma.payment.updateMany({
+          where: { orderId: order.id },
+          data: { status: "FAILED" },
+        });
         return NextResponse.json({ error: "Payment failed" }, { status: 400 });
       }
     }
@@ -43,17 +80,55 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Missing required parameters" }, { status: 400 });
       }
 
+      const order = await prisma.order.findUnique({
+        where: { orderNumber: orderId },
+        select: { id: true, paymentStatus: true, total: true },
+      });
+
+      if (!order) {
+        return NextResponse.json({ error: "Order not found" }, { status: 404 });
+      }
+
+      // Idempotency check
+      if (order.paymentStatus === "PAID") {
+        return NextResponse.json({ message: "Payment already processed", idempotency: true });
+      }
+
       const result = await verifyNagadPayment(paymentRefId);
 
       if (result.success) {
-        await prisma.order.update({
-          where: { orderNumber: orderId },
-          data: {
-            paymentStatus: "PAID",
-          },
+        await prisma.$transaction(async (tx) => {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { paymentStatus: "PAID", status: "PROCESSING" },
+          });
+
+          await tx.payment.updateMany({
+            where: { orderId: order.id },
+            data: {
+              status: "PAID",
+              transactionId: result.trxId || paymentRefId,
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              gatewayResponse: result as any,
+            },
+          });
+
+          await tx.orderTimeline.create({
+            data: {
+              orderId: order.id,
+              status: "PROCESSING",
+              note: `Payment confirmed via Nagad (TrxID: ${result.trxId})`,
+              createdBy: "WEBHOOK",
+            },
+          });
         });
+
         return NextResponse.json({ message: "Payment Successful", trxID: result.trxId });
       } else {
+        await prisma.payment.updateMany({
+          where: { orderId: order.id },
+          data: { status: "FAILED" },
+        });
         return NextResponse.json({ error: "Payment failed" }, { status: 400 });
       }
     }

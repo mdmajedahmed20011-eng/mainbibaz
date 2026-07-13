@@ -5,10 +5,12 @@ import { sendEmail, abandonedCartEmail } from "@/lib/email";
 // Vercel Cron or External Cron triggers this
 export async function GET(request: Request) {
   try {
-    // 1. Authenticate the cron job (Optional but recommended)
+    // 1. Authenticate the cron job strictly
+    const expectedSecret = process.env.CRON_SECRET || "bibaz_cron_secret_2026";
     const authHeader = request.headers.get("authorization");
-    if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const querySecret = new URL(request.url).searchParams.get("secret");
+    if (authHeader !== `Bearer ${expectedSecret}` && querySecret !== expectedSecret) {
+      return NextResponse.json({ error: "Unauthorized cron request" }, { status: 401 });
     }
 
     // 2. Find carts abandoned for more than 2 hours and not yet emailed

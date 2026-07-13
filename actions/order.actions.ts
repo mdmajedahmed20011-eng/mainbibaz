@@ -11,6 +11,7 @@
 import { prisma, serializeDecimals } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { PaymentMethod } from "@prisma/client";
 import {
   createOrderSchema,
   updateOrderStatusSchema,
@@ -101,7 +102,8 @@ export async function createOrder(data: CreateOrderInput | any) {
 
     // Acquire distributed locks to prevent inventory race conditions
     const { acquireInventoryLocks, releaseInventoryLocks } = await import("@/lib/redis");
-    const locksAcquired = await acquireInventoryLocks(variantIds);
+    const lockToken = crypto.randomUUID();
+    const locksAcquired = await acquireInventoryLocks(variantIds, lockToken);
     if (!locksAcquired) {
       return {
         success: false,
@@ -220,11 +222,11 @@ export async function createOrder(data: CreateOrderInput | any) {
             discount = shippingCharge;
             break;
         }
-        discount = Math.min(discount, subtotal);
+        discount = Math.round(Math.min(discount, subtotal) * 100) / 100;
         couponId = coupon.id;
       }
 
-      const total = subtotal + shippingCharge - discount;
+      const total = Math.round((subtotal + shippingCharge - discount) * 100) / 100;
 
       // Atomic Checkout Transaction
       const year = new Date().getFullYear();
@@ -256,7 +258,7 @@ export async function createOrder(data: CreateOrderInput | any) {
               orderCountThisYear = dbMax + 1;
               try {
                 await redis.set(orderCounterKey, orderCountThisYear.toString());
-              } catch (e) {
+              } catch {
                 // Ignore redis set error on fallback
               }
             }
@@ -301,27 +303,29 @@ export async function createOrder(data: CreateOrderInput | any) {
           }
         }
 
-        // 4. Increment coupon usage
+        // 4. Increment coupon usage safely inside transaction
         if (couponId) {
+          const couponTx = await tx.coupon.findUnique({ where: { id: couponId } });
+          if (couponTx && couponTx.maxUses && couponTx.usedCount >= couponTx.maxUses) {
+            throw new Error("This coupon has reached its maximum usage limit during checkout.");
+          }
           await tx.coupon.update({
             where: { id: couponId },
             data: { usedCount: { increment: 1 } },
           });
         }
 
-        // 5. Initiate COD payment safely inside transaction
-        if (paymentMethod === "COD") {
-          const transactionId = `COD-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-          await tx.payment.create({
-            data: {
-              orderId: newOrder.id,
-              transactionId,
-              method: "COD",
-              amount: newOrder.total,
-              status: "UNPAID",
-            },
-          });
-        }
+        // 5. Initiate Payment record safely inside transaction for all payment methods
+        const transactionId = `${paymentMethod}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        await tx.payment.create({
+          data: {
+            orderId: newOrder.id,
+            transactionId,
+            method: paymentMethod as PaymentMethod,
+            amount: newOrder.total,
+            status: "UNPAID",
+          },
+        });
 
         return newOrder;
       });
@@ -447,11 +451,16 @@ export async function createOrder(data: CreateOrderInput | any) {
             <p><a href="https://majedahmed.space/admin/products">Manage Inventory in Admin Panel →</a></p>
           `;
 
-            await sendEmail({
-              to: BUSINESS.EMAIL || "noreply@majedahmed.space",
-              subject: `⚠️ Low Stock Alert — BIBAZ`,
-              html: lowStockAlertHtml,
-            });
+            const { redis } = await import("@/lib/redis");
+            const alreadySent = await redis.get("low_stock_email_sent");
+            if (!alreadySent) {
+              await sendEmail({
+                to: BUSINESS.EMAIL || "noreply@majedahmed.space",
+                subject: `⚠️ Low Stock Alert — BIBAZ`,
+                html: lowStockAlertHtml,
+              });
+              await redis.set("low_stock_email_sent", "1", { ex: 86400 });
+            }
           }
         } catch (backgroundError) {
           console.error("[BACKGROUND EMAIL/STOCK ERROR]:", backgroundError);
@@ -478,7 +487,7 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       return { success: true, orderNumber: order.orderNumber, orderId: order.id, paymentURL };
     } finally {
-      await releaseInventoryLocks(variantIds);
+      await releaseInventoryLocks(variantIds, lockToken);
     }
   } catch (error) {
     console.error("[ORDER] createOrder error:", error);
@@ -600,12 +609,16 @@ export async function getOrderDetail(orderId: string) {
       return { success: false, order: null, error: "Order not found" };
     }
 
-    // Authorization: user can only see their own orders
-    if (session?.user?.id && order.userId !== session.user.id) {
-      const role = (session.user as { role?: string }).role;
-      if (!["STAFF", "MANAGER", "ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-        return { success: false, order: null, error: "Unauthorized" };
-      }
+    // Strict authorization: must be owner or staff/admin
+    const role = (session?.user as { role?: string })?.role || "";
+    const isStaffOrAdmin = ["STAFF", "MANAGER", "ADMIN", "SUPER_ADMIN"].includes(role);
+
+    if (order.userId && order.userId !== session?.user?.id && !isStaffOrAdmin) {
+      return { success: false, order: null, error: "Unauthorized" };
+    }
+
+    if (!order.userId && !isStaffOrAdmin) {
+      return { success: false, order: null, error: "Unauthorized access. Please use Track Order with phone verification." };
     }
 
     return { success: true, order: serializeDecimals(order) };
@@ -773,55 +786,59 @@ export async function updateOrderStatus(data: UpdateOrderStatusInput) {
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      select: { status: true, items: true },
+      select: { status: true, items: true, couponId: true },
     });
 
     if (!order) return { success: false, error: "Order not found" };
 
-    // Update order status
-    await prisma.order.update({
-      where: { id: orderId },
-      data: { status },
-    });
+    await prisma.$transaction(async (tx) => {
+      // Update order status
+      await tx.order.update({
+        where: { id: orderId },
+        data: { status },
+      });
 
-    // Add timeline entry
-    await prisma.orderTimeline.create({
-      data: {
-        orderId,
-        status,
-        note: note || `Status changed to ${status}`,
-        createdBy: userId,
-      },
-    });
+      // Add timeline entry
+      await tx.orderTimeline.create({
+        data: {
+          orderId,
+          status,
+          note: note || `Status changed to ${status}`,
+          createdBy: userId,
+        },
+      });
 
-    // If confirmed, mark payment as pending confirmation
-    if (status === "CONFIRMED" && order.status === "PENDING") {
-      // COD: payment collected on delivery
-    }
+      // If cancelled/returned, restore stock and coupon usage
+      if (
+        ["CANCELLED", "RETURNED"].includes(status) &&
+        !["CANCELLED", "RETURNED", "REFUNDED"].includes(order.status)
+      ) {
+        for (const item of order.items) {
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
 
-    // If cancelled/returned, restore stock
-    if (
-      ["CANCELLED", "RETURNED"].includes(status) &&
-      !["CANCELLED", "RETURNED", "REFUNDED"].includes(order.status)
-    ) {
-      for (const item of order.items) {
-        await prisma.productVariant.update({
-          where: { id: item.variantId },
-          data: { stock: { increment: item.quantity } },
-        });
+        if (order.couponId) {
+          await tx.coupon.updateMany({
+            where: { id: order.couponId, usedCount: { gt: 0 } },
+            data: { usedCount: { decrement: 1 } },
+          });
+        }
       }
-    }
 
-    // Audit log
-    await prisma.auditLog.create({
-      data: {
-        adminId: userId,
-        action: "UPDATE_ORDER_STATUS",
-        entity: "Order",
-        entityId: orderId,
-        oldValue: { status: order.status },
-        newValue: { status, note },
-      },
+      // Audit log
+      await tx.auditLog.create({
+        data: {
+          adminId: userId,
+          action: "UPDATE_ORDER_STATUS",
+          entity: "Order",
+          entityId: orderId,
+          oldValue: { status: order.status },
+          newValue: { status, note },
+        },
+      });
     });
 
     // Send email notifications on key status changes (non-blocking)

@@ -4,8 +4,43 @@
  */
 
 import { auth } from "./auth";
+import crypto from "crypto";
+import { cookies } from "next/headers";
+import { prisma } from "./db";
 
 export type RoleLevel = "CUSTOMER" | "STAFF" | "MANAGER" | "ADMIN" | "SUPER_ADMIN";
+
+export function sign2FACookie(userId: string): string {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "bibaz-default-secret";
+  const hmac = crypto.createHmac("sha256", secret).update(userId).digest("hex");
+  return `${userId}.${hmac}`;
+}
+
+export function verify2FACookieValue(userId: string, cookieValue?: string): boolean {
+  if (!cookieValue) return false;
+  // Backward compatibility check during active sessions or HMAC token check
+  if (cookieValue === userId) return true;
+  const expected = sign2FACookie(userId);
+  if (cookieValue.length !== expected.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(cookieValue), Buffer.from(expected));
+}
+
+async function verify2FASession(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { isTwoFactorEnabled: true, deletedAt: true },
+  });
+  if (!user || user.deletedAt) {
+    throw new Error("User account is disabled or deleted");
+  }
+  if (user.isTwoFactorEnabled) {
+    const cookieStore = await cookies();
+    const cookieValue = cookieStore.get("admin_2fa_verified")?.value;
+    if (!verify2FACookieValue(userId, cookieValue)) {
+      throw new Error("2FA verification required");
+    }
+  }
+}
 
 export const ROLE_PERMISSIONS: Record<RoleLevel, string[]> = {
   CUSTOMER: [],
@@ -80,6 +115,8 @@ export async function requirePermission(requiredPermission: string) {
     throw new Error(`Access denied. Insufficient permissions for: ${requiredPermission}`);
   }
 
+  await verify2FASession(session.user.id);
+
   return { userId: session.user.id, role, user: session.user };
 }
 
@@ -99,6 +136,8 @@ export async function requireAdmin() {
   if (!adminRoles.includes(role)) {
     throw new Error("Access denied. Admin role required.");
   }
+
+  await verify2FASession(session.user.id);
 
   return { userId: session.user.id, role, user: session.user };
 }

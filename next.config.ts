@@ -47,6 +47,15 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  async rewrites() {
+    return [
+      {
+        source: "/images/products/placeholder.jpg",
+        destination: "/images/products/placeholder.svg",
+      },
+    ];
+  },
+
   // Strict mode for better error catching
   reactStrictMode: true,
 

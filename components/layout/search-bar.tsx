@@ -62,7 +62,7 @@ export function SearchBar() {
 
   const handleSearch = (searchQuery: string) => {
     if (searchQuery.trim()) {
-      router.push(`/collections/new-arrivals?search=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setIsOpen(false);
       setQuery("");
       setDesktopQuery("");

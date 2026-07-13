@@ -50,9 +50,9 @@ export const createOrderSchema = z.object({
         )
         .min(1, "At least one item is required"),
     shippingAddress: shippingAddressSchema,
-    guestEmail: z.string().email("Invalid email").optional(),
+    guestEmail: z.string().email("Invalid email").max(150, "Email is too long").optional(),
     paymentMethod: z.enum(["COD", "BKASH", "NAGAD", "SSLCOMMERZ"]),
-    couponCode: z.string().optional(),
+    couponCode: z.string().max(50, "Coupon code is too long").optional(),
 });
 
 // Track order schema (Guest — no auth required)
@@ -77,7 +77,7 @@ export const updateOrderStatusSchema = z.object({
         "REFUNDED",
     ]),
     note: z.string().max(500, "Note is too long").optional(),
-    trackingNumber: z.string().optional(),
+    trackingNumber: z.string().max(150, "Tracking number is too long").optional(),
 });
 
 // Type exports

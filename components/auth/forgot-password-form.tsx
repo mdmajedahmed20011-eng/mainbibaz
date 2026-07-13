@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { Loader2, Mail } from "lucide-react";
+import { forgotPasswordAction } from "@/actions/auth.actions";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -31,10 +32,15 @@ export function ForgotPasswordForm() {
 
     setIsLoading(true);
 
-    // TODO: Call password reset server action (Phase 3)
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const res = await forgotPasswordAction(email.trim());
+      if (!res.success) {
+        setError(res.error || "Failed to send reset link");
+        return;
+      }
       setIsSubmitted(true);
+    } catch {
+      setError("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }

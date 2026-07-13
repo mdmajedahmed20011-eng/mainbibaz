@@ -114,13 +114,13 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
         const firstInStock = availableSizes.find((s) => {
           return variants.some((v) => (v.size?.trim() || "Free Size") === s && v.stock > 0);
         });
-        setSelectedSize(firstInStock || availableSizes[0] || null);
+        setTimeout(() => setSelectedSize(firstInStock || availableSizes[0] || null), 0);
       }
       if (!selectedColor && availableColors.length > 0) {
         const firstColorInStock = availableColors.find((c) => {
           return variants.some((v) => v.color?.trim() === c && v.stock > 0);
         });
-        setSelectedColor(firstColorInStock || availableColors[0] || null);
+        setTimeout(() => setSelectedColor(firstColorInStock || availableColors[0] || null), 0);
       }
     }
   }, [isLoadingVariants, variants, availableSizes, availableColors, selectedSize, selectedColor]);

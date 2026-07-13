@@ -37,11 +37,13 @@ export async function validateCoupon(code: string, cartTotal: number) {
       where: { code: upperCode },
     });
 
-    // Auto-seeding of default coupons to make sure they work out-of-the-box on the live site
+    // Auto-seeding of default coupons safely with upsert
     if (!coupon && (upperCode === "BIBAZ10" || upperCode === "EID2026")) {
       try {
-        coupon = await prisma.coupon.create({
-          data: {
+        coupon = await prisma.coupon.upsert({
+          where: { code: upperCode },
+          update: {},
+          create: {
             code: upperCode,
             type: upperCode === "BIBAZ10" ? "PERCENTAGE" : "FIXED",
             value: upperCode === "BIBAZ10" ? 10 : 200,
@@ -101,7 +103,7 @@ export async function validateCoupon(code: string, cartTotal: number) {
         code: coupon.code,
         type: coupon.type,
         value: Number(coupon.value),
-        discount: Math.round(discount),
+        discount: Math.round(discount * 100) / 100,
         freeShipping: coupon.type === "FREE_SHIPPING",
       },
     };

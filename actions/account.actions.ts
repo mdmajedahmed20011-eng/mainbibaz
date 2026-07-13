@@ -119,14 +119,15 @@ export async function changePassword(input: ChangePasswordInput) {
       select: { passwordHash: true },
     });
 
-    if (!user || !user.passwordHash) {
+    if (!user) {
       return { success: false, error: "User credentials not found." };
     }
 
-    // Compare password hash
-    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!isMatch) {
-      return { success: false, error: "Your current password is incorrect." };
+    if (user.passwordHash) {
+      const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+      if (!isMatch) {
+        return { success: false, error: "Your current password is incorrect." };
+      }
     }
 
     // Hash new password (12 salt rounds)
