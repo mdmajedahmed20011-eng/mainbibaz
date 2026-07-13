@@ -12,9 +12,9 @@ import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown, Scissors, Info, Sh
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { SizeGuideModal } from "./size-guide-modal";
 import { StickyAddToCart } from "./sticky-add-to-cart";
-import { toggleWishlist } from "@/actions/account.actions";
 import { getColorStyle, normalizeColorName } from "@/lib/color-utils";
 
 interface Variant {
@@ -73,7 +73,11 @@ export function ProductInfo({
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  
+  const wishlistItems = useWishlistStore((state) => state.items);
+  const isWishlisted = wishlistItems.some(i => i.id === product.id);
+  const toggleWishlistItem = useWishlistStore((state) => state.toggleItem);
+
   const [openSection, setOpenSection] = useState<string | null>("description");
   const [customNote, setCustomNote] = useState("");
 
@@ -248,19 +252,14 @@ export function ProductInfo({
     router.push("/checkout");
   };
 
-  const handleToggleWishlist = async () => {
-    const res = await toggleWishlist(product.id);
-    if (res.success) {
-      setIsWishlisted(res.isWishlisted ?? false);
-      toast.success(res.message);
-    } else {
-      if (res.error?.includes("Unauthorized")) {
-        toast.error("Please login to use wishlist");
-        router.push("/login?callbackUrl=/products/" + product.slug);
-      } else {
-        toast.error(res.error || "Failed to update wishlist");
-      }
-    }
+  const handleToggleWishlist = () => {
+    toggleWishlistItem({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      price: product.basePrice,
+      image: product.images[0] ?? "",
+    });
   };
 
   const toggleSection = (section: string) => {

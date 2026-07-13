@@ -14,7 +14,7 @@ const accountLinks = [
   { href: "/account", label: "Profile", icon: User },
   { href: "/account/orders", label: "My Orders", icon: Package },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
-  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
+  { href: "/wishlist", label: "Wishlist", icon: Heart },
   { href: "/account/change-password", label: "Change Password", icon: Lock },
 ];
 
