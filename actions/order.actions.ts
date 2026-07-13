@@ -230,12 +230,19 @@ export async function createOrder(data: CreateOrderInput | any) {
       const year = new Date().getFullYear();
 
       const order = await prisma.$transaction(async (tx) => {
-        // 1. Generate unique order number atomically using Redis
+        // 1. Generate unique order number safely (Redis with DB fallback)
         const { redis } = await import("@/lib/redis");
         const orderCounterKey = `order_count:${year}`;
 
-        // Auto-heal redis counter if it's somehow lower than the DB
-        let orderCountThisYear = await redis.incr(orderCounterKey);
+        let orderCountThisYear = 1;
+        try {
+          orderCountThisYear = await redis.incr(orderCounterKey);
+        } catch (redisErr) {
+          console.warn("[ORDER] Redis counter failed, falling back to database count:", redisErr);
+          const dbCount = await tx.order.count();
+          orderCountThisYear = dbCount + 1;
+        }
+
         const maxOrder = await tx.order.findFirst({
           orderBy: { createdAt: "desc" },
           select: { orderNumber: true },
@@ -247,7 +254,11 @@ export async function createOrder(data: CreateOrderInput | any) {
             const dbMax = parseInt(parts[2], 10);
             if (!isNaN(dbMax) && dbMax >= orderCountThisYear) {
               orderCountThisYear = dbMax + 1;
-              await redis.set(orderCounterKey, orderCountThisYear.toString());
+              try {
+                await redis.set(orderCounterKey, orderCountThisYear.toString());
+              } catch (e) {
+                // Ignore redis set error on fallback
+              }
             }
           }
         }

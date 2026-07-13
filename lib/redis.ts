@@ -13,56 +13,93 @@ let redisClient: {
   incr: (key: string) => Promise<number>;
 };
 
+// In-memory local fallback store
+const memoryStore = new Map<string, { value: string; expiresAt: number }>();
+const memoryRedis = {
+  get: async (key: string) => {
+    const entry = memoryStore.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+      memoryStore.delete(key);
+      return null;
+    }
+    return entry.value;
+  },
+  set: async (
+    key: string,
+    value: string,
+    options?: { px?: number; nx?: boolean; ex?: number }
+  ) => {
+    const now = Date.now();
+    const entry = memoryStore.get(key);
+    if (options?.nx && entry && now <= entry.expiresAt) {
+      return null;
+    }
+    let durationMs = 30000;
+    if (options?.px) durationMs = options.px;
+    else if (options?.ex) durationMs = options.ex * 1000;
+
+    memoryStore.set(key, { value, expiresAt: now + durationMs });
+    return "OK";
+  },
+  del: async (key: string) => {
+    return memoryStore.delete(key) ? 1 : 0;
+  },
+  incr: async (key: string) => {
+    const now = Date.now();
+    const entry = memoryStore.get(key);
+    let val = 1;
+    if (entry && now <= entry.expiresAt) {
+      val = parseInt(entry.value) + 1;
+    }
+    memoryStore.set(key, { value: val.toString(), expiresAt: now + 31536000000 });
+    return val;
+  },
+};
+
 if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
-  redisClient = new Redis({
+  const upstashClient = new Redis({
     url: process.env.UPSTASH_REDIS_REST_URL,
     token: process.env.UPSTASH_REDIS_REST_TOKEN,
-  }) as unknown as typeof redisClient;
-} else {
-  // In-memory local lock fallback to prevent local dev environment from breaking
-  const memoryStore = new Map<string, { value: string; expiresAt: number }>();
+  });
+
+  // Fault-tolerant wrapper: if Upstash network call fails ("fetch failed"), fallback to memory
   redisClient = {
     get: async (key: string) => {
-      const entry = memoryStore.get(key);
-      if (!entry) return null;
-      if (Date.now() > entry.expiresAt) {
-        memoryStore.delete(key);
-        return null;
+      try {
+        return (await upstashClient.get(key)) as string | null;
+      } catch (err) {
+        console.warn("[REDIS] Upstash get failed, using memory fallback:", err);
+        return memoryRedis.get(key);
       }
-      return entry.value;
     },
-    set: async (
-      key: string,
-      value: string,
-      options?: { px?: number; nx?: boolean; ex?: number }
-    ) => {
-      const now = Date.now();
-      const entry = memoryStore.get(key);
-      if (options?.nx && entry && now <= entry.expiresAt) {
-        return null; // Key already exists and has not expired
+    set: async (key: string, value: string, options?: { px?: number; nx?: boolean; ex?: number }) => {
+      try {
+        return (await upstashClient.set(key, value, options)) as string | null;
+      } catch (err) {
+        console.warn("[REDIS] Upstash set failed, using memory fallback:", err);
+        return memoryRedis.set(key, value, options);
       }
-      let durationMs = 30000; // default 30s
-      if (options?.px) durationMs = options.px;
-      else if (options?.ex) durationMs = options.ex * 1000;
-
-      memoryStore.set(key, { value, expiresAt: now + durationMs });
-      return "OK";
     },
     del: async (key: string) => {
-      const deleted = memoryStore.delete(key) ? 1 : 0;
-      return deleted;
+      try {
+        return await upstashClient.del(key);
+      } catch (err) {
+        console.warn("[REDIS] Upstash del failed, using memory fallback:", err);
+        return memoryRedis.del(key);
+      }
     },
     incr: async (key: string) => {
-      const now = Date.now();
-      const entry = memoryStore.get(key);
-      let val = 1;
-      if (entry && now <= entry.expiresAt) {
-        val = parseInt(entry.value) + 1;
+      try {
+        return await upstashClient.incr(key);
+      } catch (err) {
+        console.warn("[REDIS] Upstash incr failed, using memory fallback:", err);
+        return memoryRedis.incr(key);
       }
-      memoryStore.set(key, { value: val.toString(), expiresAt: now + 31536000000 }); // 1 year
-      return val;
-    }
+    },
   };
+} else {
+  redisClient = memoryRedis;
 }
 
 export const redis = redisClient;
