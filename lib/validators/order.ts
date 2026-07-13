@@ -53,6 +53,7 @@ export const createOrderSchema = z.object({
     guestEmail: z.string().email("Invalid email").max(150, "Email is too long").optional(),
     paymentMethod: z.enum(["COD", "BKASH", "NAGAD", "SSLCOMMERZ"]),
     couponCode: z.string().max(50, "Coupon code is too long").optional(),
+    note: z.string().max(1000, "Note is too long").optional(),
 });
 
 // Track order schema (Guest — no auth required)
