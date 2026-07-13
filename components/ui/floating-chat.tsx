@@ -105,16 +105,16 @@ export function FloatingChat({
           {/* Main Toggle Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={`relative flex h-[52px] w-[52px] items-center justify-center rounded-full shadow-xl transition-all duration-300 ${
+            className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-2xl transition-all duration-400 ease-out ${
               isOpen 
-                ? "bg-foreground text-background rotate-180" 
-                : "bg-foreground text-background hover:scale-105"
+                ? "bg-[#252525] text-white rotate-180 hover:bg-[#1a1a1a]" 
+                : "bg-[#1f9347] text-white hover:scale-105 hover:shadow-[#1f9347]/30"
             }`}
             aria-label="Toggle contact menu"
           >
-            {/* Soft glow when closed */}
+            {/* Subtle pulse ring instead of massive ping */}
             {!isOpen && (
-              <div className="absolute inset-0 rounded-full bg-foreground opacity-20 animate-ping pointer-events-none" style={{ animationDuration: '2s' }} />
+              <div className="absolute inset-[-4px] rounded-full border border-[#1f9347]/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
             )}
             
             <AnimatePresence mode="wait">
@@ -124,9 +124,9 @@ export function FloatingChat({
                   initial={{ opacity: 0, rotate: -90 }}
                   animate={{ opacity: 1, rotate: 0 }}
                   exit={{ opacity: 0, rotate: 90 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <X className="h-6 w-6" strokeWidth={2.5} />
+                  <X className="h-7 w-7" strokeWidth={2.5} />
                 </motion.div>
               ) : (
                 <motion.div
@@ -134,9 +134,12 @@ export function FloatingChat({
                   initial={{ opacity: 0, rotate: 90 }}
                   animate={{ opacity: 1, rotate: 0 }}
                   exit={{ opacity: 0, rotate: -90 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  <MessageCircle className="h-6 w-6 fill-current" strokeWidth={1} />
+                  {/* Custom Solid Chat Bubble with Dots matching the screenshot perfectly */}
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.03 2 11c0 2.87 1.48 5.43 3.79 7.08-.34 1.76-1.57 3.39-1.66 3.52-.1.14-.14.33-.06.49.07.16.24.26.41.26 2.45 0 4.31-1.01 5.39-1.8 1.48.45 3.09.7 4.73.7 5.52 0 10-4.03 10-9S17.52 2 12 2zm-4 10.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+                  </svg>
                 </motion.div>
               )}
             </AnimatePresence>
