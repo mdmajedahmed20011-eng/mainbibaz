@@ -156,13 +156,13 @@ model Product {
   id          String        @id @default(cuid())
   name        String
   slug        String        @unique
-  description String        
+  description String        @db.Text
   basePrice      Decimal        @map("base_price")
   categoryId     String         @map("category_id")
   status      ProductStatus @default(DRAFT)
   isFeatured  Boolean       @default(false) @map("is_featured")
   seoTitle    String?       @map("seo_title")
-  seoDesc     String?        @map("seo_desc")
+  seoDesc     String?       @db.Text @map("seo_desc")
   ogImage     String?       @map("og_image")
   createdAt   DateTime      @default(now()) @map("created_at")
   updatedAt   DateTime      @updatedAt @map("updated_at")

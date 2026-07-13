@@ -6,9 +6,7 @@
  * Note: This runs locally or via GitHub Actions, NOT on Hostinger
  */
 
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "../lib/db";
 
 // Categories to seed
 const CATEGORIES = [
