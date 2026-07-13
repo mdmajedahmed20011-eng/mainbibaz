@@ -10,7 +10,7 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { QuickViewModal } from "@/components/product/quick-view-modal";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { BackToTop } from "@/components/ui/back-to-top";
-import { WhatsAppButton } from "@/components/ui/whatsapp-button";
+import { FloatingChat } from "@/components/ui/floating-chat";
 import { PageTracker } from "@/components/ui/page-tracker";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { getStorefrontSettings } from "@/actions/settings.actions";
@@ -38,7 +38,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
       <ScrollReveal />
       <ScrollProgress />
       <BackToTop />
-      <WhatsAppButton phoneNumber="8801700000000" />
+      <FloatingChat phoneNumber="8801700000000" messengerUrl="https://m.me/bibazbd" />
       <MobileBottomNav />
       <PageTracker />
     </>
