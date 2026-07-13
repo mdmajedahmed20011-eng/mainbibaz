@@ -159,7 +159,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
         {/* Visit All Categories Button */}
         <div className="mt-10 md:mt-14 text-center">
           <Link
-            href="/collections"
+            href="/categories"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#1a1a1a] text-white text-xs uppercase tracking-[0.25em] font-bold rounded-sm hover:bg-accent hover:text-white transition-all duration-300 shadow-lg border border-black/10"
           >
             Visit All Categories →
