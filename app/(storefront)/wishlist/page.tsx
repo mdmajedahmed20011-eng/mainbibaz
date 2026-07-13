@@ -48,9 +48,8 @@ export default function WishlistPage() {
             id={item.id}
             name={item.name}
             slug={item.slug}
-            basePrice={item.price}
-            images={[item.image]}
-            stock={10} // Dummy stock since it's just wishlist
+            price={item.price}
+            image={item.image}
           />
         ))}
       </div>
