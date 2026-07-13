@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
     console.log("🌱 Starting Production Seed via API...");
 
-    // 1. Delete old demo data
+    // 1. Delete old demo data (all categories, products, variants)
     await prisma.productVariant.deleteMany();
     await prisma.product.deleteMany();
     await prisma.category.deleteMany();
