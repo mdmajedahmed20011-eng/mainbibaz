@@ -77,10 +77,10 @@ export const AUTH = {
 // Business Info
 export const BUSINESS = {
   NAME: "BIBAZ",
-  PHONE: "+880 1860-744181",
-  EMAIL: "habiba13.hafiz@gmail.com",
+  PHONE: "+88 01860744181, +88 01871919159",
+  EMAIL: "bibaznew463@gmail.com",
   ADDRESS:
-    "Road: 10, House: 60, Block: D, 1st Floor, Nest Mega Mall, Banani, Dhaka, Bangladesh - 1216",
+    "Nest Mega Mall, House #60, Block #B, Road #10, Banani, Dhaka",
   FACEBOOK: "https://www.facebook.com/bibaz07/",
   INSTAGRAM: "https://www.instagram.com/bibaz_2015",
 } as const;

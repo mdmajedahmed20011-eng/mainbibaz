@@ -141,25 +141,25 @@ const EditorialSection = dynamic(
 const heroSlides: HeroSlide[] = [
   {
     image: "/images/homebanner/Biba_NXT-D.jpg",
-    title: "ATELIER OF MODEST GRACE",
-    subtitle: "Discover our premium handcrafted Borka and Abaya designer series.",
-    link: "/collections/borka",
+    title: "TYE DYE CRAPE SILK KAFTANS",
+    subtitle: "Discover our luxury handcrafted Tye Dye Kaftans & Designer Dresses.",
+    link: "/collections/kaftan",
     overline: "NEW SEASON",
     color: "from-black/60",
   },
   {
     image: "/images/homebanner/Flat-50-D.jpg",
-    title: "VIBRANT SAREE SYMPHONY",
-    subtitle: "Intricate paisley block prints and hand-woven premium cotton sarees.",
-    link: "/collections/saree",
+    title: "EXQUISITE CORD SETS & CAPES",
+    subtitle: "Rose Pink & Designer 2-Piece Co-ord Sets for effortlessly elegant silhouettes.",
+    link: "/collections/cord-set",
     overline: "DESIGNER EDIT",
     color: "from-[#2b2118]/60",
   },
   {
     image: "/images/homebanner/Flat-50_Girls-D.jpg",
-    title: "CURATED ATELIER SUITS",
-    subtitle: "Complete luxury coordinated three-piece boutique sets for Eid celebrations.",
-    link: "/collections/three-piece",
+    title: "MODEST ABAYA & KAMIJ SETS",
+    subtitle: "Curated modest designer ensembles blending timeless heritage with comfort.",
+    link: "/collections/abaya",
     overline: "FESTIVE CELEBRATIONS",
     color: "from-[#1c2420]/60",
   },
@@ -201,10 +201,10 @@ export function HomeUI({
   /* ── Map database categories to UI ── */
   const mappedCategories: CategoryItem[] = dbCategories.slice(0, 4).map((c, i) => {
     const fallbackImages = [
-      "/images/products/boutique/bouthik 2.webp",
-      "/images/products/saree/shari 3.webp",
-      "/images/products/borka/borka 2.jpg",
-      "/images/products/three-piece/tree prices 1.webp",
+      "/images/products/bibaz/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      "/images/products/bibaz/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      "/images/products/bibaz/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      "/images/products/bibaz/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
     ];
     return {
       name: c.name,

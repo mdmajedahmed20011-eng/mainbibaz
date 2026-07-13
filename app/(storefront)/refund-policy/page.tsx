@@ -16,80 +16,31 @@ export default function RefundPolicyPage() {
       <div className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold tracking-tight mb-8">Refund & Return Policy</h1>
 
-        <p className="text-sm text-muted-foreground mb-8">Last updated: May 2026</p>
+        <p className="text-sm text-muted-foreground mb-8">Official BIBAZ Pre-Order & Return Policy</p>
 
         <div className="space-y-8">
+          <div className="p-5 bg-red-50 dark:bg-red-950/30 border-l-4 border-red-600 rounded-r text-base font-bold text-red-900 dark:text-red-200">
+            NO RETURN | NO EXCHANGE | NO CANCELLATION ONCE ORDER IS CONFIRMED
+          </div>
+
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Return Policy</h2>
+            <h2 className="text-lg font-semibold">1. Delivery Inspection Policy</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We accept returns within 7 days of delivery. Items must be unused, unwashed, and in
-              their original packaging with all tags attached.
+              Every customer is required to inspect and verify their dress in front of the delivery agent upon arrival. Once the product is received and accepted from the delivery person, no claims for return, refund, or exchange will be entertained.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Conditions for Return</h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Item must be in original, unworn condition
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                All original tags and packaging must be intact
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Return request must be made within 7 days of delivery
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Proof of purchase (order number) is required
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Non-Returnable Items</h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Items purchased during sale/clearance
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Customized or altered items
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                Items with removed tags or damaged packaging
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Refund Process</h2>
+            <h2 className="text-lg font-semibold">2. Pre-Order & Customization Terms</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Once we receive and inspect your returned item, we will process your refund within 3-5
-              business days. Refunds will be issued to the original payment method. For COD orders,
-              refunds will be sent via bKash/Nagad to your registered phone number.
+              Because BIBAZ creates exclusive designer wear and customized pieces based on individual orders, all pre-orders require advance confirmation (1,020 TK for regular orders, 100% advance for custom tailoring). Orders cannot be cancelled after confirmation.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Exchange</h2>
+            <h2 className="text-lg font-semibold">3. Damaged or Defective Items at Delivery</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We offer exchanges for different sizes or colors of the same product, subject to
-              availability. Exchange requests follow the same 7-day window and conditions as
-              returns.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">How to Request a Return</h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Contact us at +880 1860-744181 or email habiba13.hafiz@gmail.com with your order
-              number and reason for return. Our team will guide you through the process.
+              In the rare event that an item has a manufacturing defect or shipping damage discovered while inspecting in front of the delivery agent, please immediately return it with the delivery person and notify us at <strong>+88 01860744181, +88 01871919159</strong> or email <strong>bibaznew463@gmail.com</strong>.
             </p>
           </section>
         </div>

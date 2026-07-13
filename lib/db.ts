@@ -162,6 +162,7 @@ function createPrismaClient(): PrismaClient {
     // This prevents "sleeping" connections from accumulating in the pool when Passenger recycles processes,
     // eliminating 500 / Too Many Connections errors permanently.
     idleTimeout: 10000,
+    allowPublicKeyRetrieval: true,
   } as any);
 
   return new PrismaClient({

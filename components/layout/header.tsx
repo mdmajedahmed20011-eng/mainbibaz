@@ -16,11 +16,11 @@ import { SearchBar } from "./search-bar";
 import { MegaMenu } from "../storefront/mega-menu";
 
 const navLinks = [
-  { href: "/collections/borka", label: "Borka" },
-  { href: "/collections/saree", label: "Saree" },
-  { href: "/collections/boutique", label: "Boutique" },
-  { href: "/collections/three-piece", label: "Three Piece" },
-  { href: "/collections/new-arrivals", label: "New Arrivals" },
+  { href: "/collections/kaftan", label: "Kaftan" },
+  { href: "/collections/cord-set", label: "Cord Set" },
+  { href: "/collections/abaya", label: "Abaya" },
+  { href: "/collections/cape", label: "Cape" },
+  { href: "/collections/kamij-set", label: "Kamij Set" },
 ];
 
 const megaMenuData: Record<
@@ -31,84 +31,87 @@ const megaMenuData: Record<
     featured: { title: string; subtitle: string; image: string; href: string };
   }
 > = {
-  Borka: {
+  Kaftan: {
     categories: [
-      { label: "Shop All Borka", href: "/collections/borka" },
-      { label: "New Arrivals", href: "/collections/borka?filter=new" },
-      { label: "Party Abaya", href: "/collections/borka?filter=party" },
-      { label: "Daily Wear", href: "/collections/borka?filter=daily" },
+      { label: "Shop All Kaftan", href: "/collections/kaftan" },
+      { label: "Tye Dye Kaftan", href: "/collections/kaftan" },
+      { label: "Silk Crape Kaftan", href: "/collections/kaftan" },
+      { label: "Velvet Kaftan", href: "/collections/kaftan" },
     ],
     styles: [
-      { label: "Butterfly Abaya", href: "/collections/borka?style=butterfly" },
-      { label: "Open Front Abaya", href: "/collections/borka?style=open" },
-      { label: "Lace Trim Luxury", href: "/collections/borka?style=lace" },
-      { label: "Satin Elegance", href: "/collections/borka?style=satin" },
+      { label: "Long Length (52-54 inch)", href: "/collections/kaftan" },
+      { label: "Mid Length (46-48 inch)", href: "/collections/kaftan" },
+      { label: "Short Length (41-43 inch)", href: "/collections/kaftan" },
+      { label: "Embroidered Luxury", href: "/collections/kaftan" },
     ],
     featured: {
-      title: "Luxury Abaya Collection",
-      subtitle: "Handcrafted detailing and fine fabrics.",
-      image: "/images/products/borka/borka 3.jpg",
-      href: "/collections/borka",
+      title: "Pink & Teal Ombre Kaftan",
+      subtitle: "Premium Crape Silk Designer Wear",
+      image: "/images/products/bibaz/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      href: "/collections/kaftan",
     },
   },
-  Saree: {
+  "Cord Set": {
     categories: [
-      { label: "Shop All Saree", href: "/collections/saree" },
-      { label: "New Saree Designs", href: "/collections/saree?filter=new" },
-      { label: "Traditional Silk", href: "/collections/saree?filter=silk" },
-      { label: "Printed Cotton", href: "/collections/saree?filter=cotton" },
+      { label: "Shop All Cord Sets", href: "/collections/cord-set" },
+      { label: "Rose Pink Cord Set", href: "/collections/cord-set" },
+      { label: "Designer Tye Dye Cord Set", href: "/collections/cord-set" },
     ],
     styles: [
-      { label: "Paisley Block Print", href: "/collections/saree?style=paisley" },
-      { label: "Mirror Work Special", href: "/collections/saree?style=mirror" },
-      { label: "Floral Silk Saree", href: "/collections/saree?style=floral" },
-      { label: "Sheer Geometric", href: "/collections/saree?style=sheer" },
+      { label: "2 Piece Co-ord Set", href: "/collections/cord-set" },
+      { label: "Crape Silk Ensemble", href: "/collections/cord-set" },
     ],
     featured: {
-      title: "Festive Silk Saree",
-      subtitle: "Royal violet and golden patterns.",
-      image: "/images/products/saree/shari 3.webp",
-      href: "/collections/saree",
+      title: "Rose Pink Kaftan Cord Set",
+      subtitle: "Effortless 2-Piece Designer Co-ord",
+      image: "/images/products/bibaz/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      href: "/collections/cord-set",
     },
   },
-  Boutique: {
+  Abaya: {
     categories: [
-      { label: "Shop All Boutique", href: "/collections/boutique" },
-      { label: "New Boutique Suits", href: "/collections/boutique?filter=new" },
-      { label: "Embroidered Luxury", href: "/collections/boutique?filter=luxury" },
-      { label: "Casual Designer", href: "/collections/boutique?filter=casual" },
+      { label: "Shop All Abaya", href: "/collections/abaya" },
+      { label: "Luxury Modest Abaya", href: "/collections/abaya" },
     ],
     styles: [
-      { label: "Sharara & Gharara", href: "/collections/boutique?style=sharara" },
-      { label: "Designer Salwar", href: "/collections/boutique?style=salwar" },
-      { label: "Blush Silk Suits", href: "/collections/boutique?style=blush" },
-      { label: "Paisley Beige Suit", href: "/collections/boutique?style=beige" },
+      { label: "Front Open Abaya", href: "/collections/abaya" },
+      { label: "Modest Designer Abaya", href: "/collections/abaya" },
     ],
     featured: {
-      title: "Exclusive Boutique Sets",
-      subtitle: "Limited designer runs.",
-      image: "/images/products/boutique/bouthik 3.webp",
-      href: "/collections/boutique",
+      title: "Designer Modest Wear",
+      subtitle: "Elegant Modest Fashion Collection",
+      image: "/images/products/bibaz/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      href: "/collections/abaya",
     },
   },
-  "Three Piece": {
+  Cape: {
     categories: [
-      { label: "Shop All Three Piece", href: "/collections/three-piece" },
-      { label: "New Kurta Sets", href: "/collections/three-piece?filter=new" },
-      { label: "Zardozi Work Suits", href: "/collections/three-piece?filter=zardozi" },
-      { label: "Printed Kurta Sets", href: "/collections/three-piece?filter=printed" },
+      { label: "Shop All Capes", href: "/collections/cape" },
+      { label: "Designer Cape Sets", href: "/collections/cape" },
     ],
     styles: [
-      { label: "Magenta Zardozi Suit", href: "/collections/three-piece?style=zardozi" },
-      { label: "Yellow Floral Kurta", href: "/collections/three-piece?style=yellow" },
-      { label: "Hot Pink Paisley", href: "/collections/three-piece?style=pink" },
-      { label: "Golden Embellished", href: "/collections/three-piece?style=gold" },
+      { label: "Flowing Layered Cape", href: "/collections/cape" },
     ],
     featured: {
-      title: "Premium Three Piece",
-      subtitle: "Artisanal block prints and zardozi.",
-      image: "/images/products/three-piece/tree prices 1.webp",
-      href: "/collections/three-piece",
+      title: "Bespoke Designer Cape",
+      subtitle: "High Fashion Fusion Outerwear",
+      image: "/images/products/bibaz/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
+      href: "/collections/cape",
+    },
+  },
+  "Kamij Set": {
+    categories: [
+      { label: "Shop All Kamij Sets", href: "/collections/kamij-set" },
+      { label: "Embroidered Kamij", href: "/collections/kamij-set" },
+    ],
+    styles: [
+      { label: "Traditional Fusion Suit", href: "/collections/kamij-set" },
+    ],
+    featured: {
+      title: "Designer Kamij Set",
+      subtitle: "Crafted Elegance for Every Occasion",
+      image: "/images/products/bibaz/60224609-864e-45e5-a7e6-1f14b097f09f.png",
+      href: "/collections/kamij-set",
     },
   },
 };

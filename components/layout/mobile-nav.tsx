@@ -42,10 +42,11 @@ export function MobileNav({ links }: MobileNavProps) {
 
     // Subcategories structured like desktop mega-menu for consistent mobile flows
     const categoriesWithSubs: Record<string, string[]> = {
-        "Borka": ["Shop All Borka", "New Arrivals", "Party Abaya", "Daily Wear"],
-        "Saree": ["Shop All Saree", "New Saree Designs", "Traditional Silk", "Printed Cotton"],
-        "Boutique": ["Shop All Boutique", "New Boutique Suits", "Embroidered Luxury", "Casual Designer"],
-        "Three Piece": ["Shop All Three Piece", "New Kurta Sets", "Zardozi Work Suits", "Printed Kurta Sets"]
+        "Kaftan": ["Shop All Kaftan", "Tye Dye Kaftan", "Silk Crape Kaftan", "Velvet Kaftan"],
+        "Cord Set": ["Shop All Cord Sets", "Rose Pink Cord Set", "Designer Tye Dye Cord Set"],
+        "Abaya": ["Shop All Abaya", "Luxury Modest Abaya"],
+        "Cape": ["Shop All Capes", "Designer Cape Sets"],
+        "Kamij Set": ["Shop All Kamij Sets", "Embroidered Kamij"]
     };
 
     return (

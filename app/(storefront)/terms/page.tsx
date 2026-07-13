@@ -16,52 +16,38 @@ export default function TermsPage() {
       <div className="max-w-3xl mx-auto prose prose-neutral prose-sm">
         <h1 className="text-3xl font-bold tracking-tight mb-8">Terms & Conditions</h1>
 
-        <p className="text-muted-foreground">Last updated: May 2026</p>
+        <p className="text-muted-foreground">Official BIBAZ Policy & Order Terms</p>
 
-        <h2 className="text-lg font-semibold mt-8 mb-3">1. General</h2>
+        <h2 className="text-lg font-semibold mt-8 mb-3">1. Business Model & Order Policy</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          By accessing and placing an order with BIBAZ, you confirm that you are in agreement with
-          and bound by the terms and conditions contained herein. These terms apply to the entire
-          website and any email or other type of communication between you and BIBAZ.
+          BIBAZ operates primarily as a <strong>Pre-order based business</strong> with dedicated designer collections. To place an order, customers must provide their full address, active contact number, and product picture/details.
         </p>
 
-        <h2 className="text-lg font-semibold mt-8 mb-3">2. Products</h2>
+        <h2 className="text-lg font-semibold mt-8 mb-3">2. Advance Payment Requirements</h2>
+        <ul className="text-sm text-muted-foreground leading-relaxed list-disc pl-5 space-y-1">
+          <li><strong>Regular Orders:</strong> A mandatory <strong>1,020 TK Advance</strong> is required for confirming delivery both Inside & Outside Dhaka.</li>
+          <li><strong>Customization Orders:</strong> Any customization order requires <strong>100% Advance Payment</strong> prior to production.</li>
+          <li><strong>Official bKash Numbers:</strong> 01860744181, 01871919159</li>
+        </ul>
+
+        <h2 className="text-lg font-semibold mt-8 mb-3">3. Return, Exchange & Cancellation Policy</h2>
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 my-4 text-sm font-semibold">
+          NO RETURN | NO EXCHANGE | NO CANCELLATION once an order is confirmed.
+        </div>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          All products displayed on our website are subject to availability. We reserve the right to
-          discontinue any product at any time. Colors may vary slightly from what appears on screen
-          due to monitor settings.
+          Customers must inspect and check the product in front of the delivery man at the time of delivery. Once accepted, no claims for return or exchange will be entertained.
         </p>
 
-        <h2 className="text-lg font-semibold mt-8 mb-3">3. Pricing</h2>
+        <h2 className="text-lg font-semibold mt-8 mb-3">4. Customization & Sizing</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          All prices are listed in Bangladeshi Taka (৳/BDT). Prices are subject to change without
-          notice. Delivery charges are additional and calculated at checkout based on your location.
+          Customization is available on our designer dress collections. Please communicate specific body measurements and length preferences accurately before order confirmation.
         </p>
 
-        <h2 className="text-lg font-semibold mt-8 mb-3">4. Orders</h2>
+        <h2 className="text-lg font-semibold mt-8 mb-3">5. Contact Information</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Once an order is placed, you will receive a confirmation. We reserve the right to cancel
-          any order if the product is unavailable or if there is a pricing error. In such cases, you
-          will be notified and refunded if payment was already made.
-        </p>
-
-        <h2 className="text-lg font-semibold mt-8 mb-3">5. Delivery</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Delivery within Dhaka: ৳80 (2-3 business days). Delivery outside Dhaka: ৳150 (3-5 business
-          days). Delivery times are estimates and may vary during peak seasons or due to unforeseen
-          circumstances.
-        </p>
-
-        <h2 className="text-lg font-semibold mt-8 mb-3">6. Payment</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          We currently accept Cash on Delivery (COD). Additional payment methods including bKash,
-          Nagad, and card payments will be available soon.
-        </p>
-
-        <h2 className="text-lg font-semibold mt-8 mb-3">7. Contact</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          For any questions regarding these terms, please contact us at habiba13.hafiz@gmail.com or
-          call +880 1860-744181.
+          For any inquiries regarding orders or terms, reach out via Email: <strong>bibaznew463@gmail.com</strong> or Cell/WhatsApp: <strong>+88 01860744181, +88 01871919159</strong>.
+          <br />
+          Display Center: Nest Mega Mall, House #60, Block #B, Road #10, Banani, Dhaka.
         </p>
       </div>
     </div>

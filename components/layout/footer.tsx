@@ -11,11 +11,11 @@ import Image from "next/image";
 import { BUSINESS } from "@/lib/constants";
 
 const shopLinks = [
-  { href: "/collections/new-arrivals", label: "New Arrivals" },
-  { href: "/collections/borka", label: "Borka & Abaya" },
-  { href: "/collections/saree", label: "Saree" },
-  { href: "/collections/boutique", label: "Boutique" },
-  { href: "/collections/three-piece", label: "Three Piece" },
+  { href: "/collections/kaftan", label: "Kaftan" },
+  { href: "/collections/cord-set", label: "Cord Set" },
+  { href: "/collections/abaya", label: "Abaya" },
+  { href: "/collections/cape", label: "Cape" },
+  { href: "/collections/kamij-set", label: "Kamij Set" },
 ];
 
 const helpLinks = [
