@@ -514,9 +514,7 @@ export function ProductInfo({
             <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
           </button>
         </div>
-        </div>
       </div>
-
       {/* Trust Badges */}
       <div className="grid grid-cols-3 gap-2 py-5 border-b border-border/60">
         <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
