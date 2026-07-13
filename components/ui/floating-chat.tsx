@@ -37,7 +37,7 @@ export function FloatingChat({
         <motion.div
           initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="fixed bottom-24 md:bottom-8 right-4 md:right-8 z-50 flex flex-col items-center gap-3"
+          className="fixed bottom-28 md:bottom-12 right-6 md:right-10 z-[100] flex flex-col items-center gap-3"
         >
           {/* Expanded Menu */}
           <AnimatePresence>
@@ -105,16 +105,16 @@ export function FloatingChat({
           {/* Main Toggle Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-2xl transition-all duration-400 ease-out ${
+            className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.25)] border-[1.5px] border-[#c9a96e]/30 z-[100] transition-all duration-400 ease-out ${
               isOpen 
-                ? "bg-[#252525] text-white rotate-180 hover:bg-[#1a1a1a]" 
-                : "bg-[#1f9347] text-white hover:scale-105 hover:shadow-[#1f9347]/30"
+                ? "bg-[#1a1a1a] text-[#c9a96e] rotate-180" 
+                : "bg-[#252525] text-[#c9a96e] hover:scale-105 hover:bg-[#1a1a1a] hover:border-[#c9a96e]/60 hover:shadow-[0_8px_30px_rgba(201,169,110,0.25)]"
             }`}
             aria-label="Toggle contact menu"
           >
-            {/* Subtle pulse ring instead of massive ping */}
+            {/* Very subtle background pulse behind the button to draw attention without being messy */}
             {!isOpen && (
-              <div className="absolute inset-[-4px] rounded-full border border-[#1f9347]/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
+              <div className="absolute inset-0 rounded-full bg-[#c9a96e] opacity-20 animate-ping pointer-events-none" style={{ animationDuration: '3s' }} />
             )}
             
             <AnimatePresence mode="wait">
