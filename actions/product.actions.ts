@@ -215,7 +215,6 @@ export async function getProductBySlug(slug: string) {
         seoTitle: true,
         seoDesc: true,
         ogImage: true,
-        specifications: true,
         createdAt: true,
         categoryId: true,
         category: { select: { id: true, name: true, slug: true } },
@@ -413,8 +412,6 @@ export async function createProduct(data: CreateProductInput) {
         isFeatured: parsed.data.isFeatured || false,
         seoTitle: parsed.data.seoTitle,
         seoDesc: parsed.data.seoDesc,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        specifications: parsed.data.specifications ? (parsed.data.specifications as any) : undefined,
       },
     });
 

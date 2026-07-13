@@ -89,8 +89,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
       slug: product.category?.slug || "uncategorized",
     },
     images,
+    ogImage: product.ogImage,
+    createdAt: product.createdAt,
     variants: mappedVariants,
-    specifications: product.specifications as { label: string; value: string }[] | null,
     deliveryInfo: `Dhaka: ৳${shippingDhaka} (2-3 days) | Outside Dhaka: ৳${shippingOutside} (3-5 days)${freeShippingThreshold > 0 ? ` | Free shipping on orders above ৳${freeShippingThreshold.toLocaleString()}` : ""}`,
   };
 
