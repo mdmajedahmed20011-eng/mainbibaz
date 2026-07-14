@@ -255,13 +255,13 @@ export function ProductInfo({
   return (
     <div className="space-y-6">
       {/* Category/Brand overline */}
-      <p className="text-[10px] uppercase tracking-[0.2em] text-accent font-bold">
+      <p className="text-[10.5px] md:text-[11px] font-editorial-label text-[#c9a96e]">
         BIBAZ LUXURY EDITION
       </p>
 
       {/* Product Name */}
       <div>
-        <h1 className="text-xl md:text-2xl lg:text-[28px] font-bold leading-tight tracking-[-0.02em] font-heading text-foreground">
+        <h1 className="text-2xl md:text-3xl lg:text-[32px] font-bold leading-tight tracking-[-0.025em] font-heading text-[#0f0e0d]">
           {product.name}
         </h1>
       </div>
@@ -460,39 +460,39 @@ export function ProductInfo({
         </div>
 
         {/* Haute-Couture Add to Bag & Buy Now Actions */}
-        <div className="flex gap-3.5">
+        <div className="flex gap-3">
           <button
             onClick={handleAddToCart}
             disabled={!isInStock}
-            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
+            className={`flex-1 flex items-center justify-center gap-2 md:gap-2.5 min-h-[50px] md:min-h-[54px] px-3 md:px-4 text-[11px] md:text-xs font-extrabold uppercase tracking-[0.16em] md:tracking-[0.2em] transition-all duration-300 rounded-md cursor-pointer active:scale-[0.98] ${
               !isInStock
                 ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
-                : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury hover:shadow-gold-glow"
+                : "bg-[#0f0e0d] hover:bg-[#1f1d1b] text-[#e8ce9e] border border-[#c9a96e]/45 shadow-luxury-obsidian hover:border-[#c9a96e] hover:-translate-y-0.5"
             }`}
           >
-            <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
-            {!isInStock ? "OUT OF STOCK" : "ADD TO BAG"}
+            <ShoppingBag className="h-4 w-4 text-[#c9a96e] shrink-0" />
+            <span>{!isInStock ? "OUT OF STOCK" : "ADD TO BAG"}</span>
           </button>
 
           <button
             onClick={handleBuyNow}
             disabled={!isInStock}
-            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
+            className={`flex-1 flex items-center justify-center gap-2 md:gap-2.5 min-h-[50px] md:min-h-[54px] px-3 md:px-4 text-[11px] md:text-xs font-extrabold uppercase tracking-[0.16em] md:tracking-[0.2em] transition-all duration-300 rounded-md cursor-pointer active:scale-[0.98] ${
               !isInStock
                 ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
-                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
+                : "bg-gradient-gold hover:brightness-105 text-[#0f0e0d] shadow-gold-glow hover:shadow-gold-glow-lg hover:-translate-y-0.5"
             }`}
           >
-            {!isInStock ? "OUT OF STOCK" : "✦ BUY NOW"}
+            <span>{!isInStock ? "OUT OF STOCK" : "✦ BUY NOW"}</span>
           </button>
 
           {/* Wishlist */}
           <button
             onClick={handleToggleWishlist}
-            className={`flex items-center justify-center h-13 w-13 border transition-colors shrink-0 rounded-sm ${
+            className={`flex items-center justify-center min-h-[50px] md:min-h-[54px] w-[50px] md:w-[54px] border transition-all duration-300 shrink-0 rounded-md cursor-pointer ${
               isWishlisted
-                ? "border-sale text-sale bg-sale/5"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
+                ? "border-sale text-sale bg-sale/5 shadow-sm"
+                : "border-border text-muted-foreground hover:text-foreground hover:border-[#c9a96e] hover:bg-[#faf9f6]"
             }`}
             aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           >
