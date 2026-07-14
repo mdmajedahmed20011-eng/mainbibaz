@@ -17,8 +17,18 @@ export const metadata: Metadata = {
     "Browse all BIBAZ clothing categories — Kaftans, Cord Sets, Abayas, Capes, Kamij Sets, Sharis and more.",
 };
 
+type CategoryItem = {
+  id: string;
+  name: string;
+  slug: string;
+  image: string | null;
+  _count?: {
+    products: number;
+  };
+};
+
 export default async function CategoriesPage() {
-  let categories: Awaited<ReturnType<typeof prisma.category.findMany>> = [];
+  let categories: CategoryItem[] = [];
   try {
     categories = await prisma.category.findMany({
       where: { isActive: true },
@@ -78,7 +88,7 @@ export default async function CategoriesPage() {
 
                 <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7 z-20">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#c9a96e]/20 border border-[#c9a96e]/40 text-[#e8ce9e] text-[9.5px] uppercase tracking-[0.24em] font-bold mb-2.5">
-                    ✦ {cat._count.products} Products
+                    ✦ {cat._count?.products ?? 0} Products
                   </span>
                   <h2 className="text-xl md:text-2xl font-bold font-heading text-white group-hover:text-[#e8ce9e] transition-colors">
                     {cat.name}
