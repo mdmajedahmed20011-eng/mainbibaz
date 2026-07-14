@@ -64,7 +64,7 @@ export function EditorialSection() {
             <div className="absolute -inset-2 bg-accent-light border border-accent/25 rounded-sm -z-10 translate-x-3 translate-y-3 transition-transform duration-500 group-hover:translate-x-1.5 group-hover:translate-y-1.5" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-neutral-100 shadow-md">
               <ImageWithSkeleton
-                src="/images/products/boutique/bouthik 3.webp"
+                src="https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png"
                 alt="BIBAZ — Fashion With Fusion"
                 className="object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 40vw"

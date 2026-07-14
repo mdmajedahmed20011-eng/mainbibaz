@@ -17,7 +17,7 @@ export function BrandStory() {
           {/* Left Side: Elegant Asymmetric Photo Frame */}
           <div className="lg:col-span-6 relative aspect-[4/5] md:aspect-[3/4] lg:aspect-[4/5] rounded-sm overflow-hidden shadow-sm group reveal">
             <Image
-              src="/images/products/boutique/bouthik 3.webp"
+              src="https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png"
               alt="Artisanal craftmanship at BIBAZ"
               fill
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-102"
