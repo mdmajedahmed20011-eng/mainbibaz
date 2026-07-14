@@ -421,10 +421,15 @@ export function ProductInfo({
             )}
           </div>
 
-          {selectedVariant && selectedVariant.stock <= 3 && selectedVariant.stock > 0 && (
-            <p className="text-xs font-medium text-sale mt-2.5 animate-pulse">
-              Only {selectedVariant.stock} left in stock — shop soon!
-            </p>
+          {selectedVariant && selectedVariant.stock <= 5 && selectedVariant.stock > 0 && (
+            <div className="flex items-center gap-2 mt-2.5">
+              <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              <p className="text-xs font-bold text-amber-600">
+                {selectedVariant.stock <= 2
+                  ? `Only ${selectedVariant.stock} left — order now!`
+                  : `Only ${selectedVariant.stock} left in this size — hurry!`}
+              </p>
+            </div>
           )}
         </div>
       )}
@@ -500,6 +505,22 @@ export function ProductInfo({
           </button>
         </div>
       </div>
+      {/* Trust Badges Row */}
+      <div className="flex flex-wrap gap-3 pt-2 border-t border-border/30">
+        <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <svg className="h-3.5 w-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          Secure Payment
+        </div>
+        <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <svg className="h-3.5 w-3.5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          Easy Returns
+        </div>
+        <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <svg className="h-3.5 w-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+          Authentic Craftsmanship
+        </div>
+      </div>
+
       {/* Trust Badges */}
       <div className="grid grid-cols-3 gap-2 py-5 border-b border-border/60">
         <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">

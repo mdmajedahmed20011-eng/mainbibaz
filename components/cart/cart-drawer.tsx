@@ -138,6 +138,38 @@ export function CartDrawer() {
 
         <Separator className="my-4 opacity-50" />
 
+        {/* Free Shipping Progress Bar */}
+        {items.length > 0 && (() => {
+          const FREE_SHIPPING_THRESHOLD = 10000;
+          const progress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+          const remaining = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
+          return (
+            <div className="mb-4">
+              {remaining > 0 ? (
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-2">
+                  Add <span className="font-bold text-foreground">৳{remaining.toLocaleString()}</span> more for{" "}
+                  <span className="font-bold text-accent">FREE shipping</span>
+                </p>
+              ) : (
+                <p className="text-[10px] uppercase tracking-wider text-emerald-600 font-bold mb-2">
+                  ✓ You&apos;ve unlocked free shipping!
+                </p>
+              )}
+              <div className="h-1 bg-border/30 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-700 ease-out"
+                  style={{
+                    width: `${progress}%`,
+                    background: progress >= 100
+                      ? "linear-gradient(90deg, #16a34a, #22c55e)"
+                      : "linear-gradient(90deg, #c9a96e, #e8ce9e)"
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })()}
+
         {items.length === 0 ? (
           /* Empty Cart State */
           <div className="flex-1 flex flex-col items-center justify-center gap-6 text-center py-10">
@@ -400,14 +432,28 @@ export function CartDrawer() {
               </p>
 
               <div className="space-y-2 mt-4">
-                {/* Checkout Button */}
+                {/* Checkout Button with shimmer effect */}
                 <Link
                   href="/checkout"
                   onClick={closeCart}
-                  className="flex items-center justify-center w-full h-12 bg-foreground text-background font-bold text-xs uppercase tracking-[0.2em] hover:bg-foreground/90 transition-all duration-300"
+                  className="relative flex items-center justify-center w-full h-12 bg-foreground text-background font-bold text-xs uppercase tracking-[0.2em] hover:bg-foreground/90 transition-all duration-300 overflow-hidden group/checkout"
                 >
+                  <span className="absolute inset-0 -translate-x-full group-hover/checkout:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
                   Proceed to Checkout
                 </Link>
+
+                {/* Trust micro-copy */}
+                <div className="flex items-center justify-center gap-3 py-1">
+                  <span className="flex items-center gap-1 text-[9px] text-muted-foreground uppercase tracking-wider font-medium">
+                    <svg className="h-3 w-3 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                    Secure Checkout
+                  </span>
+                  <span className="text-muted-foreground/30">|</span>
+                  <span className="flex items-center gap-1 text-[9px] text-muted-foreground uppercase tracking-wider font-medium">
+                    <svg className="h-3 w-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                    Easy Returns
+                  </span>
+                </div>
 
                 {/* Continue Shopping */}
                 <button

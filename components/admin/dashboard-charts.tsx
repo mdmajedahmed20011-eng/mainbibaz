@@ -62,7 +62,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
   return null;
 };
 
-export function DashboardCharts({ initialData }: { initialData: DataPoint[] }) {
+export function DashboardCharts({ initialData, monthlyGoal }: { initialData: DataPoint[]; monthlyGoal?: number }) {
   const [range, setRange] = useState("7d");
   const [data, setData] = useState<DataPoint[]>(initialData);
   const [loading, setLoading] = useState(false);
@@ -277,6 +277,48 @@ export function DashboardCharts({ initialData }: { initialData: DataPoint[] }) {
           )}
         </ResponsiveContainer>
       </div>
+
+      {/* Monthly Revenue Goal */}
+      {monthlyGoal && monthlyGoal > 0 && (() => {
+        const currentMonthRevenue = data.reduce((sum, d) => sum + d.revenue, 0);
+        const goalProgress = Math.min((currentMonthRevenue / monthlyGoal) * 100, 100);
+        const remaining = Math.max(monthlyGoal - currentMonthRevenue, 0);
+        return (
+          <div className="pt-4 border-t border-gray-100/80">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Monthly Revenue Goal</p>
+                <p className="text-xs font-semibold text-gray-700 mt-0.5">
+                  ৳{currentMonthRevenue.toLocaleString("en-BD")}{" "}
+                  <span className="text-gray-400 font-normal">of ৳{monthlyGoal.toLocaleString("en-BD")}</span>
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-lg font-black text-gray-900">{goalProgress.toFixed(0)}%</p>
+                {remaining > 0 && (
+                  <p className="text-[10px] text-gray-400">৳{remaining.toLocaleString("en-BD")} to go</p>
+                )}
+              </div>
+            </div>
+            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-1000 ease-out"
+                style={{
+                  width: `${goalProgress}%`,
+                  background: goalProgress >= 100
+                    ? "linear-gradient(90deg, #10b981, #34d399)"
+                    : goalProgress >= 75
+                    ? "linear-gradient(90deg, #3b82f6, #60a5fa)"
+                    : "linear-gradient(90deg, #c9a96e, #e8ce9e)"
+                }}
+              />
+            </div>
+            {goalProgress >= 100 && (
+              <p className="text-[10px] font-bold text-emerald-600 mt-1.5">✓ Monthly goal achieved!</p>
+            )}
+          </div>
+        );
+      })()}
     </motion.div>
   );
 }

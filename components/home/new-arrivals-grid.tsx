@@ -21,6 +21,8 @@ export interface ArrivalsProduct {
   image: string;
   category?: string;
   isNew?: boolean;
+  isBestseller?: boolean;
+  stock?: number;
 }
 
 interface NewArrivalsGridProps {

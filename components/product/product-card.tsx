@@ -1,15 +1,16 @@
 "use client";
 
 /**
- * BIBAZ — Product Card (Premium v3.0)
- * Borderless, editorial, clean hierarchy, with smooth image skeletons to prevent blank space layout shifts on mobile.
+ * BIBAZ — Product Card (Premium v4.0)
+ * Enhanced with wishlist button, low stock badge, and hover action bar.
  */
 
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Eye } from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import { useQuickViewStore } from "@/store/quick-view-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { CURRENCY } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 
@@ -25,6 +26,8 @@ export interface ProductCardProps {
   isSoldOut?: boolean;
   images?: string[];
   secondaryImage?: string;
+  isBestseller?: boolean;
+  stock?: number;
 }
 
 function getSecondaryImage(
@@ -62,7 +65,7 @@ function getSecondaryImage(
   if (image.includes("shari 4")) return "/images/products/saree/shari 5.webp";
   if (image.includes("shari 5")) return "/images/products/saree/0560000083852.webp";
 
-  return image; // Fallback to same image
+  return image;
 }
 
 export function ProductCard({
@@ -77,6 +80,8 @@ export function ProductCard({
   isSoldOut,
   images,
   secondaryImage: explicitSecondary,
+  isBestseller,
+  stock,
 }: ProductCardProps) {
   const hasDiscount = compareAtPrice && compareAtPrice > price;
   const discountPercent = hasDiscount
@@ -87,11 +92,17 @@ export function ProductCard({
   const hasSecondaryImage = secondaryImage !== image && Boolean(secondaryImage);
 
   const openQuickView = useQuickViewStore((state) => state.openQuickView);
+  const wishlistItems = useWishlistStore((state) => state.items);
+  const toggleWishlistItem = useWishlistStore((state) => state.toggleItem);
+  const isWishlisted = wishlistItems.some((i) => i.id === id);
+
   const [primaryLoaded, setPrimaryLoaded] = useState(false);
   const [secondaryLoaded, setSecondaryLoaded] = useState(false);
   const [secondaryError, setSecondaryError] = useState(false);
 
   const canShowSecondary = hasSecondaryImage && secondaryLoaded && !secondaryError;
+
+  const isLowStock = !isSoldOut && typeof stock === "number" && stock > 0 && stock <= 5;
 
   const handleQuickViewClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -106,6 +117,18 @@ export function ProductCard({
       category,
       isNew,
       isSoldOut,
+    });
+  };
+
+  const handleWishlistClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlistItem({
+      id,
+      name,
+      slug,
+      price,
+      image,
     });
   };
 
@@ -154,7 +177,12 @@ export function ProductCard({
 
         {/* Badges — minimal, top-left */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-          {isNew && (
+          {isBestseller && (
+            <span className="inline-flex items-center px-2.5 py-0.5 bg-[#c9a96e] text-[#0f0e0d] text-[9px] font-bold uppercase tracking-[0.15em] rounded-sm shadow-sm">
+              ★ Bestseller
+            </span>
+          )}
+          {isNew && !isBestseller && (
             <span className="inline-flex items-center px-2.5 py-0.5 bg-foreground text-background text-[9px] font-bold uppercase tracking-[0.15em] rounded-sm shadow-sm">
               New
             </span>
@@ -164,7 +192,26 @@ export function ProductCard({
               -{discountPercent}%
             </span>
           )}
+          {isLowStock && (
+            <span className="inline-flex items-center px-2 py-0.5 bg-amber-500 text-white text-[9px] font-bold tracking-wide rounded-sm shadow-sm animate-pulse">
+              Low Stock
+            </span>
+          )}
         </div>
+
+        {/* Wishlist Button — top right */}
+        <button
+          onClick={handleWishlistClick}
+          className={`absolute top-3 right-3 z-20 flex items-center justify-center h-8 w-8 rounded-full border transition-all duration-300 cursor-pointer backdrop-blur-[1px] transform md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 ${
+            isWishlisted
+              ? "bg-white border-sale text-sale opacity-100 md:translate-y-0"
+              : "bg-white/90 border-border/40 text-muted-foreground hover:text-sale hover:border-sale/40 shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+          }`}
+          title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+        >
+          <Heart className="h-3.5 w-3.5" fill={isWishlisted ? "currentColor" : "none"} strokeWidth={2} />
+        </button>
 
         {/* Sold Out Overlay */}
         {isSoldOut && (

@@ -715,3 +715,47 @@ body {
   background-color: #c9a96e;
   color: #1a1a1a;
 }
+
+/* ═══════════════════════════════════════════
+   CRO ENHANCEMENTS — v2.0
+   Free Shipping progress, urgency, stock signals
+   ═══════════════════════════════════════════ */
+
+@keyframes progressFill {
+  from { width: 0%; }
+  to { width: var(--progress-width, 100%); }
+}
+
+@keyframes urgencyPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-urgency {
+  animation: urgencyPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes shineSwipe {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.animate-shine-swipe {
+  animation: shineSwipe 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* ═══════════════════════════════════════════
+   ADMIN PANEL — v1.2 Additions
+   Goal bar, CLV ring, status pulse
+   ═══════════════════════════════════════════ */
+
+@keyframes goalPop {
+  0% { transform: scaleX(0); }
+  80% { transform: scaleX(1.02); }
+  100% { transform: scaleX(1); }
+}
+
+.animate-goal-fill {
+  transform-origin: left;
+  animation: goalPop 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}

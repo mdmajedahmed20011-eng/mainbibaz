@@ -22,6 +22,8 @@ import {
   Sparkles,
   SlidersHorizontal,
   Layers,
+  Megaphone,
+  ExternalLink,
 } from "lucide-react";
 import { useState } from "react";
 import { PulseIndicator, PulseDot } from "./pulse-indicator";
@@ -93,7 +95,7 @@ const navSections = [
       {
         label: "Campaigns",
         href: "/admin/campaigns",
-        icon: Sparkles, // Or Timer if imported, but Sparkles is already imported
+        icon: Megaphone,
         roles: ["MANAGER", "ADMIN", "SUPER_ADMIN"],
       },
     ],
@@ -291,11 +293,25 @@ export function AdminSidebar({ role, counts }: AdminSidebarProps) {
       </button>
 
       {/* Footer */}
-      <div className="border-t border-gray-800 p-3">
+      <div className="border-t border-gray-800 p-3 space-y-2">
+        {/* View Live Store link */}
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] font-medium text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 transition-all duration-200 border border-emerald-500/20 hover:border-emerald-500/40 ${
+            collapsed ? "justify-center" : ""
+          }`}
+          title="View Live Store"
+        >
+          <ExternalLink className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>View Live Store</span>}
+        </a>
+
         {!collapsed ? (
           <div className="rounded-lg bg-gray-900 p-3 border border-gray-800">
             <p className="text-[11px] font-semibold text-gray-300">BIBAZ Admin</p>
-            <p className="text-[10px] text-gray-500">v1.1 • Premium Suite Live</p>
+            <p className="text-[10px] text-gray-500">v1.2 • Premium Suite Live</p>
           </div>
         ) : (
           <div className="flex justify-center">

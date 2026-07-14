@@ -1,15 +1,15 @@
 "use client";
 
 /**
- * BIBAZ — Hero Slider (Extracted from home-client.tsx)
- * Cinematic hero with Ken Burns, parallax, and progress dots.
+ * BIBAZ — Hero Slider (Premium v5.0)
+ * Cinematic hero with Ken Burns, parallax, animated progress line, and slide counter.
  */
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 
 /* ──────────────── Image With Skeleton ──────────────── */
 
@@ -65,10 +65,13 @@ interface HeroSliderProps {
 export function HeroSlider({ slides }: HeroSliderProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [heroReady, setHeroReady] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   // Parallax depth
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 600], [0, 80]);
+
+  const SLIDE_DURATION = 7000;
 
   // Hero entrance animation
   useEffect(() => {
@@ -76,22 +79,38 @@ export function HeroSlider({ slides }: HeroSliderProps) {
     return () => clearTimeout(t);
   }, []);
 
-  // Auto-slide hero
+  // Progress bar animation + auto-slide
   useEffect(() => {
-    const timer = setInterval(() => {
+    setProgress(0);
+    const startTime = Date.now();
+
+    const progressInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const pct = Math.min((elapsed / SLIDE_DURATION) * 100, 100);
+      setProgress(pct);
+    }, 50);
+
+    const slideTimer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(timer);
+    }, SLIDE_DURATION);
+
+    return () => {
+      clearInterval(progressInterval);
+      clearTimeout(slideTimer);
+    };
+  }, [currentSlide, slides.length]);
+
+  const handleNextSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
   }, [slides.length]);
 
-  const handleNextSlide = useCallback(
-    () => setCurrentSlide((prev) => (prev + 1) % slides.length),
-    [slides.length]
-  );
-  const handlePrevSlide = useCallback(
-    () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length),
-    [slides.length]
-  );
+  const handlePrevSlide = useCallback(() => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  }, [slides.length]);
+
+  const handleSlideClick = (index: number) => {
+    setCurrentSlide(index);
+  };
 
   return (
     <section className="relative w-full h-[65vh] md:h-[88vh] overflow-hidden bg-neutral-950 group border-b border-border/20">
@@ -99,6 +118,17 @@ export function HeroSlider({ slides }: HeroSliderProps) {
       <div className="absolute inset-0 z-20 pointer-events-none border-x-[1px] border-white/5 max-w-7xl mx-auto flex justify-between">
         <div className="w-[1px] h-full bg-white/5" />
         <div className="w-[1px] h-full bg-white/5" />
+      </div>
+
+      {/* Slide Counter — top right editorial style */}
+      <div className="absolute top-5 right-5 md:top-8 md:right-8 z-30 flex items-center gap-2">
+        <span className="text-white/90 font-mono text-sm font-bold tracking-widest">
+          {String(currentSlide + 1).padStart(2, "0")}
+        </span>
+        <span className="text-white/30 font-mono text-xs">/</span>
+        <span className="text-white/40 font-mono text-xs tracking-widest">
+          {String(slides.length).padStart(2, "0")}
+        </span>
       </div>
 
       {slides.map((slide, index) => {
@@ -187,8 +217,10 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   >
                     <Link
                       href={slide.link}
-                      className="inline-flex items-center justify-center gap-2.5 h-13 md:h-14 px-9 bg-white hover:bg-[#e8ce9e] text-[#0f0e0d] text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 rounded-sm shadow-luxury hover:shadow-gold-glow active:scale-[0.98] group/btn cursor-pointer border border-white/20"
+                      className="relative inline-flex items-center justify-center gap-2.5 h-13 md:h-14 px-9 bg-white hover:bg-[#e8ce9e] text-[#0f0e0d] text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 rounded-sm shadow-luxury hover:shadow-gold-glow active:scale-[0.98] group/btn cursor-pointer border border-white/20 overflow-hidden"
                     >
+                      {/* CTA shimmer overlay */}
+                      <span className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-[#c9a96e]/20 to-transparent pointer-events-none" />
                       Shop Collection
                       <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                     </Link>
@@ -216,18 +248,32 @@ export function HeroSlider({ slides }: HeroSliderProps) {
         <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
       </button>
 
-      {/* Progress dots */}
-      <div className="absolute bottom-6 md:bottom-8 left-0 right-0 z-30 flex justify-center gap-3">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`h-2 rounded-full transition-all duration-500 cursor-pointer ${
-              index === currentSlide ? "w-8 bg-accent" : "w-2 bg-white/30 hover:bg-white/60"
-            }`}
-            aria-label={`Slide ${index + 1}`}
+      {/* Bottom: Progress line + slide dots */}
+      <div className="absolute bottom-0 left-0 right-0 z-30">
+        {/* Animated progress line */}
+        <div className="relative h-[2px] bg-white/10">
+          <motion.div
+            key={currentSlide}
+            initial={{ width: "0%" }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.1, ease: "linear" }}
+            className="absolute left-0 top-0 h-full bg-gradient-to-r from-[#c9a96e] to-[#e8ce9e]"
           />
-        ))}
+        </div>
+
+        {/* Slide indicator dots (below line) */}
+        <div className="flex justify-center gap-3 py-4">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => handleSlideClick(index)}
+              className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                index === currentSlide ? "w-8 bg-accent" : "w-1.5 bg-white/30 hover:bg-white/60"
+              }`}
+              aria-label={`Slide ${index + 1}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

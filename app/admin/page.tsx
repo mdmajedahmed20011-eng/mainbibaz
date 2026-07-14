@@ -14,6 +14,7 @@ import {
   getRecentActivityFeed,
 } from "@/actions/analytics.actions";
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
+import { CustomerLTVWidget } from "@/components/admin/customer-ltv-widget";
 import { QuickStockUpdate } from "@/components/admin/quick-stock-update";
 import { prisma } from "@/lib/db";
 import { RevenueTicker } from "@/components/admin/revenue-ticker";
@@ -123,6 +124,43 @@ export default async function AdminDashboardPage() {
     take: 5,
   });
 
+  // Customer LTV: top 5 customers by total spend
+  const topCustomers = await prisma.order.groupBy({
+    by: ["userId"],
+    where: { status: { not: "CANCELLED" as const }, userId: { not: null } },
+    _sum: { total: true },
+    _count: { id: true },
+    orderBy: { _sum: { total: "desc" } },
+    take: 5,
+  }).then(async (groups) => {
+    const userIds = groups.map(g => g.userId).filter(Boolean) as string[];
+    const users = await prisma.user.findMany({
+      where: { id: { in: userIds } },
+      select: { id: true, name: true, email: true },
+    });
+    const lastOrders = await prisma.order.findMany({
+      where: { userId: { in: userIds } },
+      orderBy: { createdAt: "desc" },
+      select: { userId: true, createdAt: true },
+    });
+    return groups.map(g => {
+      const user = users.find(u => u.id === g.userId);
+      const lastOrder = lastOrders.find(o => o.userId === g.userId);
+      return {
+        id: g.userId as string,
+        name: user?.name || null,
+        email: user?.email || "",
+        totalOrders: g._count.id,
+        totalSpend: Number(g._sum.total || 0),
+        lastOrderDate: lastOrder?.createdAt || null,
+      };
+    });
+  }).catch(() => []);
+
+  // Monthly Goal from settings
+  const goalSetting = await prisma.siteSetting.findUnique({ where: { key: "monthly_revenue_goal" } }).catch(() => null);
+  const monthlyGoal = goalSetting ? Number(goalSetting.value) || 0 : 0;
+
   const chartData = (analyticsResult.success ? analyticsResult.dataPoints || [] : []) as {
     label: string;
     revenue: number;
@@ -196,7 +234,7 @@ export default async function AdminDashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Revenue Overview Card */}
         <div className="lg:col-span-2">
-          <DashboardCharts initialData={chartData} />
+          <DashboardCharts initialData={chartData} monthlyGoal={monthlyGoal} />
         </div>
 
         {/* Quick Stats (Order Summary) & Low Stock Widgets */}
@@ -337,7 +375,7 @@ export default async function AdminDashboardPage() {
       {/* ═══════════════════════════════════════════ */}
       {/* Bottom Section: Top Products, Activity, Orders */}
       {/* ═══════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
         {/* Top Selling Products */}
         <div className="xl:col-span-1 rounded-2xl border border-gray-200/60 bg-white/50 backdrop-blur-xl shadow-sm overflow-hidden p-5">
           <div className="flex items-center gap-2 mb-4 border-b border-gray-100 pb-3">
@@ -365,6 +403,9 @@ export default async function AdminDashboardPage() {
           </div>
           <ActivityFeed activities={activityFeed} />
         </div>
+
+        {/* Customer LTV Widget */}
+        <CustomerLTVWidget customers={topCustomers} />
 
         {/* Recent Orders Table (Takes remaining space) */}
         <div className="xl:col-span-1 rounded-2xl border border-gray-200/60 bg-white/50 backdrop-blur-xl shadow-sm overflow-hidden flex flex-col">
