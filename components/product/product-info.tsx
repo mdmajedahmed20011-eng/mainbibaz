@@ -561,22 +561,18 @@ export function ProductInfo({
           </AccordionItem>
         )}
 
-        {/* Shipping */}
+        {/* Delivery & Order Policy */}
         <AccordionItem
-          title="Shipping & Returns"
+          title="Delivery & Order Policy"
           isOpen={openSection === "shipping"}
           onToggle={() => toggleSection("shipping")}
         >
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p>• Dhaka: ৳{String(settings.shipping_dhaka ?? 80)} (2-3 business days)</p>
-            <p>• Outside Dhaka: ৳{String(settings.shipping_outside ?? 150)} (3-5 business days)</p>
-            {Number(settings.free_shipping_threshold ?? 0) > 0 && (
-              <p>
-                • Free delivery on orders above ৳
-                {Number(settings.free_shipping_threshold).toLocaleString()}
-              </p>
-            )}
-            <p>• 7-day easy return policy</p>
+          <div className="space-y-2 text-xs md:text-sm text-muted-foreground leading-relaxed">
+            <p>• Dhaka: ৳{String(settings.shipping_dhaka ?? 80)} | Outside Dhaka: ৳{String(settings.shipping_outside ?? 150)}</p>
+            <p>• We are Pre-order based. ৳1,020 advance payment required for inside & outside Dhaka (bKash: 01860744181, 01871919159).</p>
+            <p>• For any custom tailoring order, 100% advance is required.</p>
+            <p className="font-semibold text-foreground">• NO RETURN, NO EXCHANGE, NO CANCELLATION option once you confirm your order.</p>
+            <p>• You must check your product in front of the delivery agent.</p>
           </div>
         </AccordionItem>
       </div>

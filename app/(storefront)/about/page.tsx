@@ -63,19 +63,12 @@ export default function AboutPage() {
                   Our Artistic Journey
                 </h2>
                 <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                  BIBAZ was founded in 2015 with a singular, passionate philosophy — that luxury
-                  modest fashion and fine sarees should be both exquisitely crafted and accessible.
-                  We believe clothing is not merely attire; it is an intimate canvas of local
-                  heritage, artisan devotion, and timeless elegance.
+                  Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing its own exclusive designer dress collections. Focusing predominantly on luxury womenswear, Biba’z curates an extensive, breathtaking dress collection that makes every customer feel truly special on every occasion and every season. They feel special when they wear Biba’z.
                 </p>
               </div>
 
               <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                Every single piece in our collection — from the fluid silhouettes of our signature
-                abayas and embroidered borkas to the royal elegance of our hand-blocked sarees — is
-                curated with meticulous care. We partner with local weavers and skilled master
-                tailors, ensuring every thread narrates a story of dedication, premium fabric
-                quality, and design precision.
+                Every single piece in our collection — from the fluid silhouettes of our signature abayas and embroidered borkas to our custom fusion wear — is curated with meticulous care. Visit our Flagship Display Center at <strong>Nest Mega Mall, House # 60, Block # B, Road # 10, Banani, Dhaka</strong> to experience our craftsmanship in person.
               </p>
 
               <div className="pt-4">
@@ -170,11 +163,10 @@ export default function AboutPage() {
                   <Heart className="h-6 w-6" strokeWidth={1.5} />
                 </span>
                 <h3 className="text-base font-bold uppercase tracking-wider text-foreground pt-2">
-                  Tactile Devotion
+                  Dedicated Quality Inspection
                 </h3>
                 <p className="text-xs md:text-sm text-muted-foreground leading-relaxed pt-1">
-                  Your trust is our highest reward. Enjoy 7-day hassle-free exchanges, fast secured
-                  deliveries, and a customer support team that treats you like family.
+                  Your trust is our highest reward. Every exclusive Pre-Order piece undergoes rigorous quality checks. Customers inspect their dress directly in front of the delivery agent upon arrival.
                 </p>
               </div>
             </div>

@@ -21,7 +21,7 @@ const shopLinks = [
 const helpLinks = [
   { href: "/track-order", label: "Track Order" },
   { href: "/contact", label: "Contact Us" },
-  { href: "/refund-policy", label: "Returns & Refunds" },
+  { href: "/refund-policy", label: "Pre-Order & Policy" },
   { href: "/terms", label: "Terms & Conditions" },
   { href: "/about", label: "Our Story" },
 ];

@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Phone, X } from "lucide-react";
 
 export function FloatingChat({ 
-  phoneNumber = "8801700000000",
-  messengerUrl = "https://m.me/bibazbd"
+  phoneNumber = "8801860744181",
+  messengerUrl = "https://m.me/bibaz07"
 }: { 
   phoneNumber?: string;
   messengerUrl?: string;

@@ -206,6 +206,18 @@ export default async function ContactPage() {
                         </div>
                       </div>
                     </div>
+
+                    {/* Pre-Order & Official Policy Notice */}
+                    <div className="p-4 rounded-sm bg-[#0f0e0d] text-white border border-[#c9a96e]/30 space-y-2 text-xs">
+                      <p className="font-bold uppercase tracking-wider text-[#e8ce9e] text-[10px]">
+                        Order & Advance Guidelines
+                      </p>
+                      <p>• We are Pre-order based.</p>
+                      <p>• ৳1,020 advance required for inside & outside Dhaka (bKash: 01860744181, 01871919159).</p>
+                      <p>• 100% advance required for custom tailoring orders.</p>
+                      <p className="font-bold text-[#e8ce9e] pt-1">• NO RETURN | NO EXCHANGE | NO CANCELLATION once confirmed.</p>
+                      <p>• Inspect product in front of the delivery man.</p>
+                    </div>
                   </div>
 
                   {/* Divider */}

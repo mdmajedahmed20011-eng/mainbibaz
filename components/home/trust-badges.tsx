@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Truck, ShieldCheck, CreditCard, RotateCcw } from "lucide-react";
+import { Truck, ShieldCheck, CreditCard, CheckCircle2 } from "lucide-react";
 
 const badges = [
   {
@@ -26,9 +26,9 @@ const badges = [
     description: "Handpicked fabrics",
   },
   {
-    icon: RotateCcw,
-    title: "Easy Returns",
-    description: "7-day return policy",
+    icon: CheckCircle2,
+    title: "Check on Delivery",
+    description: "Inspect before delivery agent",
   },
 ];
 
