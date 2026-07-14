@@ -14,7 +14,6 @@ import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
 import { useWishlistStore } from "@/store/wishlist-store";
 import { SizeGuideModal } from "./size-guide-modal";
-import { StickyAddToCart } from "./sticky-add-to-cart";
 import { getColorStyle, normalizeColorName } from "@/lib/color-utils";
 
 interface Variant {
@@ -141,14 +140,7 @@ export function ProductInfo({
   };
 
 
-  const buttonDisabled = !isInStock;
 
-  const getButtonLabel = () => {
-    if (availableSizes.length > 0 && !selectedSize) return "Select Size";
-    if (availableColors.length > 0 && !selectedColor) return "Select Color";
-    if (!isInStock) return "Out of Stock";
-    return "ADD TO BAG";
-  };
 
   const handleAddToCart = () => {
     if (availableSizes.length > 0 && !selectedSize) {
@@ -565,20 +557,9 @@ export function ProductInfo({
             <p>• Dhaka: ৳{String(settings.shipping_dhaka ?? 80)} | Outside Dhaka: ৳{String(settings.shipping_outside ?? 150)}</p>
             <p>• We are Pre-order based. ৳1,020 advance payment required for inside & outside Dhaka (bKash: 01860744181, 01871919159).</p>
             <p>• For any custom tailoring order, 100% advance is required.</p>
-            <p className="font-semibold text-foreground">• NO RETURN, NO EXCHANGE, NO CANCELLATION option once you confirm your order.</p>
-            <p>• You must check your product in front of the delivery agent.</p>
           </div>
         </AccordionItem>
       </div>
-
-      {/* Sticky Bottom Add to Cart Bar for Mobile */}
-      <StickyAddToCart
-        price={currentPrice}
-        onAddToCart={handleAddToCart}
-        onBuyNow={handleBuyNow}
-        disabled={buttonDisabled}
-        label={getButtonLabel()}
-      />
     </div>
   );
 }
