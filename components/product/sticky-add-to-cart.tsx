@@ -42,30 +42,30 @@ export function StickyAddToCart({
             {formatPrice(price)}
           </span>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={onBuyNow}
-            disabled={disabled}
-            className={`flex-[1.6] flex items-center justify-center gap-1.5 h-11 text-[11px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
-              disabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
-                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
-            }`}
-          >
-            {disabled ? "OUT OF STOCK" : "✦ সরাসরি অর্ডার (ORDER NOW)"}
-          </button>
-
+        <div className="flex gap-2.5">
           <button
             onClick={onAddToCart}
             disabled={disabled}
-            className={`flex-[0.9] flex items-center justify-center gap-1.5 h-11 text-[10px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
+            className={`flex-1 flex items-center justify-center gap-1.5 h-11 text-[11px] font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer ${
               disabled
                 ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
                 : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury"
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5 text-[#c9a96e]" />
-            + BAG
+            ADD TO BAG
+          </button>
+
+          <button
+            onClick={onBuyNow}
+            disabled={disabled}
+            className={`flex-1 flex items-center justify-center gap-1.5 h-11 text-[11px] font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer ${
+              disabled
+                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
+            }`}
+          >
+            {disabled ? "OUT OF STOCK" : "✦ BUY NOW"}
           </button>
         </div>
       </div>

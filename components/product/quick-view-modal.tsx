@@ -477,46 +477,44 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
         </div>
 
         <div className="mt-8 space-y-3.5">
-          {/* Conversion-Optimized Actions */}
-          <div className="space-y-2.5">
+          {/* Add to Bag & Buy Now Actions */}
+          <div className="flex gap-2.5">
+            <button
+              onClick={handleAddToCart}
+              disabled={!isInStock || isLoadingVariants}
+              className={`flex-1 flex items-center justify-center gap-2 h-11 text-xs font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer active:scale-[0.98] ${
+                !isInStock || isLoadingVariants
+                  ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold cursor-not-allowed"
+                  : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury"
+              }`}
+            >
+              <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
+              ADD TO BAG
+            </button>
+
             <button
               onClick={handleBuyNow}
               disabled={!isInStock || isLoadingVariants}
-              className={`w-full flex items-center justify-center gap-2 h-12 text-xs font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer active:scale-[0.98] ${
+              className={`flex-1 flex items-center justify-center gap-2 h-11 text-xs font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer active:scale-[0.98] ${
                 !isInStock || isLoadingVariants
                   ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold cursor-not-allowed"
                   : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
               }`}
             >
-              {isLoadingVariants ? "LOADING..." : !isInStock ? "OUT OF STOCK" : "✦ সরাসরি অর্ডার করুন (ORDER NOW)"}
+              {isLoadingVariants ? "LOADING..." : !isInStock ? "OUT OF STOCK" : "✦ BUY NOW"}
             </button>
 
-            <div className="flex gap-2.5">
-              <button
-                onClick={handleAddToCart}
-                disabled={!isInStock || isLoadingVariants}
-                className={`flex-1 flex items-center justify-center gap-2 h-11 text-xs font-bold uppercase tracking-[0.14em] transition-all rounded-sm cursor-pointer active:scale-[0.98] ${
-                  !isInStock || isLoadingVariants
-                    ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold cursor-not-allowed"
-                    : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury"
-                }`}
-              >
-                <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
-                + ADD TO BAG
-              </button>
-
-              <button
-                onClick={() => setIsWishlisted(!isWishlisted)}
-                className={`flex items-center justify-center h-11 w-11 border transition-colors shrink-0 rounded-sm ${
-                  isWishlisted
-                    ? "border-sale text-sale bg-sale/5"
-                    : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
-                }`}
-                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              >
-                <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
-              </button>
-            </div>
+            <button
+              onClick={() => setIsWishlisted(!isWishlisted)}
+              className={`flex items-center justify-center h-11 w-11 border transition-colors shrink-0 rounded-sm ${
+                isWishlisted
+                  ? "border-sale text-sale bg-sale/5"
+                  : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
+              }`}
+              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            >
+              <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
+            </button>
           </div>
 
           {/* View Full details */}
