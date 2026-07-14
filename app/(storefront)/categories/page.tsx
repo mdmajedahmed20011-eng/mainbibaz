@@ -18,13 +18,18 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await prisma.category.findMany({
-    where: { isActive: true },
-    include: {
-      _count: { select: { products: true } },
-    },
-    orderBy: { sortOrder: "asc" },
-  });
+  let categories: Awaited<ReturnType<typeof prisma.category.findMany>> = [];
+  try {
+    categories = await prisma.category.findMany({
+      where: { isActive: true },
+      include: {
+        _count: { select: { products: true } },
+      },
+      orderBy: { sortOrder: "asc" },
+    });
+  } catch (err) {
+    console.error("[CATEGORIES] Database error:", err);
+  }
 
   return (
     <div className="min-h-screen bg-[#fdfcfa]">
