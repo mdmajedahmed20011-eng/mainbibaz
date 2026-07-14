@@ -116,7 +116,7 @@ export async function createOrder(data: CreateOrderInput | any) {
     }
 
     try {
-      const [variants, settingsList, coupon] = await Promise.all([
+      const [variants, settingsList, coupon, maxOrder, userCart] = await Promise.all([
         prisma.productVariant.findMany({
           where: { id: { in: variantIds }, isActive: true },
           include: { product: { select: { status: true, name: true } } },
@@ -128,7 +128,12 @@ export async function createOrder(data: CreateOrderInput | any) {
         }),
         couponCode ? prisma.coupon.findUnique({
           where: { code: couponCode.toUpperCase() },
-        }) : Promise.resolve(null)
+        }) : Promise.resolve(null),
+        prisma.order.findFirst({
+          orderBy: { createdAt: "desc" },
+          select: { orderNumber: true },
+        }),
+        userId ? prisma.cart.findUnique({ where: { userId }, select: { id: true } }) : Promise.resolve(null),
       ]);
 
       // Validate all variants exist and are active
@@ -208,28 +213,21 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       // Atomic Checkout Transaction
       const year = new Date().getFullYear();
-
-      const order = await prisma.$transaction(async (tx) => {
-        // 1. Generate unique order number safely (Redis with DB fallback)
-        let orderCountThisYear = 1;
-        const maxOrder = await tx.order.findFirst({
-          orderBy: { createdAt: "desc" },
-          select: { orderNumber: true },
-        });
-
-        if (maxOrder && maxOrder.orderNumber && maxOrder.orderNumber.startsWith(`ORD-${year}-`)) {
-          const parts = maxOrder.orderNumber.split("-");
-          if (parts.length === 3 && parts[2]) {
-            const dbMax = parseInt(parts[2], 10);
-            if (!isNaN(dbMax)) {
-              orderCountThisYear = dbMax + 1;
-            }
+      let orderCountThisYear = 1;
+      if (maxOrder && maxOrder.orderNumber && maxOrder.orderNumber.startsWith(`ORD-${year}-`)) {
+        const parts = maxOrder.orderNumber.split("-");
+        if (parts.length === 3 && parts[2]) {
+          const dbMax = parseInt(parts[2], 10);
+          if (!isNaN(dbMax)) {
+            orderCountThisYear = dbMax + 1;
           }
         }
+      }
 
-        const orderNumber = `ORD-${year}-${orderCountThisYear.toString().padStart(5, "0")}`;
+      const orderNumber = `ORD-${year}-${orderCountThisYear.toString().padStart(5, "0")}`;
 
-        // 2. Create order with items
+      const order = await prisma.$transaction(async (tx) => {
+        // 1. Create order with items
         const newOrder = await tx.order.create({
           data: {
             orderNumber,
@@ -254,8 +252,8 @@ export async function createOrder(data: CreateOrderInput | any) {
           },
         });
 
-        // 3. Deduct stock safely (Prevents race conditions)
-        const stockUpdates = await Promise.all(
+        // 2. Execute stock deductions, coupon usage increment, and payment creation concurrently inside transaction
+        const stockUpdatesPromise = Promise.all(
           items.map((item) =>
             tx.productVariant.updateMany({
               where: { id: item.variantId, stock: { gte: item.quantity } },
@@ -264,25 +262,18 @@ export async function createOrder(data: CreateOrderInput | any) {
           )
         );
 
-        if (stockUpdates.some((res) => res.count === 0)) {
-          throw new Error("One or more items in your cart went out of stock during checkout.");
-        }
+        const couponUpdatePromise = couponId
+          ? tx.coupon.updateMany({
+              where: {
+                id: couponId,
+                OR: [{ maxUses: null }, { usedCount: { lt: coupon!.maxUses! } }],
+              },
+              data: { usedCount: { increment: 1 } },
+            })
+          : Promise.resolve({ count: 1 });
 
-        // 4. Increment coupon usage safely inside transaction
-        if (couponId) {
-          const couponTx = await tx.coupon.findUnique({ where: { id: couponId } });
-          if (couponTx && couponTx.maxUses && couponTx.usedCount >= couponTx.maxUses) {
-            throw new Error("This coupon has reached its maximum usage limit during checkout.");
-          }
-          await tx.coupon.update({
-            where: { id: couponId },
-            data: { usedCount: { increment: 1 } },
-          });
-        }
-
-        // 5. Initiate Payment record safely inside transaction for all payment methods
         const transactionId = `${paymentMethod}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        await tx.payment.create({
+        const paymentPromise = tx.payment.create({
           data: {
             orderId: newOrder.id,
             transactionId,
@@ -292,26 +283,39 @@ export async function createOrder(data: CreateOrderInput | any) {
           },
         });
 
+        const [stockUpdates, couponUpdateRes] = await Promise.all([
+          stockUpdatesPromise,
+          couponUpdatePromise,
+          paymentPromise,
+        ]);
+
+        if (stockUpdates.some((res) => res.count === 0)) {
+          throw new Error("One or more items in your cart went out of stock during checkout.");
+        }
+
+        if (couponId && couponUpdateRes.count === 0) {
+          throw new Error("This coupon has reached its maximum usage limit during checkout.");
+        }
+
         return newOrder;
       }, {
-        maxWait: 5000, // 5 seconds max wait to acquire transaction lock
-        timeout: 20000, // 20 seconds max timeout for the transaction to complete
+        maxWait: 3000,
+        timeout: 10000,
       });
 
-      const orderNumber = order.orderNumber;
-
-      // Clear user cart if logged in
-      if (userId) {
-        const cart = await prisma.cart.findUnique({ where: { userId } });
-        if (cart) {
-          await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
-        }
-        revalidatePath("/account/orders");
+      // Clear user cart non-blockingly right after transaction
+      if (userId && userCart) {
+        prisma.cartItem.deleteMany({ where: { cartId: userCart.id } }).catch(console.error);
       }
 
-      // Send email notifications and check stock in the background (non-blocking)
+      // Send email notifications, check low stock, and revalidate paths in the background (non-blocking)
       after(async () => {
         try {
+          if (userId) {
+            revalidatePath("/account/orders");
+          }
+          revalidatePath("/admin/orders");
+
           const { sendEmail, orderConfirmationEmail, newOrderAlertEmail } =
             await import("@/lib/email");
           const { notify } = await import("@/lib/notifications");
@@ -434,8 +438,6 @@ export async function createOrder(data: CreateOrderInput | any) {
           console.error("[BACKGROUND EMAIL/STOCK ERROR]:", backgroundError);
         }
       });
-
-      revalidatePath("/admin/orders");
 
       let paymentURL: string | undefined;
 

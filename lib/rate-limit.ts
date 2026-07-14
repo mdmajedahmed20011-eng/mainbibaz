@@ -94,18 +94,20 @@ async function redisRateLimit(key: string, config: RateLimitConfig): Promise<Rat
     const now = Math.floor(Date.now() / 1000);
     const windowKey = `ratelimit:${key}:${Math.floor(now / config.window)}`;
 
-    // Increment counter
+    // Increment counter with 600ms max timeout so checkout is never delayed
     const incrResponse = await fetch(`${redisUrl}/incr/${windowKey}`, {
       headers: { Authorization: `Bearer ${redisToken}` },
+      signal: AbortSignal.timeout(600),
     });
     const incrData = await incrResponse.json();
     const count = incrData.result as number;
 
-    // Set expiry on first request in window
+    // Set expiry on first request in window (fire-and-forget or fast timeout)
     if (count === 1) {
-      await fetch(`${redisUrl}/expire/${windowKey}/${config.window}`, {
+      fetch(`${redisUrl}/expire/${windowKey}/${config.window}`, {
         headers: { Authorization: `Bearer ${redisToken}` },
-      });
+        signal: AbortSignal.timeout(600),
+      }).catch(() => {});
     }
 
     const remaining = Math.max(0, config.limit - count);
@@ -117,7 +119,7 @@ async function redisRateLimit(key: string, config: RateLimitConfig): Promise<Rat
 
     return { success: true, remaining, reset };
   } catch (error) {
-    console.error("[RATE_LIMIT] Redis error, falling back to memory:", error);
+    // If Upstash times out or fails, fallback immediately to in-memory protection without throwing
     return memoryRateLimit(key, config);
   }
 }

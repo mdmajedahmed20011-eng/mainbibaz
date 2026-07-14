@@ -63,38 +63,46 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
     token: process.env.UPSTASH_REDIS_REST_TOKEN,
   });
 
-  // Fault-tolerant wrapper: if Upstash network call fails ("fetch failed"), fallback to memory
+  const withTimeout = <T>(promise: Promise<T>, ms = 800): Promise<T> =>
+    Promise.race([
+      promise,
+      new Promise<T>((_, reject) =>
+        setTimeout(() => reject(new Error("Redis network timeout")), ms)
+      ),
+    ]);
+
+  // Fault-tolerant wrapper: if Upstash network call fails or exceeds 800ms, fallback immediately to memory
   redisClient = {
     get: async (key: string) => {
       try {
-        return (await upstashClient.get(key)) as string | null;
+        return (await withTimeout(upstashClient.get(key) as Promise<string | null>));
       } catch (err) {
-        console.warn("[REDIS] Upstash get failed, using memory fallback:", err);
+        console.warn("[REDIS] Upstash get failed or timed out, using memory fallback:", err);
         return memoryRedis.get(key);
       }
     },
     set: async (key: string, value: string, options?: { px?: number; nx?: boolean; ex?: number }) => {
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return (await upstashClient.set(key, value, options as any)) as string | null;
+        return (await withTimeout(upstashClient.set(key, value, options as any) as Promise<string | null>));
       } catch (err) {
-        console.warn("[REDIS] Upstash set failed, using memory fallback:", err);
+        console.warn("[REDIS] Upstash set failed or timed out, using memory fallback:", err);
         return memoryRedis.set(key, value, options);
       }
     },
     del: async (key: string) => {
       try {
-        return await upstashClient.del(key);
+        return await withTimeout(upstashClient.del(key));
       } catch (err) {
-        console.warn("[REDIS] Upstash del failed, using memory fallback:", err);
+        console.warn("[REDIS] Upstash del failed or timed out, using memory fallback:", err);
         return memoryRedis.del(key);
       }
     },
     incr: async (key: string) => {
       try {
-        return await upstashClient.incr(key);
+        return await withTimeout(upstashClient.incr(key));
       } catch (err) {
-        console.warn("[REDIS] Upstash incr failed, using memory fallback:", err);
+        console.warn("[REDIS] Upstash incr failed or timed out, using memory fallback:", err);
         return memoryRedis.incr(key);
       }
     },
@@ -107,36 +115,31 @@ export const redis = redisClient;
 
 /**
  * Acquire distributed lock for product variants during checkout.
- * Retries up to 3 times with 150ms backoff if lock is held.
- * Sorts variant IDs lexicographically to prevent circular wait deadlocks.
+ * Runs lock acquisition in parallel with fast timeout.
  */
 export async function acquireInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<boolean> {
   const sortedIds = Array.from(new Set(variantIds)).sort();
-  const acquiredLocks: string[] = [];
-
-  for (const id of sortedIds) {
-    const lockKey = `lock:variant:${id}`;
-    let attempts = 0;
-    let locked = false;
-
-    while (attempts < 2 && !locked) {
-      const res = await redis.set(lockKey, lockToken, { px: 10000, nx: true });
-      if (res === "OK") {
-        locked = true;
-        acquiredLocks.push(id);
-      } else {
+  
+  const results = await Promise.all(
+    sortedIds.map(async (id) => {
+      const lockKey = `lock:variant:${id}`;
+      let attempts = 0;
+      while (attempts < 2) {
+        const res = await redis.set(lockKey, lockToken, { px: 10000, nx: true });
+        if (res === "OK") return { id, success: true };
         attempts++;
-        if (attempts < 2) {
-          await new Promise((resolve) => setTimeout(resolve, 20));
-        }
+        if (attempts < 2) await new Promise((resolve) => setTimeout(resolve, 15));
       }
-    }
+      return { id, success: false };
+    })
+  );
 
-    if (!locked) {
-      // Release any locks acquired so far to prevent deadlocks
-      await releaseInventoryLocks(acquiredLocks, lockToken);
-      return false;
-    }
+  const acquiredLocks = results.filter((r) => r.success).map((r) => r.id);
+  const allLocked = results.every((r) => r.success);
+
+  if (!allLocked) {
+    await releaseInventoryLocks(acquiredLocks, lockToken);
+    return false;
   }
 
   return true;
@@ -144,17 +147,19 @@ export async function acquireInventoryLocks(variantIds: string[], lockToken = "l
 
 /**
  * Release inventory locks after checkout processing completes.
- * Only releases lock if token matches (or if token is standard 'locked').
+ * Runs cleanup cleanly in parallel.
  */
 export async function releaseInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<void> {
   const sortedIds = Array.from(new Set(variantIds)).sort();
-  for (const id of sortedIds) {
-    const lockKey = `lock:variant:${id}`;
-    const currentToken = await redis.get(lockKey);
-    if (!currentToken || currentToken === lockToken || lockToken === "locked") {
-      await redis.del(lockKey);
-    }
-  }
+  await Promise.all(
+    sortedIds.map(async (id) => {
+      const lockKey = `lock:variant:${id}`;
+      const currentToken = await redis.get(lockKey);
+      if (!currentToken || currentToken === lockToken || lockToken === "locked") {
+        await redis.del(lockKey);
+      }
+    })
+  );
 }
 
 export async function withCache<T>(
