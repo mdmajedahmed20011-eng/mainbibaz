@@ -22,7 +22,7 @@ export function StickyAddToCart({
   onAddToCart,
   onBuyNow,
   disabled,
-  label,
+  label: _label,
 }: StickyAddToCartProps) {
   return (
     <div
@@ -44,27 +44,28 @@ export function StickyAddToCart({
         </div>
         <div className="flex gap-2">
           <button
-            onClick={onAddToCart}
-            disabled={disabled}
-            className={`flex-1 flex items-center justify-center gap-1.5 h-11 text-[10px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
-              disabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-600 font-bold opacity-100 cursor-not-allowed"
-                : "bg-foreground hover:bg-neutral-800 text-background"
-            }`}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            {label}
-          </button>
-          <button
             onClick={onBuyNow}
             disabled={disabled}
-            className={`flex-1 flex items-center justify-center gap-1.5 h-11 text-[10px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer shadow-sm ${
+            className={`flex-[1.6] flex items-center justify-center gap-1.5 h-11 text-[11px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
               disabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-600 font-bold opacity-100 cursor-not-allowed"
-                : "bg-[#b33a3a] hover:bg-[#9c2f2f] text-white"
+                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
             }`}
           >
-            {label === "Select Size" || label === "Select Color" ? label : "BUY NOW"}
+            {disabled ? "OUT OF STOCK" : "✦ সরাসরি অর্ডার (ORDER NOW)"}
+          </button>
+
+          <button
+            onClick={onAddToCart}
+            disabled={disabled}
+            className={`flex-[0.9] flex items-center justify-center gap-1.5 h-11 text-[10px] font-bold uppercase tracking-[0.12em] transition-all rounded-sm cursor-pointer ${
+              disabled
+                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury"
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5 text-[#c9a96e]" />
+            + BAG
           </button>
         </div>
       </div>

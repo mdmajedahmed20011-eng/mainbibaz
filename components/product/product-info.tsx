@@ -140,14 +140,8 @@ export function ProductInfo({
     });
   };
 
-  const isSelectionComplete = useMemo(() => {
-    return (
-      (availableSizes.length === 0 || selectedSize !== null) &&
-      (availableColors.length === 0 || selectedColor !== null)
-    );
-  }, [availableSizes, selectedSize, availableColors, selectedColor]);
 
-  const buttonDisabled = !isSelectionComplete || !isInStock;
+  const buttonDisabled = !isInStock;
 
   const getButtonLabel = () => {
     if (availableSizes.length > 0 && !selectedSize) return "Select Size";
@@ -473,45 +467,48 @@ export function ProductInfo({
           </div>
         </div>
 
-        {/* Haute-Couture Add to Bag & Buy Now Actions */}
-        <div className="flex gap-3.5">
-          <button
-            onClick={handleAddToCart}
-            disabled={buttonDisabled}
-            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
-              buttonDisabled
-                ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
-                : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury hover:shadow-gold-glow"
-            }`}
-          >
-            <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
-            {getButtonLabel()}
-          </button>
-
+        {/* Intuitive Conversion-Optimized CTA Hierarchy */}
+        <div className="space-y-3 pt-1">
+          {/* Primary High-Conversion Button: Direct Order Now */}
           <button
             onClick={handleBuyNow}
-            disabled={buttonDisabled}
-            className={`flex-1 flex items-center justify-center gap-2.5 h-13 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
-              buttonDisabled
+            disabled={!isInStock}
+            className={`w-full flex items-center justify-center gap-2.5 h-14 text-sm font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
+              !isInStock
                 ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
-                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow"
+                : "bg-gradient-gold hover:opacity-95 text-[#0f0e0d] shadow-gold-glow hover:shadow-[0_0_25px_rgba(201,169,110,0.5)]"
             }`}
           >
-            {!isSelectionComplete ? getButtonLabel() : "✦ BUY NOW"}
+            {!isInStock ? "OUT OF STOCK" : "✦ সরাসরি অর্ডার করুন (ORDER NOW)"}
           </button>
 
-          {/* Wishlist */}
-          <button
-            onClick={handleToggleWishlist}
-            className={`flex items-center justify-center h-12 w-12 border transition-colors shrink-0 ${
-              isWishlisted
-                ? "border-sale text-sale"
-                : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
-            }`}
-            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          >
-            <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
-          </button>
+          {/* Secondary Action Row: Add to Bag + Wishlist */}
+          <div className="flex gap-3">
+            <button
+              onClick={handleAddToCart}
+              disabled={!isInStock}
+              className={`flex-1 flex items-center justify-center gap-2.5 h-12 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 rounded-sm cursor-pointer active:scale-[0.98] ${
+                !isInStock
+                  ? "bg-neutral-200 border border-neutral-300 text-neutral-500 font-bold opacity-100 cursor-not-allowed"
+                  : "bg-[#0f0e0d] hover:bg-[#252320] text-[#e8ce9e] border border-[#c9a96e]/40 shadow-luxury"
+              }`}
+            >
+              <ShoppingBag className="h-4 w-4 text-[#c9a96e]" />
+              + ADD TO BAG
+            </button>
+
+            <button
+              onClick={handleToggleWishlist}
+              className={`flex items-center justify-center h-12 w-12 border transition-colors shrink-0 rounded-sm ${
+                isWishlisted
+                  ? "border-sale text-sale bg-sale/5"
+                  : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
+              }`}
+              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            >
+              <Heart className="h-4 w-4" fill={isWishlisted ? "currentColor" : "none"} />
+            </button>
+          </div>
         </div>
       </div>
       {/* Trust Badges */}

@@ -213,21 +213,6 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
     if (!validateAddress()) return;
     setIsSubmitting(true);
 
-    // Validate cart items against DB before order to prevent inventory conflicts
-    const variantIds = items.map((i) => i.variantId);
-    const validation = await validateCartItems(variantIds);
-
-    if (validation.invalidIds && validation.invalidIds.length > 0) {
-      for (const invalidId of validation.invalidIds) {
-        useCartStore.getState().removeItem(invalidId);
-      }
-      alert(
-        "Some items in your cart are no longer available and have been removed. Please review your order."
-      );
-      setIsSubmitting(false);
-      return;
-    }
-
     let finalNote = note.trim();
     if (paymentMethod !== "COD") {
       finalNote = `[Manual Payment] Method: ${paymentMethod}, Sender: ${paymentSenderNumber}, TrxID: ${paymentTrxId}\n\n${finalNote}`.trim();

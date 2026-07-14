@@ -119,15 +119,15 @@ export async function acquireInventoryLocks(variantIds: string[], lockToken = "l
     let attempts = 0;
     let locked = false;
 
-    while (attempts < 3 && !locked) {
+    while (attempts < 2 && !locked) {
       const res = await redis.set(lockKey, lockToken, { px: 10000, nx: true });
       if (res === "OK") {
         locked = true;
         acquiredLocks.push(id);
       } else {
         attempts++;
-        if (attempts < 3) {
-          await new Promise((resolve) => setTimeout(resolve, 150));
+        if (attempts < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 20));
         }
       }
     }
