@@ -143,11 +143,12 @@ export function Header({ settings = {} }: { settings?: Record<string, unknown> }
     <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80 border-b border-[#e8e6e1] shadow-sm transition-all duration-300">
       {/* Editorial Announcement Bar */}
       {showAnnouncement && (
-        <div className="bg-[#0f0e0d] text-[#e8ce9e] border-b border-[#c9a96e]/25 text-center text-[10.5px] font-semibold tracking-[0.18em] uppercase py-2.5 px-4 relative">
-          <p className="flex items-center justify-center gap-2">
-            <span className="text-[#c9a96e]">✦</span>
-            <span>{announcementText}</span>
-            <span className="text-[#c9a96e]">✦</span>
+        <div className="bg-[#0f0e0d] text-[#e8ce9e] border-b border-[#c9a96e]/25 text-center text-[9.5px] md:text-[10.5px] font-semibold tracking-[0.14em] md:tracking-[0.18em] uppercase py-2 md:py-2.5 px-6 relative">
+          <p className="flex items-center justify-center gap-1.5 md:gap-2 truncate">
+            <span className="text-[#c9a96e] shrink-0">✦</span>
+            <span className="md:hidden truncate">PRE-ORDER BASED • CASH ON DELIVERY</span>
+            <span className="hidden md:inline">{announcementText}</span>
+            <span className="text-[#c9a96e] shrink-0">✦</span>
           </p>
           <button
             onClick={dismissAnnouncement}
