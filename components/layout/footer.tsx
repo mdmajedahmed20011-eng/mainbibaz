@@ -23,7 +23,7 @@ const helpLinks = [
   { href: "/contact", label: "Contact Us" },
   { href: "/refund-policy", label: "Pre-Order & Policy" },
   { href: "/terms", label: "Terms & Conditions" },
-  { href: "/about", label: "Our Story" },
+  { href: "/about", label: "About Us" },
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

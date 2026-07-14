@@ -21,6 +21,7 @@ const navLinks = [
   { href: "/collections/abaya", label: "Abaya" },
   { href: "/collections/cape", label: "Cape" },
   { href: "/collections/kamij-set", label: "Kamij Set" },
+  { href: "/about", label: "About Us" },
 ];
 
 const megaMenuData: Record<

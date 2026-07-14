@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, ShieldCheck, Heart } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Our Story — BIBAZ",
+  title: "About Us — BIBAZ",
   description:
     "Discover the artisanal heritage, philosophy, and values behind BIBAZ premium fashion.",
 };
@@ -23,11 +23,11 @@ export default function AboutPage() {
         <div className="container mx-auto px-6 md:px-8">
           <div className="max-w-3xl mx-auto text-center space-y-4">
             <p className="text-[11px] uppercase tracking-[0.25em] text-accent font-bold animate-[slideDown_0.5s_ease-out]">
-              BIBAZ Heritage
+              About Us
             </p>
             <h1 className="text-3xl md:text-5xl lg:text-[54px] font-bold font-heading tracking-[-0.03em] leading-tight text-foreground animate-[fadeInUp_0.6s_ease-out]">
-              Crafting Elegance, <br />
-              <span className="italic font-normal">Inspiring Stories</span>
+              About BIBAZ <br />
+              <span className="italic font-normal">Fashion with Fusion</span>
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed max-w-xl mx-auto pt-2 animate-[fadeIn_0.8s_ease-out]">
               Curating high-fashion ethnic and modest wear for the modern woman, blending timeless
@@ -74,10 +74,10 @@ export default function AboutPage() {
               <div className="pt-4">
                 <Link
                   href="/collections/new-arrivals"
-                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground border-b border-foreground/60 hover:border-foreground pb-1.5 transition-all"
+                  className="inline-flex items-center justify-center gap-2.5 bg-[#1c1815] hover:bg-[#c9a96e] text-white hover:text-[#1c1815] text-xs font-bold uppercase tracking-[0.16em] h-12 px-8 rounded-sm transition-all duration-300 shadow-sm"
                 >
-                  Explore Current Collection
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  Explore Collections
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
