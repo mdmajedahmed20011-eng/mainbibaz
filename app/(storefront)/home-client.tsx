@@ -115,6 +115,27 @@ const TestimonialsCarousel = dynamic(
   }
 );
 
+const EditorialSection = dynamic(
+  () => import("@/components/home/editorial-section").then((mod) => mod.EditorialSection),
+  {
+    loading: () => (
+      <section className="py-16 md:py-24 bg-[#faf9f6]">
+        <div className="container mx-auto px-4 md:px-12 lg:px-16 max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+            <div className="col-span-5 aspect-[4/5] skeleton-shimmer rounded-sm" />
+            <div className="col-span-7 space-y-4">
+              <div className="h-6 w-32 skeleton-shimmer rounded" />
+              <div className="h-10 w-3/4 skeleton-shimmer rounded" />
+              <div className="h-20 w-full skeleton-shimmer rounded" />
+            </div>
+          </div>
+        </div>
+      </section>
+    ),
+    ssr: false,
+  }
+);
+
 /* ──────────────── Static Data ──────────────── */
 
 const heroSlides: HeroSlide[] = [
@@ -326,6 +347,9 @@ export function HomeUI({
 
       {/* 7. TESTIMONIALS — Lazy loaded */}
       <TestimonialsCarousel testimonials={testimonials} />
+
+      {/* 8. SHORT BRAND STORY — Lazy loaded */}
+      <EditorialSection />
     </div>
   );
 }

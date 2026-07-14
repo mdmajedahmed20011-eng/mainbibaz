@@ -1,17 +1,15 @@
 "use client";
 
 /**
- * BIBAZ — Editorial / Brand Story Section (Extracted from home-client.tsx)
- * Premium editorial section with Framer Motion scroll reveal.
+ * BIBAZ — Short Brand Story Section (Homepage)
+ * Concise, high-impact overview of "Fashion with Fusion" linking to full About Us and Collections.
  */
 
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-
-/* ──────────────── Image With Skeleton ──────────────── */
 
 function ImageWithSkeleton({
   src,
@@ -40,11 +38,9 @@ function ImageWithSkeleton({
   );
 }
 
-/* ──────────────── Component ──────────────── */
-
 export function EditorialSection() {
   return (
-    <section className="py-16 md:py-28 bg-white relative border-b border-border/20">
+    <section className="py-16 md:py-24 bg-[#faf9f6] relative border-y border-border/40 overflow-hidden">
       <div className="absolute top-0 bottom-0 left-1/3 w-[1px] bg-border/20 hidden lg:block" />
       <motion.div
         initial="hidden"
@@ -56,21 +52,21 @@ export function EditorialSection() {
           {/* Left: Image */}
           <motion.div
             variants={{
-              hidden: { opacity: 0, x: -40 },
+              hidden: { opacity: 0, x: -30 },
               visible: {
                 opacity: 1,
                 x: 0,
-                transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
+                transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
               },
             }}
             className="lg:col-span-5 relative group"
           >
-            <div className="absolute -inset-2 bg-accent-light border border-accent/25 rounded-sm -z-10 translate-x-4 translate-y-4 transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2" />
-            <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-neutral-100 shadow-lg">
+            <div className="absolute -inset-2 bg-accent-light border border-accent/25 rounded-sm -z-10 translate-x-3 translate-y-3 transition-transform duration-500 group-hover:translate-x-1.5 group-hover:translate-y-1.5" />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-neutral-100 shadow-md">
               <ImageWithSkeleton
                 src="/images/products/boutique/bouthik 3.webp"
-                alt="Exclusive Silk Abaya Drape"
-                className="object-cover transition-transform duration-[1200ms] group-hover:scale-105 group-active:scale-105"
+                alt="BIBAZ — Fashion With Fusion"
+                className="object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             </div>
@@ -79,46 +75,50 @@ export function EditorialSection() {
           {/* Right: Content */}
           <motion.div
             variants={{
-              hidden: { opacity: 0, x: 40 },
+              hidden: { opacity: 0, x: 30 },
               visible: {
                 opacity: 1,
                 x: 0,
-                transition: { duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] },
+                transition: { duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] },
               },
             }}
-            className="lg:col-span-7 space-y-6 lg:pl-6"
+            className="lg:col-span-7 space-y-5 lg:pl-4"
           >
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-accent animate-pulse" />
                 <p className="text-[10px] uppercase tracking-[0.25em] text-accent font-bold">
-                  THE CREATIVE STORY
+                  ABOUT BIBAZ
                 </p>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-[44px] font-bold tracking-tight leading-[1.1] text-foreground font-heading">
-                Woven with Artisanal Devotion,
-                <br />
-                <span className="italic font-normal text-muted-foreground font-heading">
-                  Crafted to Inspire Poise.
-                </span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-[1.15] text-foreground font-heading">
+                Dedicated to <span className="italic font-normal text-accent">Fashion With Fusion</span>
               </h2>
             </div>
-            <div className="p-5 md:p-8 bg-[#f8f5f0] border-l-2 border-accent rounded-sm shadow-sm relative overflow-hidden">
-              <div className="absolute top-2 right-2 text-accent/10 text-7xl font-serif select-none font-bold">
-                &ldquo;
-              </div>
-              <p className="text-xs md:text-sm text-foreground/80 leading-relaxed font-medium italic z-10 relative">
-                &ldquo;Every BIBAZ creation represents a harmonious bridge connecting generational
-                loom weavers with contemporary silhouettes, yielding unparalleled luxury draping
-                for the modern woman.&rdquo;
+
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+              Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing our own exclusive designer dress collections curated predominantly for luxury womenswear.
+            </p>
+
+            <div className="p-4 md:p-5 bg-white border-l-2 border-accent rounded-sm shadow-2xs">
+              <p className="text-xs md:text-sm text-foreground/90 leading-relaxed font-medium italic">
+                &ldquo;We have a vast, beautiful dress collection which makes each customer feel special on every occasion, every season. They feel special when they wear Biba’z.&rdquo;
               </p>
             </div>
-            <div className="pt-3 flex flex-wrap gap-4">
+
+            <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
-                href="/collections"
-                className="inline-flex items-center justify-center h-12 px-8 bg-foreground text-background text-xs font-bold uppercase tracking-[0.15em] hover:bg-neutral-800 transition-all rounded-sm shadow-sm active:scale-[0.97]"
+                href="/collections/new-arrivals"
+                className="inline-flex items-center justify-center h-12 px-8 bg-[#1c1815] hover:bg-[#c9a96e] text-white hover:text-[#1c1815] text-xs font-bold uppercase tracking-[0.16em] transition-all rounded-sm shadow-sm"
               >
                 Explore Collections
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground border-b border-foreground/50 hover:border-accent hover:text-accent pb-1 transition-all"
+              >
+                Read Full Story
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </motion.div>

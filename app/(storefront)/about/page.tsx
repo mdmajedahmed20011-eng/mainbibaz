@@ -46,7 +46,7 @@ export default function AboutPage() {
               <div className="relative aspect-[3/4] w-full rounded-sm overflow-hidden border border-border/40 shadow-sm group">
                 <Image
                   src="/images/products/boutique/bouthik 3.webp"
-                  alt="Artisanal tailoring at BIBAZ"
+                  alt="BIBAZ — Fashion With Fusion"
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -59,17 +59,33 @@ export default function AboutPage() {
             {/* Right Column: Narrative (7 cols) */}
             <div className="lg:col-span-7 space-y-6 md:space-y-8 reveal [transition-delay:200ms]">
               <div className="space-y-4">
-                <h2 className="text-2xl md:text-3xl font-bold font-heading tracking-tight text-foreground">
-                  Our Artistic Journey
+                <div className="flex items-center gap-2">
+                  <span className="h-px w-8 bg-accent" />
+                  <p className="text-[10px] uppercase tracking-[0.25em] text-accent font-bold">
+                    Who We Are
+                  </p>
+                </div>
+                <h2 className="text-2xl md:text-4xl font-bold font-heading tracking-tight text-foreground leading-tight">
+                  Dedicated to Fashion With Fusion
                 </h2>
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                  Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing its own exclusive designer dress collections. Focusing predominantly on luxury womenswear, Biba’z curates an extensive, breathtaking dress collection that makes every customer feel truly special on every occasion and every season. They feel special when they wear Biba’z.
+                <p className="text-base md:text-lg text-foreground/90 font-medium leading-relaxed pt-1">
+                  Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing our own exclusive designer dress collections curated predominantly for luxury womenswear.
                 </p>
               </div>
 
               <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                Every single piece in our collection — from the fluid silhouettes of our signature abayas and embroidered borkas to our custom fusion wear — is curated with meticulous care. Visit our Flagship Display Center at <strong>Nest Mega Mall, House # 60, Block # B, Road # 10, Banani, Dhaka</strong> to experience our craftsmanship in person.
+                We take pride in offering a vast, beautiful dress collection designed to make each customer feel truly special on every occasion and every season. When you wear Biba’z, you experience the perfect blend of contemporary elegance, rich heritage, and uncompromising comfort.
               </p>
+
+              {/* Flagship Showroom Highlight Box */}
+              <div className="p-5 md:p-6 bg-surface-warm/50 border border-border/60 rounded-sm space-y-2">
+                <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-foreground">
+                  Flagship Display Center
+                </p>
+                <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
+                  Experience our craftsmanship directly at: <strong className="text-foreground font-semibold">Nest Mega Mall, House # 60, Block # B, Road # 10, Banani, Dhaka</strong>.
+                </p>
+              </div>
 
               <div className="pt-4">
                 <Link
@@ -94,9 +110,7 @@ export default function AboutPage() {
               <Sparkles className="h-5 w-5" strokeWidth={1.5} />
             </span>
             <blockquote className="text-lg md:text-[26px] font-medium font-heading leading-relaxed italic text-foreground px-4 md:px-8">
-              &ldquo;We believe that elegance is not about being noticed, it is about being
-              remembered. Our collections are designed to empower the modern woman with confidence,
-              grace, and uncompromised modest comfort.&rdquo;
+              &ldquo;We have a vast, beautiful dress collection which makes each customer feel special on every occasion, every season. They feel special when they wear Biba’z.&rdquo;
             </blockquote>
             <div className="w-12 h-[1px] bg-accent/40 mx-auto" />
             <div>
