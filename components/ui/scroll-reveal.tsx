@@ -2,8 +2,8 @@
 
 /**
  * BIBAZ — Scroll Reveal Animation Trigger
- * Global client component that registers an IntersectionObserver to trigger
- * smooth fade-up animations on elements with the 'reveal' class when scrolled into view.
+ * Robust client component that registers an IntersectionObserver & MutationObserver
+ * to ensure all elements with 'reveal' class smoothly reveal on load and scroll.
  */
 
 import { useEffect } from "react";
@@ -18,22 +18,44 @@ export function ScrollReveal() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("visible");
-            // Once visible, stop observing to keep CSS state permanent
             observer.unobserve(entry.target);
           }
         });
       },
       {
-        threshold: 0.1,
-        rootMargin: "0px 0px -80px 0px", // Animates slightly before reaching the viewport
+        threshold: 0.05,
+        rootMargin: "0px 0px 150px 0px", // Generous margin so elements reveal smoothly
       }
     );
 
-    const elements = document.querySelectorAll(".reveal");
-    elements.forEach((el) => observer.observe(el));
+    const observeElements = () => {
+      const elements = document.querySelectorAll(".reveal:not(.visible)");
+      elements.forEach((el) => {
+        // If element is already above bottom of viewport, show immediately
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight + 150) {
+          el.classList.add("visible");
+        } else {
+          observer.observe(el);
+        }
+      });
+    };
+
+    // Run immediately and after short timeouts for App Router navigation transitions
+    observeElements();
+    const timer1 = setTimeout(observeElements, 50);
+    const timer2 = setTimeout(observeElements, 250);
+
+    // Watch for dynamically rendered elements
+    const mutationObserver = new MutationObserver(() => {
+      observeElements();
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
-      elements.forEach((el) => observer.unobserve(el));
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      mutationObserver.disconnect();
       observer.disconnect();
     };
   }, [pathname]);

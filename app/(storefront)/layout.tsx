@@ -38,7 +38,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
       <ScrollReveal />
       <ScrollProgress />
       <BackToTop />
-      <FloatingChat phoneNumber="8801700000000" messengerUrl="https://m.me/bibazbd" />
+      <FloatingChat phoneNumber="8801860744181" messengerUrl="https://m.me/bibaz07" />
       <MobileBottomNav />
       <PageTracker />
     </>

@@ -269,10 +269,18 @@ body {
   animation: shimmer 1.5s infinite;
 }
 
-/* Scroll reveal utility — enhanced with staggered children */
+@keyframes autoRevealFallback {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll reveal utility — fail-safe with fallback animation and smooth observer trigger */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(24px);
+  animation: autoRevealFallback 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
   transition:
     opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
