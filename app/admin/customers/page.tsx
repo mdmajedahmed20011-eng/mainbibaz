@@ -62,9 +62,7 @@ export default async function AdminCustomersPage() {
   });
 
   // Build a set of registered phone numbers to avoid double listing if a registered user ordered as guest
-  const registeredPhones = new Set(
-    rawCustomers.map((c) => (c.phone || "").trim()).filter(Boolean)
-  );
+  const registeredPhones = new Set(rawCustomers.map((c) => (c.phone || "").trim()).filter(Boolean));
 
   // Group guest orders by phone number
   const guestCustomersMap = new Map<
@@ -217,7 +215,9 @@ export default async function AdminCustomersPage() {
       <div className="rounded-2xl border border-gray-200/80 bg-white shadow-sm overflow-hidden">
         <div className="border-b border-gray-100 px-5 py-4 sm:px-6 flex items-center justify-between bg-gray-50/40">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">All Customer Profiles (Registered & Guest Buyers)</h2>
+            <h2 className="text-sm font-bold text-gray-900">
+              All Customer Profiles (Registered & Guest Buyers)
+            </h2>
             <p className="text-[11px] text-gray-500 mt-0.5">
               Showing {customers.length} customer & buyer profiles
             </p>

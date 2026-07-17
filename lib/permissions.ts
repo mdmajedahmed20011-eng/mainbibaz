@@ -11,21 +11,24 @@ import { prisma } from "./db";
 export type RoleLevel = "CUSTOMER" | "STAFF" | "MANAGER" | "ADMIN" | "SUPER_ADMIN";
 
 export function sign2FACookie(userId: string): string {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "bibaz-default-secret";
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret || secret === "bibaz-default-secret") {
+    throw new Error(
+      "Cannot sign 2FA cookie: secure cryptographic secret (AUTH_SECRET or NEXTAUTH_SECRET) is missing or using default fallback."
+    );
+  }
   const hmac = crypto.createHmac("sha256", secret).update(userId).digest("hex");
   return `${userId}.${hmac}`;
 }
 
 export function verify2FACookieValue(userId: string, cookieValue?: string): boolean {
   if (!cookieValue) return false;
-  // Backward compatibility check during active sessions or HMAC token check
-  if (cookieValue === userId) return true;
   const expected = sign2FACookie(userId);
   if (cookieValue.length !== expected.length) return false;
   return crypto.timingSafeEqual(Buffer.from(cookieValue), Buffer.from(expected));
 }
 
-async function verify2FASession(userId: string) {
+export async function verify2FASession(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { isTwoFactorEnabled: true, deletedAt: true },

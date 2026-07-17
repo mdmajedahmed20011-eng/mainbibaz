@@ -12,7 +12,7 @@ export const metadata = {
 export default async function AbandonedCartsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  
+
   const role = (session.user as { role?: string }).role;
   if (!["ADMIN", "SUPER_ADMIN", "MANAGER"].includes(role || "")) {
     redirect("/admin");
@@ -30,19 +30,29 @@ export default async function AbandonedCartsPage() {
             <ShoppingCart className="h-5 w-5 text-rose-600" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-gray-900 sm:text-2xl">Abandoned Carts Recovery</h1>
-            <p className="mt-0.5 text-sm text-gray-500 font-medium">Turn lost checkouts into successful sales</p>
+            <h1 className="text-xl font-black text-gray-900 sm:text-2xl">
+              Abandoned Carts Recovery
+            </h1>
+            <p className="mt-0.5 text-sm text-gray-500 font-medium">
+              Turn lost checkouts into successful sales
+            </p>
           </div>
         </div>
-        
+
         <div className="flex gap-4 items-center bg-white border border-gray-200/60 p-3 rounded-xl shadow-sm">
           <div className="text-center px-4 border-r border-gray-100">
-            <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Total Lost</p>
+            <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+              Total Lost
+            </p>
             <p className="text-lg font-black text-gray-900">{carts.length}</p>
           </div>
           <div className="text-center px-4">
-            <p className="text-[10px] uppercase font-bold text-emerald-500 tracking-wider">Recovered</p>
-            <p className="text-lg font-black text-emerald-600">{carts.filter(c => c.status === "recovered").length}</p>
+            <p className="text-[10px] uppercase font-bold text-emerald-500 tracking-wider">
+              Recovered
+            </p>
+            <p className="text-lg font-black text-emerald-600">
+              {carts.filter((c) => c.status === "recovered").length}
+            </p>
           </div>
         </div>
       </div>

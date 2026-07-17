@@ -154,9 +154,8 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
       ? variants.flatMap((v) => v.images || [])
       : [];
 
-  const allImages = variantImages.length > 0
-    ? [...new Set([product.image, ...variantImages])]
-    : [product.image];
+  const allImages =
+    variantImages.length > 0 ? [...new Set([product.image, ...variantImages])] : [product.image];
 
   const handleAddToCart = () => {
     if (availableSizes.length > 0 && !selectedSize) {
@@ -335,7 +334,9 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
                 {selectedColor ? (
                   <span className="text-xs text-foreground font-semibold">({selectedColor})</span>
                 ) : (
-                  <span className="text-xs text-muted-foreground font-medium italic">(Select a color)</span>
+                  <span className="text-xs text-muted-foreground font-medium italic">
+                    (Select a color)
+                  </span>
                 )}
               </div>
               <div className="flex flex-wrap gap-2.5 items-center">
@@ -402,8 +403,14 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
             ) : (
               <div className="flex flex-wrap gap-2">
                 {availableSizes.map((size) => {
-                  const variant = variants.find((v) => (v.size?.trim() || "Free Size") === size && (!selectedColor || v.color?.trim() === selectedColor));
-                  const inStock = variant ? variant.stock > 0 : variants.some((v) => (v.size?.trim() || "Free Size") === size && v.stock > 0);
+                  const variant = variants.find(
+                    (v) =>
+                      (v.size?.trim() || "Free Size") === size &&
+                      (!selectedColor || v.color?.trim() === selectedColor)
+                  );
+                  const inStock = variant
+                    ? variant.stock > 0
+                    : variants.some((v) => (v.size?.trim() || "Free Size") === size && v.stock > 0);
                   return (
                     <button
                       key={size}
@@ -431,13 +438,15 @@ function QuickViewModalInner({ product, onClose }: QuickViewModalInnerProps) {
 
             {/* Stock indicator */}
             {selectedVariant && (
-              <p className={`text-[10px] mt-2 font-medium ${
-                selectedVariant.stock <= 3 && selectedVariant.stock > 0
-                  ? "text-warning"
-                  : selectedVariant.stock === 0
-                    ? "text-sale"
-                    : "text-success"
-              }`}>
+              <p
+                className={`text-[10px] mt-2 font-medium ${
+                  selectedVariant.stock <= 3 && selectedVariant.stock > 0
+                    ? "text-warning"
+                    : selectedVariant.stock === 0
+                      ? "text-sale"
+                      : "text-success"
+                }`}
+              >
                 {selectedVariant.stock === 0
                   ? "Out of stock"
                   : selectedVariant.stock <= 3

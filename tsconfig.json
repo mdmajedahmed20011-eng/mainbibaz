@@ -37,5 +37,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "make-admin.ts", "test-cloudinary.ts", "e2e-test.ts", "proxy.ts"]
+  "exclude": ["node_modules", "make-admin.ts", "test-cloudinary.ts", "e2e-test.ts"]
 }

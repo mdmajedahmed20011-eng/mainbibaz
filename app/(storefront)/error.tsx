@@ -30,7 +30,8 @@ export default function StorefrontError({
       </h1>
 
       <p className="text-xs md:text-sm text-muted-foreground mt-3 max-w-sm leading-relaxed">
-        We apologize for the inconvenience. Our technical atelier has logged this incident. Please try refreshing or return to the main boutique.
+        We apologize for the inconvenience. Our technical atelier has logged this incident. Please
+        try refreshing or return to the main boutique.
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3 mt-8">

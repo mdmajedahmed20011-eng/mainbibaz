@@ -73,10 +73,7 @@ export function AnalyticsCharts({
       <div className="h-[300px] w-full mt-4">
         <ResponsiveContainer width="100%" height="100%">
           {activeTab === "revenue" ? (
-            <AreaChart
-              data={revenueData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            >
+            <AreaChart data={revenueData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
@@ -107,7 +104,11 @@ export function AnalyticsCharts({
                 tick={{ fill: "#6b7280", fontSize: 12 }}
               />
               <Tooltip
-                contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" }}
+                contentStyle={{
+                  borderRadius: "8px",
+                  border: "none",
+                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                }}
                 labelFormatter={formatDate}
               />
               <Legend wrapperStyle={{ paddingTop: "20px", fontSize: "12px" }} />
@@ -134,10 +135,7 @@ export function AnalyticsCharts({
               />
             </AreaChart>
           ) : (
-            <BarChart
-              data={visitorData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            >
+            <BarChart data={visitorData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
               <XAxis
                 dataKey="date"
@@ -147,13 +145,13 @@ export function AnalyticsCharts({
                 tick={{ fill: "#6b7280", fontSize: 12 }}
                 dy={10}
               />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "#6b7280", fontSize: 12 }}
-              />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#6b7280", fontSize: 12 }} />
               <Tooltip
-                contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" }}
+                contentStyle={{
+                  borderRadius: "8px",
+                  border: "none",
+                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                }}
                 labelFormatter={formatDate}
                 cursor={{ fill: "#f3f4f6" }}
               />

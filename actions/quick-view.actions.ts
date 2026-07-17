@@ -1,25 +1,25 @@
-'use server'
+"use server";
 
 /**
  * BIBAZ — Quick View Server Actions
  * Fetches real product variants from DB for the Quick View modal.
  */
 
-import { prisma } from '@/lib/db'
+import { prisma } from "@/lib/db";
 
 export interface QuickViewVariant {
-  id: string
-  sku: string
-  size: string | null
-  color: string | null
-  price: number
-  stock: number
-  images: string[]
+  id: string;
+  sku: string;
+  size: string | null;
+  color: string | null;
+  price: number;
+  stock: number;
+  images: string[];
 }
 
 export async function getProductVariants(productId: string): Promise<{
-  success: boolean
-  data: QuickViewVariant[]
+  success: boolean;
+  data: QuickViewVariant[];
 }> {
   try {
     const variants = await prisma.productVariant.findMany({
@@ -33,8 +33,8 @@ export async function getProductVariants(productId: string): Promise<{
         stock: true,
         images: true,
       },
-      orderBy: { createdAt: 'asc' },
-    })
+      orderBy: { createdAt: "asc" },
+    });
 
     return {
       success: true,
@@ -43,9 +43,9 @@ export async function getProductVariants(productId: string): Promise<{
         price: Number(v.price),
         images: (v.images as string[]) || [],
       })),
-    }
+    };
   } catch (error) {
-    console.error('[QUICK-VIEW] Failed to fetch variants:', error)
-    return { success: false, data: [] }
+    console.error("[QUICK-VIEW] Failed to fetch variants:", error);
+    return { success: false, data: [] };
   }
 }

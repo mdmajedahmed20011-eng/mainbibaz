@@ -75,9 +75,7 @@ export function MobileBottomNav() {
               >
                 <Icon
                   className={`h-5 w-5 transition-colors duration-200 ${
-                    active
-                      ? "text-foreground stroke-[2.5px]"
-                      : "text-gray-400 stroke-[1.8px]"
+                    active ? "text-foreground stroke-[2.5px]" : "text-gray-400 stroke-[1.8px]"
                   }`}
                 />
               </motion.div>

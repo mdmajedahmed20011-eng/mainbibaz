@@ -48,6 +48,12 @@ export async function createPayment(orderId: string, amount: number) {
  */
 export async function executePayment(paymentID: string) {
   try {
+    if (process.env.NODE_ENV === "production" && process.env.PAYMENT_SANDBOX_MODE !== "true") {
+      if (!process.env.BKASH_APP_KEY || !process.env.BKASH_APP_SECRET) {
+        throw new Error("Production bKash credentials missing and sandbox mode is disabled.");
+      }
+      // Production API implementation would go here
+    }
     // Mock execution for sandbox
     return {
       success: true,

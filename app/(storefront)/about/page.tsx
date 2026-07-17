@@ -69,12 +69,17 @@ export default function AboutPage() {
                   Dedicated to Fashion With Fusion
                 </h2>
                 <p className="text-base md:text-lg text-foreground/90 font-medium leading-relaxed pt-1">
-                  Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing our own exclusive designer dress collections curated predominantly for luxury womenswear.
+                  Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion,
+                  showcasing our own exclusive designer dress collections curated predominantly for
+                  luxury womenswear.
                 </p>
               </div>
 
               <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-                We take pride in offering a vast, beautiful dress collection designed to make each customer feel truly special on every occasion and every season. When you wear Biba’z, you experience the perfect blend of contemporary elegance, rich heritage, and uncompromising comfort.
+                We take pride in offering a vast, beautiful dress collection designed to make each
+                customer feel truly special on every occasion and every season. When you wear
+                Biba’z, you experience the perfect blend of contemporary elegance, rich heritage,
+                and uncompromising comfort.
               </p>
 
               {/* Flagship Showroom Highlight Box */}
@@ -83,7 +88,11 @@ export default function AboutPage() {
                   Flagship Display Center
                 </p>
                 <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
-                  Experience our craftsmanship directly at: <strong className="text-foreground font-semibold">Nest Mega Mall, House # 60, Block # B, Road # 10, Banani, Dhaka</strong>.
+                  Experience our craftsmanship directly at:{" "}
+                  <strong className="text-foreground font-semibold">
+                    Nest Mega Mall, House # 60, Block # B, Road # 10, Banani, Dhaka
+                  </strong>
+                  .
                 </p>
               </div>
 
@@ -110,7 +119,9 @@ export default function AboutPage() {
               <Sparkles className="h-5 w-5" strokeWidth={1.5} />
             </span>
             <blockquote className="text-lg md:text-[26px] font-medium font-heading leading-relaxed italic text-foreground px-4 md:px-8">
-              &ldquo;We have a vast, beautiful dress collection which makes each customer feel special on every occasion, every season. They feel special when they wear Biba’z.&rdquo;
+              &ldquo;We have a vast, beautiful dress collection which makes each customer feel
+              special on every occasion, every season. They feel special when they wear
+              Biba’z.&rdquo;
             </blockquote>
             <div className="w-12 h-[1px] bg-accent/40 mx-auto" />
             <div>
@@ -180,7 +191,9 @@ export default function AboutPage() {
                   Dedicated Quality Inspection
                 </h3>
                 <p className="text-xs md:text-sm text-muted-foreground leading-relaxed pt-1">
-                  Your trust is our highest reward. Every exclusive Pre-Order piece undergoes rigorous quality checks. Customers inspect their dress directly in front of the delivery agent upon arrival.
+                  Your trust is our highest reward. Every exclusive Pre-Order piece undergoes
+                  rigorous quality checks. Customers inspect their dress directly in front of the
+                  delivery agent upon arrival.
                 </p>
               </div>
             </div>

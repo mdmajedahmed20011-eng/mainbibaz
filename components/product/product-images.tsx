@@ -46,7 +46,6 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
     <div className="w-full space-y-4">
       {/* Desktop Asymmetric Flex Layout: Vertical Preview Left, Main Image Right */}
       <div className="flex flex-col-reverse md:flex-row gap-4">
-        
         {/* 1. Vertical Thumbnail Strip (Desktop view) */}
         {images.length > 1 && (
           <div className="hidden md:flex flex-col gap-3 w-[72px] shrink-0">
@@ -74,7 +73,7 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
         )}
 
         {/* 2. Main Large Image Display Card */}
-        <div 
+        <div
           onClick={() => setIsLightboxOpen(true)}
           className="flex-1 relative aspect-[3/4] overflow-hidden bg-[#f9f7f2] cursor-zoom-in group shadow-luxury hover:shadow-gold-glow border border-[#e8e6e1] rounded-sm transition-all duration-300"
         >
@@ -86,7 +85,7 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
             priority
           />
-          
+
           {/* Subtle gold lighting overlay and hover zoom icon */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(201,169,110,0.08),transparent_50%)] pointer-events-none" />
           <div className="absolute bottom-4 right-4 bg-[#0f0e0d]/80 backdrop-blur-md px-3.5 py-2 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 flex items-center gap-2 text-[#e8ce9e] text-xs font-bold uppercase tracking-widest">
@@ -124,7 +123,7 @@ export function ProductImages({ images, productName }: ProductImagesProps) {
 
       {/* 4. Luxury Full-Screen Lightbox Viewer (Renders on Click) */}
       {isLightboxOpen && (
-        <div 
+        <div
           onClick={() => setIsLightboxOpen(false)}
           className="fixed inset-0 bg-black/95 z-[99999] flex items-center justify-center p-4 md:p-8 animate-fade-in"
         >

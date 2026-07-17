@@ -77,14 +77,14 @@ export async function createOrder(data: CreateOrderInput | any) {
       couponCode = parsed.data.couponCode;
       note = parsed.data.note;
     } else if (data.address) {
-      // Legacy checkout form format
-      items = (data.items || []).map(
+      // Legacy checkout form format — normalized and validated with Zod
+      const normalizedItems = (data.items || []).map(
         (item: { variantId?: string; id?: string; quantity: number }) => ({
           variantId: item.variantId || item.id || "",
           quantity: item.quantity,
         })
       );
-      shippingAddress = {
+      const normalizedAddress = {
         name: data.address.name,
         phone: data.address.phone,
         street: data.address.street,
@@ -92,10 +92,24 @@ export async function createOrder(data: CreateOrderInput | any) {
         area: data.address.area,
         postalCode: data.address.postalCode || "0000",
       };
-      paymentMethod = (data.paymentMethod || "COD") as "COD" | "BKASH" | "NAGAD" | "SSLCOMMERZ";
-      guestEmail = data.address.email;
-      couponCode = data.couponCode;
-      note = data.note;
+      const parsed = createOrderSchema.safeParse({
+        items: normalizedItems,
+        shippingAddress: normalizedAddress,
+        guestEmail: data.address.email,
+        paymentMethod: (data.paymentMethod || "COD") as "COD" | "BKASH" | "NAGAD" | "SSLCOMMERZ",
+        couponCode: data.couponCode,
+        note: data.note,
+      });
+      if (!parsed.success) {
+        const firstIssue = parsed.error?.issues?.[0];
+        return { success: false, error: firstIssue?.message || "Invalid input" };
+      }
+      items = parsed.data.items;
+      shippingAddress = parsed.data.shippingAddress;
+      paymentMethod = parsed.data.paymentMethod;
+      guestEmail = parsed.data.guestEmail;
+      couponCode = parsed.data.couponCode;
+      note = parsed.data.note;
     } else {
       return { success: false, error: "Invalid order data" };
     }
@@ -126,14 +140,18 @@ export async function createOrder(data: CreateOrderInput | any) {
             key: { in: ["shipping_dhaka", "shipping_outside", "free_shipping_threshold"] },
           },
         }),
-        couponCode ? prisma.coupon.findUnique({
-          where: { code: couponCode.toUpperCase() },
-        }) : Promise.resolve(null),
+        couponCode
+          ? prisma.coupon.findUnique({
+              where: { code: couponCode.toUpperCase() },
+            })
+          : Promise.resolve(null),
         prisma.order.findFirst({
           orderBy: { createdAt: "desc" },
           select: { orderNumber: true },
         }),
-        userId ? prisma.cart.findUnique({ where: { userId }, select: { id: true } }) : Promise.resolve(null),
+        userId
+          ? prisma.cart.findUnique({ where: { userId }, select: { id: true } })
+          : Promise.resolve(null),
       ]);
 
       // Validate all variants exist and are active
@@ -148,8 +166,13 @@ export async function createOrder(data: CreateOrderInput | any) {
       for (const item of items) {
         const variant = variants.find((v) => v.id === item.variantId);
         if (!variant) return { success: false, error: "Product variant not found" };
-        if (variant.product.status !== "ACTIVE") return { success: false, error: `${variant.product.name} is not available` };
-        if (variant.stock < item.quantity) return { success: false, error: `${variant.product.name}: only ${variant.stock} in stock` };
+        if (variant.product.status !== "ACTIVE")
+          return { success: false, error: `${variant.product.name} is not available` };
+        if (variant.stock < item.quantity)
+          return {
+            success: false,
+            error: `${variant.product.name}: only ${variant.stock} in stock`,
+          };
       }
 
       // Calculate subtotal from DB prices
@@ -167,9 +190,15 @@ export async function createOrder(data: CreateOrderInput | any) {
         };
       });
 
-      const shippingDhaka = Number(settingsList.find((s) => s.key === "shipping_dhaka")?.value ?? 80);
-      const shippingOutside = Number(settingsList.find((s) => s.key === "shipping_outside")?.value ?? 150);
-      const freeShippingThreshold = Number(settingsList.find((s) => s.key === "free_shipping_threshold")?.value ?? 0);
+      const shippingDhaka = Number(
+        settingsList.find((s) => s.key === "shipping_dhaka")?.value ?? 80
+      );
+      const shippingOutside = Number(
+        settingsList.find((s) => s.key === "shipping_outside")?.value ?? 150
+      );
+      const freeShippingThreshold = Number(
+        settingsList.find((s) => s.key === "free_shipping_threshold")?.value ?? 0
+      );
       const isDhaka = shippingAddress.city.toLowerCase().includes("dhaka");
       let shippingCharge = isDhaka ? shippingDhaka : shippingOutside;
       if (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold) shippingCharge = 0;
@@ -226,82 +255,85 @@ export async function createOrder(data: CreateOrderInput | any) {
 
       const orderNumber = `ORD-${year}-${orderCountThisYear.toString().padStart(5, "0")}`;
 
-      const order = await prisma.$transaction(async (tx) => {
-        // 1. Create order with items
-        const newOrder = await tx.order.create({
-          data: {
-            orderNumber,
-            userId,
-            guestName: shippingAddress.name,
-            guestPhone: shippingAddress.phone,
-            guestEmail: guestEmail || null,
-            shippingAddress: shippingAddress,
-            subtotal,
-            shippingCharge,
-            discount,
-            total,
-            paymentMethod,
-            paymentStatus: "UNPAID",
-            status: "PENDING",
-            couponId,
-            notes: note || null,
-            items: { create: orderItems },
-            timeline: {
-              create: { status: "PENDING", note: "Order placed", createdBy: userId || "GUEST" },
-            },
-          },
-        });
-
-        // 2. Execute stock deductions, coupon usage increment, and payment creation concurrently inside transaction
-        const stockUpdatesPromise = Promise.all(
-          items.map((item) =>
-            tx.productVariant.updateMany({
-              where: { id: item.variantId, stock: { gte: item.quantity } },
-              data: { stock: { decrement: item.quantity } },
-            })
-          )
-        );
-
-        const couponUpdatePromise = couponId
-          ? tx.coupon.updateMany({
-              where: {
-                id: couponId,
-                OR: [{ maxUses: null }, { usedCount: { lt: coupon!.maxUses! } }],
+      const order = await prisma.$transaction(
+        async (tx) => {
+          // 1. Create order with items
+          const newOrder = await tx.order.create({
+            data: {
+              orderNumber,
+              userId,
+              guestName: shippingAddress.name,
+              guestPhone: shippingAddress.phone,
+              guestEmail: guestEmail || null,
+              shippingAddress: shippingAddress,
+              subtotal,
+              shippingCharge,
+              discount,
+              total,
+              paymentMethod,
+              paymentStatus: "UNPAID",
+              status: "PENDING",
+              couponId,
+              notes: note || null,
+              items: { create: orderItems },
+              timeline: {
+                create: { status: "PENDING", note: "Order placed", createdBy: userId || "GUEST" },
               },
-              data: { usedCount: { increment: 1 } },
-            })
-          : Promise.resolve({ count: 1 });
+            },
+          });
 
-        const transactionId = `${paymentMethod}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        const paymentPromise = tx.payment.create({
-          data: {
-            orderId: newOrder.id,
-            transactionId,
-            method: paymentMethod as PaymentMethod,
-            amount: newOrder.total,
-            status: "UNPAID",
-          },
-        });
+          // 2. Execute stock deductions, coupon usage increment, and payment creation concurrently inside transaction
+          const stockUpdatesPromise = Promise.all(
+            items.map((item) =>
+              tx.productVariant.updateMany({
+                where: { id: item.variantId, stock: { gte: item.quantity } },
+                data: { stock: { decrement: item.quantity } },
+              })
+            )
+          );
 
-        const [stockUpdates, couponUpdateRes] = await Promise.all([
-          stockUpdatesPromise,
-          couponUpdatePromise,
-          paymentPromise,
-        ]);
+          const couponUpdatePromise = couponId
+            ? tx.coupon.updateMany({
+                where: {
+                  id: couponId,
+                  OR: [{ maxUses: null }, { usedCount: { lt: coupon!.maxUses! } }],
+                },
+                data: { usedCount: { increment: 1 } },
+              })
+            : Promise.resolve({ count: 1 });
 
-        if (stockUpdates.some((res) => res.count === 0)) {
-          throw new Error("One or more items in your cart went out of stock during checkout.");
+          const transactionId = `${paymentMethod}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          const paymentPromise = tx.payment.create({
+            data: {
+              orderId: newOrder.id,
+              transactionId,
+              method: paymentMethod as PaymentMethod,
+              amount: newOrder.total,
+              status: "UNPAID",
+            },
+          });
+
+          const [stockUpdates, couponUpdateRes] = await Promise.all([
+            stockUpdatesPromise,
+            couponUpdatePromise,
+            paymentPromise,
+          ]);
+
+          if (stockUpdates.some((res) => res.count === 0)) {
+            throw new Error("One or more items in your cart went out of stock during checkout.");
+          }
+
+          if (couponId && couponUpdateRes.count === 0) {
+            throw new Error("This coupon has reached its maximum usage limit during checkout.");
+          }
+
+          return newOrder;
+        },
+        {
+          maxWait: 3000,
+          timeout: 10000,
         }
-
-        if (couponId && couponUpdateRes.count === 0) {
-          throw new Error("This coupon has reached its maximum usage limit during checkout.");
-        }
-
-        return newOrder;
-      }, {
-        maxWait: 3000,
-        timeout: 10000,
-      });
+      );
 
       // Clear user cart non-blockingly right after transaction
       if (userId && userCart) {
@@ -386,8 +418,10 @@ export async function createOrder(data: CreateOrderInput | any) {
           if (lowStockVariants.length > 0) {
             // DB notification for low stock
             for (const v of lowStockVariants) {
-              const sText = v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
-              const cText = v.color && v.color !== "null" && v.color !== "undefined" ? v.color : "As Shown";
+              const sText =
+                v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
+              const cText =
+                v.color && v.color !== "null" && v.color !== "undefined" ? v.color : "As Shown";
               await notify({
                 type: "LOW_STOCK",
                 title: `Low Stock: ${v.product.name}`,
@@ -409,8 +443,12 @@ export async function createOrder(data: CreateOrderInput | any) {
               <tbody>
                 ${lowStockVariants
                   .map((v) => {
-                    const sText = v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
-                    const cText = v.color && v.color !== "null" && v.color !== "undefined" ? v.color : "As Shown";
+                    const sText =
+                      v.size && v.size !== "null" && v.size !== "undefined" ? v.size : "Free Size";
+                    const cText =
+                      v.color && v.color !== "null" && v.color !== "undefined"
+                        ? v.color
+                        : "As Shown";
                     return `
                   <tr>
                     <td>${v.product.name} (${sText}, ${cText})</td>
@@ -578,7 +616,11 @@ export async function getOrderDetail(orderId: string) {
     }
 
     if (!order.userId && !isStaffOrAdmin) {
-      return { success: false, order: null, error: "Unauthorized access. Please use Track Order with phone verification." };
+      return {
+        success: false,
+        order: null,
+        error: "Unauthorized access. Please use Track Order with phone verification.",
+      };
     }
 
     return { success: true, order: serializeDecimals(order) };

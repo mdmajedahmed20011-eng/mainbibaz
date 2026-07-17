@@ -67,10 +67,7 @@ export async function globalAdminSearch(query: string): Promise<SearchResults> {
       prisma.product.findMany({
         where: {
           deletedAt: null,
-          OR: [
-            { name: { contains: query } },
-            { slug: { contains: query } },
-          ],
+          OR: [{ name: { contains: query } }, { slug: { contains: query } }],
         },
         select: {
           id: true,

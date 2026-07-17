@@ -68,7 +68,9 @@ export function AbandonedCartsTable({ carts }: { carts: any[] }) {
                   </div>
                 </td>
                 <td className="px-6 py-4">
-                  <span className="font-semibold text-gray-900">৳{cart.totalAmount.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">
+                    ৳{cart.totalAmount.toLocaleString()}
+                  </span>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-1.5 text-gray-500">

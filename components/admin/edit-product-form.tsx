@@ -76,7 +76,7 @@ export function EditProductForm({
   const [variants, setVariants] = useState(product.variants);
   const [selectedCollectionIds, setSelectedCollectionIds] =
     useState<string[]>(initialCollectionIds);
-  const [specifications, setSpecifications] = useState<{label: string, value: string}[]>([]);
+  const [specifications, setSpecifications] = useState<{ label: string; value: string }[]>([]);
 
   // Variant form state
   const [showVariantForm, setShowVariantForm] = useState(false);
@@ -389,7 +389,9 @@ export function EditProductForm({
                   type="text"
                   value={spec.label}
                   onChange={(e) => {
-                    const newSpecs = specifications.map((s, i) => i === index ? { ...s, label: e.target.value } : s);
+                    const newSpecs = specifications.map((s, i) =>
+                      i === index ? { ...s, label: e.target.value } : s
+                    );
                     setSpecifications(newSpecs);
                   }}
                   placeholder="e.g. Fabric"
@@ -399,7 +401,9 @@ export function EditProductForm({
                   type="text"
                   value={spec.value}
                   onChange={(e) => {
-                    const newSpecs = specifications.map((s, i) => i === index ? { ...s, value: e.target.value } : s);
+                    const newSpecs = specifications.map((s, i) =>
+                      i === index ? { ...s, value: e.target.value } : s
+                    );
                     setSpecifications(newSpecs);
                   }}
                   placeholder="e.g. Crape Silk"
@@ -415,7 +419,9 @@ export function EditProductForm({
               </div>
             ))}
             {specifications.length === 0 && (
-              <p className="text-xs text-gray-500">No specifications added yet. Add variants like Outfit, Fabric, Body size, etc.</p>
+              <p className="text-xs text-gray-500">
+                No specifications added yet. Add variants like Outfit, Fabric, Body size, etc.
+              </p>
             )}
           </div>
         </div>
@@ -579,9 +585,15 @@ export function EditProductForm({
                 <div className="flex items-center gap-4">
                   <div>
                     <p className="text-sm font-medium text-gray-900">
-                      Size: {variant.size && variant.size !== "null" && variant.size !== "undefined" ? variant.size : "Free Size"}
+                      Size:{" "}
+                      {variant.size && variant.size !== "null" && variant.size !== "undefined"
+                        ? variant.size
+                        : "Free Size"}
                       {" • "}
-                      Color: {variant.color && variant.color !== "null" && variant.color !== "undefined" ? variant.color : "As Shown"}
+                      Color:{" "}
+                      {variant.color && variant.color !== "null" && variant.color !== "undefined"
+                        ? variant.color
+                        : "As Shown"}
                     </p>
                     <p className="text-xs text-gray-500">SKU: {variant.sku}</p>
                   </div>

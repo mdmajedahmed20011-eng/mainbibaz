@@ -413,4 +413,3 @@ export async function getDailyRevenueTrend(days: number = 30) {
     };
   }
 }
-

@@ -85,9 +85,7 @@ export default async function AdminCustomerDetailPage({
             </p>
           </div>
         </div>
-        <div>
-          {!isGuest && <DeleteCustomerButton customerId={customer.id} />}
-        </div>
+        <div>{!isGuest && <DeleteCustomerButton customerId={customer.id} />}</div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

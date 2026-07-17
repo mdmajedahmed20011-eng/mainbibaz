@@ -19,9 +19,7 @@ async function main() {
     orderBy: { createdAt: "desc" },
   });
   console.log("=== LATEST 5 PRODUCTS ===");
-  prods.forEach((p) =>
-    console.log(`  ${p.name} | ${p.category?.name} | ${p.status}`)
-  );
+  prods.forEach((p) => console.log(`  ${p.name} | ${p.category?.name} | ${p.status}`));
 }
 
 main()

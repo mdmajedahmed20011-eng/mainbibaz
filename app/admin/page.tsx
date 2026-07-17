@@ -125,40 +125,45 @@ export default async function AdminDashboardPage() {
   });
 
   // Customer LTV: top 5 customers by total spend
-  const topCustomers = await prisma.order.groupBy({
-    by: ["userId"],
-    where: { status: { not: "CANCELLED" as const }, userId: { not: null } },
-    _sum: { total: true },
-    _count: { id: true },
-    orderBy: { _sum: { total: "desc" } },
-    take: 5,
-  }).then(async (groups) => {
-    const userIds = groups.map(g => g.userId).filter(Boolean) as string[];
-    const users = await prisma.user.findMany({
-      where: { id: { in: userIds } },
-      select: { id: true, name: true, email: true },
-    });
-    const lastOrders = await prisma.order.findMany({
-      where: { userId: { in: userIds } },
-      orderBy: { createdAt: "desc" },
-      select: { userId: true, createdAt: true },
-    });
-    return groups.map(g => {
-      const user = users.find(u => u.id === g.userId);
-      const lastOrder = lastOrders.find(o => o.userId === g.userId);
-      return {
-        id: g.userId as string,
-        name: user?.name || null,
-        email: user?.email || "",
-        totalOrders: g._count.id,
-        totalSpend: Number(g._sum.total || 0),
-        lastOrderDate: lastOrder?.createdAt || null,
-      };
-    });
-  }).catch(() => []);
+  const topCustomers = await prisma.order
+    .groupBy({
+      by: ["userId"],
+      where: { status: { not: "CANCELLED" as const }, userId: { not: null } },
+      _sum: { total: true },
+      _count: { id: true },
+      orderBy: { _sum: { total: "desc" } },
+      take: 5,
+    })
+    .then(async (groups) => {
+      const userIds = groups.map((g) => g.userId).filter(Boolean) as string[];
+      const users = await prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: { id: true, name: true, email: true },
+      });
+      const lastOrders = await prisma.order.findMany({
+        where: { userId: { in: userIds } },
+        orderBy: { createdAt: "desc" },
+        select: { userId: true, createdAt: true },
+      });
+      return groups.map((g) => {
+        const user = users.find((u) => u.id === g.userId);
+        const lastOrder = lastOrders.find((o) => o.userId === g.userId);
+        return {
+          id: g.userId as string,
+          name: user?.name || null,
+          email: user?.email || "",
+          totalOrders: g._count.id,
+          totalSpend: Number(g._sum.total || 0),
+          lastOrderDate: lastOrder?.createdAt || null,
+        };
+      });
+    })
+    .catch(() => []);
 
   // Monthly Goal from settings
-  const goalSetting = await prisma.siteSetting.findUnique({ where: { key: "monthly_revenue_goal" } }).catch(() => null);
+  const goalSetting = await prisma.siteSetting
+    .findUnique({ where: { key: "monthly_revenue_goal" } })
+    .catch(() => null);
   const monthlyGoal = goalSetting ? Number(goalSetting.value) || 0 : 0;
 
   const chartData = (analyticsResult.success ? analyticsResult.dataPoints || [] : []) as {

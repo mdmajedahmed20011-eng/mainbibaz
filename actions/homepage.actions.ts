@@ -2,19 +2,29 @@
 
 import { prisma } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { verify2FASession } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 
 import { withCache } from "@/lib/redis";
 
 async function requireAdmin() {
-  const session = await auth();
-  if (!session?.user?.id) return { authorized: false, error: "Not authenticated", userId: null };
-  const role = (session.user as { role?: string }).role;
-  const adminRoles = ["ADMIN", "SUPER_ADMIN", "MANAGER"];
-  if (!adminRoles.includes(role || "")) {
-    return { authorized: false, error: "Insufficient permissions", userId: null };
+  try {
+    const session = await auth();
+    if (!session?.user?.id) return { authorized: false, error: "Not authenticated", userId: null };
+    const role = (session.user as { role?: string }).role;
+    const adminRoles = ["ADMIN", "SUPER_ADMIN", "MANAGER"];
+    if (!adminRoles.includes(role || "")) {
+      return { authorized: false, error: "Insufficient permissions", userId: null };
+    }
+    await verify2FASession(session.user.id);
+    return { authorized: true, error: null, userId: session.user.id };
+  } catch (err) {
+    return {
+      authorized: false,
+      error: err instanceof Error ? err.message : "2FA verification required",
+      userId: null,
+    };
   }
-  return { authorized: true, error: null, userId: session.user.id };
 }
 
 export async function getHomepageSections() {

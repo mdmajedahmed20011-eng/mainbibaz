@@ -11,7 +11,7 @@ export const metadata = {
 export default async function StaffPage() {
   const session = await auth();
   const role = (session?.user as { role?: string })?.role;
-  
+
   if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
     return (
       <div className="flex flex-col items-center justify-center py-20 px-4 text-center">

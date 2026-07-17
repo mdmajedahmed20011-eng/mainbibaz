@@ -97,11 +97,11 @@ export default async function AdminEditProductPage({
         </div>
         <div className="space-y-6">
           <ProductInsights basePrice={Number(product.basePrice)} />
-          <SeoAnalyzer 
-            title={product.seoTitle || ""} 
-            desc={product.seoDesc || ""} 
-            name={product.name} 
-            description={product.description} 
+          <SeoAnalyzer
+            title={product.seoTitle || ""}
+            desc={product.seoDesc || ""}
+            name={product.name}
+            description={product.description}
           />
         </div>
       </div>

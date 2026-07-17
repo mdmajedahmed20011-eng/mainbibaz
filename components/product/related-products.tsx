@@ -15,12 +15,26 @@ interface RelatedProductsProps {
   currentProductId?: string;
 }
 
+interface DBProduct {
+  id: string;
+  name: string;
+  slug: string;
+  basePrice?: unknown;
+  variants: {
+    price: unknown;
+    images?: unknown;
+  }[];
+  category?: {
+    name: string;
+  } | null;
+}
+
 export async function RelatedProducts({ categorySlug, currentProductId }: RelatedProductsProps) {
-  let dbProducts: any[] = [];
+  let dbProducts: DBProduct[] = [];
 
   try {
     // 1. First attempt: Same category products
-    dbProducts = await prisma.product.findMany({
+    dbProducts = (await prisma.product.findMany({
       where: {
         category: { slug: categorySlug },
         status: "ACTIVE",
@@ -34,12 +48,14 @@ export async function RelatedProducts({ categorySlug, currentProductId }: Relate
       },
       take: 4,
       orderBy: { createdAt: "desc" },
-    });
+    })) as unknown as DBProduct[];
 
     // 2. Second attempt: Backfill with any other active products if fewer than 4 found
     if (dbProducts.length < 4) {
-      const existingIds = [currentProductId, ...dbProducts.map((p) => p.id)].filter(Boolean) as string[];
-      const moreProducts = await prisma.product.findMany({
+      const existingIds = [currentProductId, ...dbProducts.map((p) => p.id)].filter(
+        Boolean
+      ) as string[];
+      const moreProducts = (await prisma.product.findMany({
         where: {
           status: "ACTIVE",
           id: { notIn: existingIds },
@@ -52,7 +68,7 @@ export async function RelatedProducts({ categorySlug, currentProductId }: Relate
         },
         take: 4 - dbProducts.length,
         orderBy: { createdAt: "desc" },
-      });
+      })) as unknown as DBProduct[];
       dbProducts = [...dbProducts, ...moreProducts];
     }
   } catch (err) {
@@ -97,12 +113,12 @@ export async function RelatedProducts({ categorySlug, currentProductId }: Relate
 
   const relatedProducts: ProductCardProps[] =
     dbProducts.length > 0
-      ? dbProducts.map((p: any) => {
-          const prices = p.variants?.map((v: any) => Number(v.price)) || [];
+      ? dbProducts.map((p: DBProduct) => {
+          const prices = p.variants?.map((v) => Number(v.price)) || [];
           const minPrice = prices.length > 0 ? Math.min(...prices) : Number(p.basePrice || 2500);
 
-          const firstVariant: any = p.variants?.[0];
-          const variantImages = firstVariant?.images;
+          const firstVariant = p.variants?.[0];
+          const variantImages = firstVariant?.images as unknown[];
           const image =
             Array.isArray(variantImages) && variantImages.length > 0
               ? (variantImages[0] as string)

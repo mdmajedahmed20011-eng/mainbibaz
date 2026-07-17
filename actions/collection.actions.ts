@@ -10,7 +10,7 @@ import { prisma } from "@/lib/db";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = prisma as any;
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 
 import { withCache } from "@/lib/redis";
@@ -97,15 +97,8 @@ export async function getCollectionBySlug(slug: string) {
  * Get all collections (Admin — including inactive)
  */
 export async function getAdminCollections() {
-  const session = await auth();
-  if (!session?.user) return { success: false, collections: [] };
-
-  const role = (session.user as { role?: string }).role;
-  if (!["MANAGER", "ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-    return { success: false, collections: [], error: "Insufficient permissions" };
-  }
-
   try {
+    await requireAdmin();
     const collections = await db.collection.findMany({
       orderBy: { sortOrder: "asc" },
     });
@@ -127,15 +120,9 @@ export async function createCollection(data: {
   isFeatured?: boolean;
   productIds?: unknown;
 }) {
-  const session = await auth();
-  if (!session?.user) return { success: false, error: "Not authenticated" };
-
-  const role = (session.user as { role?: string }).role;
-  if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-    return { success: false, error: "Insufficient permissions" };
-  }
-
   try {
+    const { userId } = await requireAdmin();
+
     const slug = data.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -162,7 +149,7 @@ export async function createCollection(data: {
 
     await prisma.auditLog.create({
       data: {
-        adminId: session.user.id as string,
+        adminId: userId,
         action: "CREATE_COLLECTION",
         entity: "Collection",
         entityId: collection.id,
@@ -196,15 +183,9 @@ export async function updateCollection(
     sortOrder?: number;
   }
 ) {
-  const session = await auth();
-  if (!session?.user) return { success: false, error: "Not authenticated" };
-
-  const role = (session.user as { role?: string }).role;
-  if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-    return { success: false, error: "Insufficient permissions" };
-  }
-
   try {
+    const { userId } = await requireAdmin();
+
     const collection = await db.collection.update({
       where: { id },
       data: {
@@ -222,7 +203,7 @@ export async function updateCollection(
 
     await prisma.auditLog.create({
       data: {
-        adminId: session.user.id as string,
+        adminId: userId,
         action: "UPDATE_COLLECTION",
         entity: "Collection",
         entityId: collection.id,
@@ -243,20 +224,14 @@ export async function updateCollection(
  * Delete a collection (Admin)
  */
 export async function deleteCollection(id: string) {
-  const session = await auth();
-  if (!session?.user) return { success: false, error: "Not authenticated" };
-
-  const role = (session.user as { role?: string }).role;
-  if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-    return { success: false, error: "Insufficient permissions" };
-  }
-
   try {
+    const { userId } = await requireAdmin();
+
     await db.collection.delete({ where: { id } });
 
     await prisma.auditLog.create({
       data: {
-        adminId: session.user.id as string,
+        adminId: userId,
         action: "DELETE_COLLECTION",
         entity: "Collection",
         entityId: id,
@@ -281,10 +256,8 @@ export async function resolveSmartCollectionRules(rules: {
   maxPrice?: number;
   status?: "ACTIVE" | "DRAFT" | "OUT_OF_STOCK" | "ARCHIVED";
 }) {
-  const session = await auth();
-  if (!session?.user) return { success: false, productIds: [] };
-
   try {
+    await requireAdmin();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = { deletedAt: null };
 

@@ -154,15 +154,19 @@ export function CampaignManager({
             return (
               <div
                 key={campaign.id}
-                className={`group relative flex flex-col justify-between rounded-2xl border ${status === 'Active' ? 'border-purple-200 bg-purple-50/10' : 'border-gray-200 bg-white'} p-5 shadow-sm transition-all hover:shadow-md overflow-hidden`}
+                className={`group relative flex flex-col justify-between rounded-2xl border ${status === "Active" ? "border-purple-200 bg-purple-50/10" : "border-gray-200 bg-white"} p-5 shadow-sm transition-all hover:shadow-md overflow-hidden`}
               >
-                {status === 'Active' && <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-indigo-500" />}
+                {status === "Active" && (
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-indigo-500" />
+                )}
                 <div>
                   <div className="mb-3 flex items-start justify-between">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusColor}`}
                     >
-                      {status === 'Active' && <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse" />}
+                      {status === "Active" && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse" />
+                      )}
                       {status}
                     </span>
                     <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
@@ -188,17 +192,23 @@ export function CampaignManager({
 
                 <div className="mt-5 bg-gray-50/80 rounded-xl p-3 border border-gray-100 mb-4 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Est. ROI</p>
+                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                      Est. ROI
+                    </p>
                     <p className="text-sm font-black text-emerald-600">+14% Lift</p>
                   </div>
                   <div className="h-6 w-px bg-gray-200" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Orders</p>
+                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                      Orders
+                    </p>
                     <p className="text-sm font-black text-gray-700">~120</p>
                   </div>
                   <div className="h-6 w-px bg-gray-200" />
                   <div>
-                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Revenue</p>
+                    <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                      Revenue
+                    </p>
                     <p className="text-sm font-black text-gray-700">৳--</p>
                   </div>
                 </div>
@@ -207,8 +217,19 @@ export function CampaignManager({
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-semibold">
-                      {start.toLocaleDateString("en-US", { month: "short", day: "numeric", hour: '2-digit', minute: '2-digit' })} -{" "}
-                      {end.toLocaleDateString("en-US", { month: "short", day: "numeric", hour: '2-digit', minute: '2-digit' })}
+                      {start.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}{" "}
+                      -{" "}
+                      {end.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">

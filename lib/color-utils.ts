@@ -95,28 +95,28 @@ export const colorMap: Record<string, string> = {
   multicolor: "linear-gradient(135deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)",
 
   // Bengali Names Support (বাংলা কালার সাপোর্ট)
-  "লাল": "#ff3b3b",
-  "নীল": "#2563eb",
-  "সবুজ": "#16a34a",
-  "কালো": "#111827",
-  "সada": "#ffffff",
-  "সাদা": "#ffffff",
-  "হলুদ": "#eab308",
-  "গোলাপী": "#ff69b4",
-  "বেগুনী": "#7e22ce",
-  "মেরুন": "#800000",
-  "সোনালী": "#ffd700",
-  "রূপালী": "#c0c0c0",
-  "আকাশী": "#87ceeb",
-  "টিয়া": "#00ff7f",
-  "জলপাই": "#808000",
-  "কমলা": "#f97316",
-  "বাদামী": "#8b4513",
-  "ছাই": "#6b7280",
+  লাল: "#ff3b3b",
+  নীল: "#2563eb",
+  সবুজ: "#16a34a",
+  কালো: "#111827",
+  সada: "#ffffff",
+  সাদা: "#ffffff",
+  হলুদ: "#eab308",
+  গোলাপী: "#ff69b4",
+  বেগুনী: "#7e22ce",
+  মেরুন: "#800000",
+  সোনালী: "#ffd700",
+  রূপালী: "#c0c0c0",
+  আকাশী: "#87ceeb",
+  টিয়া: "#00ff7f",
+  জলপাই: "#808000",
+  কমলা: "#f97316",
+  বাদামী: "#8b4513",
+  ছাই: "#6b7280",
   "নেভী ব্লু": "#000080",
-  "ঘিয়ে": "#fffdd0",
+  ঘিয়ে: "#fffdd0",
   "অফ হোয়াইট": "#faf9f6",
-  "জামরঙ": "#8e4585",
+  জামরঙ: "#8e4585",
 };
 
 /**
@@ -143,10 +143,13 @@ function stringToColorHash(str: string): string {
 /**
  * Returns CSS style object for color swatch
  */
-export function getColorStyle(colorName?: string | null): { background?: string; backgroundColor?: string } {
+export function getColorStyle(colorName?: string | null): {
+  background?: string;
+  backgroundColor?: string;
+} {
   if (!colorName) return { backgroundColor: "#e5e5e5" };
   const norm = normalizeColorName(colorName);
-  
+
   // Check direct map
   if (colorMap[norm]) {
     const val = colorMap[norm];

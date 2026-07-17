@@ -55,11 +55,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             role: true,
             image: true,
             emailVerified: true,
+            deletedAt: true,
           },
         });
 
-        if (!user) {
-          console.error("[AUTH] User not found for email:", email.toLowerCase());
+        if (!user || user.deletedAt) {
+          if (user?.deletedAt) {
+            console.warn(
+              `[AUTH] Blocked credentials login attempt for soft-deleted user: ${email}`
+            );
+          } else {
+            console.error("[AUTH] User not found for email:", email.toLowerCase());
+          }
           return null;
         }
 
@@ -95,32 +102,43 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   callbacks: {
     async signIn({ user, account }) {
-      if (account?.provider !== "credentials" && user.email) {
-        try {
-          const emailLower = user.email.toLowerCase();
-          const dbUser = await prisma.user.upsert({
-            where: { email: emailLower },
-            update: {
-              name: user.name || undefined,
-              image: user.image || undefined,
-            },
-            create: {
-              name: user.name || "OAuth User",
-              email: emailLower,
-              image: user.image,
-              role: "CUSTOMER",
-              emailVerified: new Date(),
-            },
-          });
-          if (dbUser.deletedAt) {
-            console.warn(`[AUTH] Blocked sign-in attempt for soft-deleted user: ${emailLower}`);
+      if (user.email) {
+        if (account?.provider !== "credentials") {
+          try {
+            const emailLower = user.email.toLowerCase();
+            const dbUser = await prisma.user.upsert({
+              where: { email: emailLower },
+              update: {
+                name: user.name || undefined,
+                image: user.image || undefined,
+              },
+              create: {
+                name: user.name || "OAuth User",
+                email: emailLower,
+                image: user.image,
+                role: "CUSTOMER",
+                emailVerified: new Date(),
+              },
+            });
+            if (dbUser.deletedAt) {
+              console.warn(`[AUTH] Blocked sign-in attempt for soft-deleted user: ${emailLower}`);
+              return false;
+            }
+            user.id = dbUser.id;
+            (user as { role?: string }).role = dbUser.role;
+          } catch (error) {
+            console.error("[AUTH] Error syncing OAuth user to database:", error);
             return false;
           }
-          user.id = dbUser.id;
-          (user as { role?: string }).role = dbUser.role;
-        } catch (error) {
-          console.error("[AUTH] Error syncing OAuth user to database:", error);
-          return false;
+        } else {
+          const dbUser = await prisma.user.findUnique({
+            where: { email: user.email.toLowerCase() },
+            select: { deletedAt: true },
+          });
+          if (dbUser?.deletedAt) {
+            console.warn(`[AUTH] Blocked sign-in for soft-deleted credentials user: ${user.email}`);
+            return false;
+          }
         }
       }
       return true;
@@ -145,7 +163,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           select: { id: true, role: true, phone: true },
         });
         if (!dbUser) {
-          token.role = "CUSTOMER";
+          token.error = "UserDeleted";
+          token.id = "";
           return token;
         }
         token.id = dbUser.id;
@@ -155,6 +174,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token;
     },
     async session({ session, token }) {
+      if (token.error === "UserDeleted" || !token.id) {
+        return { ...session, user: undefined as unknown as typeof session.user };
+      }
       if (session.user) {
         session.user.id = token.id as string;
         (session.user as { role: string }).role = token.role as string;

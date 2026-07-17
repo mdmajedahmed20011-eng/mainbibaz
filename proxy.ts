@@ -8,7 +8,7 @@ const protectedPaths = ["/account", "/admin"];
 // Paths that require guest (unauthenticated)
 const guestPaths = ["/login", "/register", "/forgot-password", "/reset-password"];
 
-export default auth(async function middleware(req: NextRequest) {
+export default auth(async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // Security Headers & CSP

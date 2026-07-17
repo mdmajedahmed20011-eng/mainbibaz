@@ -42,7 +42,7 @@ export function AccountSidebar() {
             </Link>
           );
         })}
-        
+
         {/* Mobile Logout */}
         <button
           onClick={() => signOut({ callbackUrl: "/" })}

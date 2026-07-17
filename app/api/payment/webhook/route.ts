@@ -5,6 +5,15 @@ import { prisma } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
+    // In production, enforce webhook secret authorization to prevent unauthorized order manipulation
+    if (process.env.NODE_ENV === "production" && process.env.PAYMENT_SANDBOX_MODE !== "true") {
+      const webhookSecret = process.env.PAYMENT_WEBHOOK_SECRET;
+      const providedSecret = request.headers.get("x-webhook-secret");
+      if (!webhookSecret || providedSecret !== webhookSecret) {
+        return NextResponse.json({ error: "Unauthorized webhook request" }, { status: 401 });
+      }
+    }
+
     const url = new URL(request.url);
     const gateway = url.searchParams.get("gateway");
 

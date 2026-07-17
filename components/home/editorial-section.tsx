@@ -92,17 +92,22 @@ export function EditorialSection() {
                 </p>
               </div>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-[1.15] text-foreground font-heading">
-                Dedicated to <span className="italic font-normal text-accent">Fashion With Fusion</span>
+                Dedicated to{" "}
+                <span className="italic font-normal text-accent">Fashion With Fusion</span>
               </h2>
             </div>
 
             <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-              Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion, showcasing our own exclusive designer dress collections curated predominantly for luxury womenswear.
+              Biba’z is a premier Bangladeshi fashion brand dedicated to fashion with fusion,
+              showcasing our own exclusive designer dress collections curated predominantly for
+              luxury womenswear.
             </p>
 
             <div className="p-4 md:p-5 bg-white border-l-2 border-accent rounded-sm shadow-2xs">
               <p className="text-xs md:text-sm text-foreground/90 leading-relaxed font-medium italic">
-                &ldquo;We have a vast, beautiful dress collection which makes each customer feel special on every occasion, every season. They feel special when they wear Biba’z.&rdquo;
+                &ldquo;We have a vast, beautiful dress collection which makes each customer feel
+                special on every occasion, every season. They feel special when they wear
+                Biba’z.&rdquo;
               </p>
             </div>
 

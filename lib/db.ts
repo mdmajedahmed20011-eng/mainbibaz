@@ -115,7 +115,7 @@ function createPrismaClient(): PrismaClient {
       port = url.port ? parseInt(url.port) : 3306;
       user = url.username;
       password = url.password;
-      database = url.pathname.replace("/", "");
+      database = (url.pathname || "").replace("/", "");
 
       // Dynamically extract connection limit from connection_limit search param
       const limitParam = url.searchParams.get("connection_limit");

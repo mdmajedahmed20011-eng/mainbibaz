@@ -213,9 +213,14 @@ export default async function ContactPage() {
                         Order & Advance Guidelines
                       </p>
                       <p>• We are Pre-order based.</p>
-                      <p>• ৳1,020 advance required for inside & outside Dhaka (bKash: 01860744181, 01871919159).</p>
+                      <p>
+                        • ৳1,020 advance required for inside & outside Dhaka (bKash: 01860744181,
+                        01871919159).
+                      </p>
                       <p>• 100% advance required for custom tailoring orders.</p>
-                      <p className="font-bold text-[#e8ce9e] pt-1">• NO RETURN | NO EXCHANGE | NO CANCELLATION once confirmed.</p>
+                      <p className="font-bold text-[#e8ce9e] pt-1">
+                        • NO RETURN | NO EXCHANGE | NO CANCELLATION once confirmed.
+                      </p>
                       <p>• Inspect product in front of the delivery man.</p>
                     </div>
                   </div>

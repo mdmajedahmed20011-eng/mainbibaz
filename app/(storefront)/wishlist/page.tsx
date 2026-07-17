@@ -21,7 +21,8 @@ export default function WishlistPage() {
           <div>
             <h3 className="text-xl font-semibold">Your wishlist is empty</h3>
             <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-              Save items you love for later. Browse our collections and add your favorite pieces to the wishlist.
+              Save items you love for later. Browse our collections and add your favorite pieces to
+              the wishlist.
             </p>
           </div>
           <Link

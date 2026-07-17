@@ -22,6 +22,12 @@ export async function createNagadPayment(orderId: string, amount: number) {
 
 export async function verifyNagadPayment(_paymentRefId: string) {
   try {
+    if (process.env.NODE_ENV === "production" && process.env.PAYMENT_SANDBOX_MODE !== "true") {
+      if (!process.env.NAGAD_MERCHANT_ID || !process.env.NAGAD_PUBLIC_KEY) {
+        throw new Error("Production Nagad credentials missing and sandbox mode is disabled.");
+      }
+      // Production API implementation would go here
+    }
     // Mock verification
     return {
       success: true,

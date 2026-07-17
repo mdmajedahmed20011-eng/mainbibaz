@@ -202,21 +202,13 @@ export function AdminMobileSidebar({
             <div className="flex h-full flex-col">
               {/* Header */}
               <div className="flex items-center justify-between border-b border-gray-800 px-4 py-4">
-                <Link
-                  href="/admin"
-                  onClick={onClose}
-                  className="flex items-center gap-2.5"
-                >
+                <Link href="/admin" onClick={onClose} className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm shadow-blue-900/50">
                     <Store className="h-4.5 w-4.5" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold tracking-tight text-white">
-                      BIBAZ
-                    </span>
-                    <span className="text-[10px] font-medium text-gray-400">
-                      Admin Panel
-                    </span>
+                    <span className="text-sm font-bold tracking-tight text-white">BIBAZ</span>
+                    <span className="text-[10px] font-medium text-gray-400">Admin Panel</span>
                   </div>
                 </Link>
                 <button
@@ -234,9 +226,7 @@ export function AdminMobileSidebar({
                     {userName?.charAt(0)?.toUpperCase() || "A"}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-200">
-                      {userName}
-                    </p>
+                    <p className="text-sm font-semibold text-gray-200">{userName}</p>
                     <span
                       className={`inline-flex rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${roleColors[userRole] || "bg-gray-100 text-gray-600"}`}
                     >
@@ -249,9 +239,7 @@ export function AdminMobileSidebar({
               {/* Navigation */}
               <nav className="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
                 {navSections.map((section) => {
-                  const visibleItems = section.items.filter((item) =>
-                    item.roles.includes(role)
-                  );
+                  const visibleItems = section.items.filter((item) => item.roles.includes(role));
                   if (visibleItems.length === 0) return null;
 
                   return (
@@ -263,8 +251,7 @@ export function AdminMobileSidebar({
                         {visibleItems.map((item) => {
                           const isActive =
                             pathname === item.href ||
-                            (item.href !== "/admin" &&
-                              pathname.startsWith(item.href));
+                            (item.href !== "/admin" && pathname.startsWith(item.href));
 
                           return (
                             <Link
@@ -309,12 +296,8 @@ export function AdminMobileSidebar({
                   View Store
                 </Link>
                 <div className="rounded-lg bg-gray-900 p-3 border border-gray-800">
-                  <p className="text-[11px] font-semibold text-gray-300">
-                    BIBAZ Admin
-                  </p>
-                  <p className="text-[10px] text-gray-500">
-                    v1.1 • Premium Suite Live
-                  </p>
+                  <p className="text-[11px] font-semibold text-gray-300">BIBAZ Admin</p>
+                  <p className="text-[10px] text-gray-500">v1.1 • Premium Suite Live</p>
                 </div>
               </div>
             </div>

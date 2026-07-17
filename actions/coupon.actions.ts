@@ -7,6 +7,7 @@
 
 import { prisma, serializeDecimals } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { verify2FASession } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -121,15 +122,24 @@ async function requireAdmin(): Promise<
   | { authorized: true; error: null; userId: string }
   | { authorized: false; error: string; userId: null }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { authorized: false, error: "Not authenticated", userId: null };
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return { authorized: false, error: "Not authenticated", userId: null };
+    }
+    const role = (session.user as { role?: string }).role;
+    if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
+      return { authorized: false, error: "Insufficient permissions", userId: null };
+    }
+    await verify2FASession(session.user.id);
+    return { authorized: true, error: null, userId: session.user.id };
+  } catch (err) {
+    return {
+      authorized: false,
+      error: err instanceof Error ? err.message : "2FA verification required",
+      userId: null,
+    };
   }
-  const role = (session.user as { role?: string }).role;
-  if (!["ADMIN", "SUPER_ADMIN"].includes(role || "")) {
-    return { authorized: false, error: "Insufficient permissions", userId: null };
-  }
-  return { authorized: true, error: null, userId: session.user.id };
 }
 
 /**

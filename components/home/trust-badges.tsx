@@ -52,7 +52,10 @@ export function TrustBadges() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="bg-[#f9f7f2] border-y border-[#c9a96e]/25 py-14 md:py-18 relative">
+    <section
+      ref={sectionRef}
+      className="bg-[#f9f7f2] border-y border-[#c9a96e]/25 py-14 md:py-18 relative"
+    >
       <div className="container mx-auto px-6 md:px-12">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 md:gap-8">
           {badges.map((badge, i) => (

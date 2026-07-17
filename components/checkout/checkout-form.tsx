@@ -98,7 +98,7 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
         console.error("Error loading coupon from storage");
       }
     }
-    
+
     // Load pending custom notes
     const customNote = localStorage.getItem("bibaz_pending_custom_note");
     if (customNote) {
@@ -200,7 +200,8 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
     if (!address.city.trim()) newErrors.city = "City is required";
     if (!address.area.trim()) newErrors.area = "Area / Police Station is required";
     if (paymentMethod !== "COD") {
-      if (!paymentSenderNumber.trim()) newErrors.name = "Payment Sender Number is required for this method.";
+      if (!paymentSenderNumber.trim())
+        newErrors.name = "Payment Sender Number is required for this method.";
       if (!paymentTrxId.trim()) newErrors.phone = "Transaction ID is required for this method.";
     }
 
@@ -215,7 +216,8 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
 
     let finalNote = note.trim();
     if (paymentMethod !== "COD") {
-      finalNote = `[Manual Payment] Method: ${paymentMethod}, Sender: ${paymentSenderNumber}, TrxID: ${paymentTrxId}\n\n${finalNote}`.trim();
+      finalNote =
+        `[Manual Payment] Method: ${paymentMethod}, Sender: ${paymentSenderNumber}, TrxID: ${paymentTrxId}\n\n${finalNote}`.trim();
     }
 
     const orderData = {
@@ -629,7 +631,9 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
                         : "border-neutral-300 bg-white"
                     }`}
                   >
-                    {paymentMethod === "BKASH" && <div className="size-1.5 rounded-full bg-white" />}
+                    {paymentMethod === "BKASH" && (
+                      <div className="size-1.5 rounded-full bg-white" />
+                    )}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
@@ -646,7 +650,7 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
                       Send Money to: 017XXXXXXXX (Personal)
                     </p>
                   </div>
-                  
+
                   <div className="space-y-1.5">
                     <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
                       bKash Sender Number *
@@ -701,7 +705,9 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
                         : "border-neutral-300 bg-white"
                     }`}
                   >
-                    {paymentMethod === "NAGAD" && <div className="size-1.5 rounded-full bg-white" />}
+                    {paymentMethod === "NAGAD" && (
+                      <div className="size-1.5 rounded-full bg-white" />
+                    )}
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground uppercase tracking-widest leading-relaxed">
@@ -718,7 +724,7 @@ export function CheckoutForm({ settings = {} }: { settings?: Record<string, any>
                       Send Money to: 017XXXXXXXX (Personal)
                     </p>
                   </div>
-                  
+
                   <div className="space-y-1.5">
                     <label className="text-[10px] uppercase tracking-wider text-foreground font-semibold">
                       Nagad Sender Number *

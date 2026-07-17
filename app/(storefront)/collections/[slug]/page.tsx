@@ -130,9 +130,7 @@ export default async function CollectionPage({ params, searchParams }: Collectio
   if (searchQuery && typeof searchQuery === "string" && searchQuery.trim().length > 0) {
     const qLower = searchQuery.trim().toLowerCase();
     products = products.filter(
-      (p) =>
-        p.name?.toLowerCase().includes(qLower) ||
-        p.description?.toLowerCase().includes(qLower)
+      (p) => p.name?.toLowerCase().includes(qLower) || p.description?.toLowerCase().includes(qLower)
     );
   }
 

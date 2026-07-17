@@ -99,7 +99,9 @@ export function CustomerLTVWidget({ customers }: CustomerLTVWidgetProps) {
                   <p className="text-sm font-semibold text-gray-900 truncate group-hover:text-purple-600 transition-colors">
                     {customer.name || "Guest"}
                   </p>
-                  <p className="text-[10px] text-gray-400 truncate">{customer.totalOrders} orders</p>
+                  <p className="text-[10px] text-gray-400 truncate">
+                    {customer.totalOrders} orders
+                  </p>
                 </div>
 
                 {/* CLV */}

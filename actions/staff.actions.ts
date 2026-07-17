@@ -119,7 +119,11 @@ export async function createStaffMember(data: {
   if (data.role === "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
     return { success: false, error: "Only SUPER_ADMIN can create an ADMIN" };
   }
-  if (!validRoles.includes(data.role) && data.role !== "ADMIN" && currentUserRole !== "SUPER_ADMIN") {
+  if (
+    !validRoles.includes(data.role) &&
+    data.role !== "ADMIN" &&
+    currentUserRole !== "SUPER_ADMIN"
+  ) {
     return { success: false, error: "Invalid role assignment" };
   }
 

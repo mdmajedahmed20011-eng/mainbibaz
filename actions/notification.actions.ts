@@ -10,6 +10,8 @@ export async function createNotification(data: {
   message: string;
   data?: Record<string, unknown>;
 }) {
+  await requireAdmin();
+
   try {
     await prisma.notification.create({
       data: {
@@ -86,6 +88,8 @@ export async function markAllNotificationsRead() {
 
 // Delete old notifications (> 30 days)
 export async function cleanupOldNotifications() {
+  await requireAdmin();
+
   try {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);

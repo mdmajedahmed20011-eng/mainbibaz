@@ -7,16 +7,48 @@
 
 "use client";
 
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { formatPrice } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { recoverAbandonedCart } from "@/actions/cart.actions";
+import { validateCoupon } from "@/actions/coupon.actions";
+import { toast } from "sonner";
+
+function CartRecoveryHandler() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const recoverToken = searchParams.get("recover");
+
+  useEffect(() => {
+    if (!recoverToken) return;
+
+    async function doRecover() {
+      const res = await recoverAbandonedCart(recoverToken!);
+      if (res.success && Array.isArray(res.cartData) && res.cartData.length > 0) {
+        useCartStore.getState().setItems(res.cartData);
+        toast.success("Your cart has been recovered successfully!");
+        router.replace("/cart");
+      } else {
+        toast.error(res.error || "Could not recover cart.");
+      }
+    }
+
+    doRecover();
+  }, [recoverToken, router]);
+
+  return null;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function CartPageContent({ settings = {} }: { settings?: Record<string, any> }) {
   const { items, removeItem, updateQuantity, clearCart, getSubtotal } = useCartStore();
+  const [couponInput, setCouponInput] = useState("");
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
   const subtotal = getSubtotal();
   const shippingDhaka = Number(settings.shipping_dhaka ?? 80);
@@ -30,9 +62,39 @@ export function CartPageContent({ settings = {} }: { settings?: Record<string, a
       : 0;
   const total = subtotal + estimatedShipping;
 
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      toast.error("Please enter a promo code");
+      return;
+    }
+    setIsApplyingCoupon(true);
+    const res = await validateCoupon(code, subtotal);
+    setIsApplyingCoupon(false);
+
+    if (!res.success || !res.coupon) {
+      toast.error(res.error || "Invalid coupon code");
+      return;
+    }
+
+    const couponData = {
+      code: res.coupon.code,
+      type: res.coupon.type,
+      value: res.coupon.value,
+      label: res.coupon.freeShipping ? "Free Shipping" : "Discount Applied",
+      discount: res.coupon.discount,
+    };
+    localStorage.setItem("bibaz_applied_coupon", JSON.stringify(couponData));
+    toast.success(`"${code}" applied successfully! Proceed to checkout to see your discount.`);
+    setCouponInput("");
+  };
+
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-6 text-center max-w-md mx-auto">
+        <Suspense fallback={null}>
+          <CartRecoveryHandler />
+        </Suspense>
         <div className="relative p-6 rounded-full bg-[#f8f5f0] text-muted-foreground/60">
           <ShoppingBag className="h-12 w-12" strokeWidth={1} />
         </div>
@@ -55,6 +117,9 @@ export function CartPageContent({ settings = {} }: { settings?: Record<string, a
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <Suspense fallback={null}>
+        <CartRecoveryHandler />
+      </Suspense>
       {/* Left Column: Cart Items List (8 cols) */}
       <div className="lg:col-span-8 space-y-6">
         {/* Table Header */}
@@ -106,11 +171,14 @@ export function CartPageContent({ settings = {} }: { settings?: Record<string, a
                         Free Size
                       </span>
                     )}
-                    {item.color && item.color !== "null" && item.color !== "undefined" && item.color !== "As Shown" && (
-                      <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20 rounded-sm">
-                        {item.color}
-                      </span>
-                    )}
+                    {item.color &&
+                      item.color !== "null" &&
+                      item.color !== "undefined" &&
+                      item.color !== "As Shown" && (
+                        <span className="text-[9px] uppercase tracking-wider bg-[#f8f5f0] text-muted-foreground px-2.5 py-1 font-semibold border border-border/20 rounded-sm">
+                          {item.color}
+                        </span>
+                      )}
                   </div>
 
                   {/* Mobile-only item price display */}
@@ -204,11 +272,17 @@ export function CartPageContent({ settings = {} }: { settings?: Record<string, a
           <div className="flex gap-2">
             <input
               type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
               placeholder="PROMO CODE"
               className="flex-1 h-11 px-4 border border-border/60 bg-white text-xs tracking-wider placeholder:text-muted-foreground focus:outline-none focus:border-foreground uppercase font-semibold"
             />
-            <button className="h-11 px-6 bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-foreground/90 transition-colors cursor-pointer">
-              Apply
+            <button
+              onClick={handleApplyCoupon}
+              disabled={isApplyingCoupon || !couponInput.trim()}
+              className="h-11 px-6 bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-foreground/90 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {isApplyingCoupon ? "..." : "Apply"}
             </button>
           </div>
 

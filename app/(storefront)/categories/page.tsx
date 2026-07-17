@@ -56,7 +56,8 @@ export default async function CategoriesPage() {
           </h1>
           <div className="w-20 h-[2px] bg-[#c9a96e] mx-auto mt-5" />
           <p className="text-neutral-600 mt-4 text-sm md:text-base max-w-xl mx-auto font-sans">
-            Explore our complete range of categories curated for bridal trousseau, festive celebrations, and everyday luxury.
+            Explore our complete range of categories curated for bridal trousseau, festive
+            celebrations, and everyday luxury.
           </p>
         </div>
 

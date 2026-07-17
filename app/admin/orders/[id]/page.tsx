@@ -96,12 +96,14 @@ export default async function AdminOrderDetailPage({
 
   // Parse Manual Payment details
   let manualPaymentDetails = null;
-  const manualPaymentMatch = cleanNotes.match(/\[Manual Payment\] Method: (.*?), Sender: (.*?), TrxID: (.*?)(?:\n|$)/);
+  const manualPaymentMatch = cleanNotes.match(
+    /\[Manual Payment\] Method: (.*?), Sender: (.*?), TrxID: (.*?)(?:\n|$)/
+  );
   if (manualPaymentMatch) {
     manualPaymentDetails = {
       method: manualPaymentMatch[1],
       sender: manualPaymentMatch[2],
-      trxId: manualPaymentMatch[3]
+      trxId: manualPaymentMatch[3],
     };
     cleanNotes = cleanNotes.replace(manualPaymentMatch[0], "").trim();
   }
@@ -324,21 +326,27 @@ export default async function AdminOrderDetailPage({
                 <span className="text-gray-500">Method</span>
                 <span className="font-medium">{order.paymentMethod}</span>
               </div>
-              
+
               {manualPaymentDetails && (
                 <>
                   <div className="flex justify-between border-t border-gray-100 pt-3">
                     <span className="text-gray-500">Sender Number</span>
-                    <span className="font-medium font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">{manualPaymentDetails.sender}</span>
+                    <span className="font-medium font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">
+                      {manualPaymentDetails.sender}
+                    </span>
                   </div>
                   <div className="flex justify-between pb-3">
                     <span className="text-gray-500">Transaction ID</span>
-                    <span className="font-medium font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">{manualPaymentDetails.trxId}</span>
+                    <span className="font-medium font-mono text-gray-900 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">
+                      {manualPaymentDetails.trxId}
+                    </span>
                   </div>
                 </>
               )}
 
-              <div className={`flex justify-between ${!manualPaymentDetails ? 'border-t border-gray-100 pt-3' : ''}`}>
+              <div
+                className={`flex justify-between ${!manualPaymentDetails ? "border-t border-gray-100 pt-3" : ""}`}
+              >
                 <span className="text-gray-500">Status</span>
                 <span
                   className={`font-medium ${

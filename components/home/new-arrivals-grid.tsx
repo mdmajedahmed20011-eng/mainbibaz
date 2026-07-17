@@ -93,7 +93,8 @@ export function NewArrivalsGrid({ products }: NewArrivalsGridProps) {
             href="/collections/new-arrivals"
             className="text-xs font-bold uppercase tracking-[0.22em] text-[#0f0e0d] border-b-2 border-[#c9a96e] hover:border-[#0f0e0d] pb-1.5 transition-colors inline-flex items-center gap-2 cursor-pointer group/link"
           >
-            Browse All Items <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 text-[#c9a96e] group-hover/link:text-[#0f0e0d]" />
+            Browse All Items{" "}
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 text-[#c9a96e] group-hover/link:text-[#0f0e0d]" />
           </Link>
         </motion.div>
 

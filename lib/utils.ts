@@ -1,8 +1,8 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 /**
@@ -40,10 +40,7 @@ export function generateSKU(
   color?: string,
   size?: string
 ): string {
-  const parts = [
-    categoryPrefix.toUpperCase().slice(0, 3),
-    String(productNumber).padStart(3, "0"),
-  ];
+  const parts = [categoryPrefix.toUpperCase().slice(0, 3), String(productNumber).padStart(3, "0")];
 
   if (color) parts.push(color.toUpperCase().slice(0, 3));
   if (size) parts.push(size.toUpperCase());
@@ -80,9 +77,7 @@ export function truncate(text: string, maxLength: number): string {
  */
 export function calculateDeliveryCharge(city: string): number {
   const dhakaAreas = ["dhaka", "ঢাকা"];
-  const isInsideDhaka = dhakaAreas.some((area) =>
-    city.toLowerCase().includes(area)
-  );
+  const isInsideDhaka = dhakaAreas.some((area) => city.toLowerCase().includes(area));
   return isInsideDhaka ? 80 : 150;
 }
 

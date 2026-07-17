@@ -10,6 +10,7 @@
 
 import { prisma, serializeDecimals } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { verify2FASession } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import {
   createProductSchema,
@@ -366,16 +367,25 @@ async function requireAdmin(): Promise<
   | { authorized: true; error: null; userId: string }
   | { authorized: false; error: string; userId: null }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { authorized: false, error: "Not authenticated", userId: null };
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return { authorized: false, error: "Not authenticated", userId: null };
+    }
+    const role = (session.user as { role?: string }).role;
+    const adminRoles = ["ADMIN", "SUPER_ADMIN", "MANAGER"];
+    if (!adminRoles.includes(role || "")) {
+      return { authorized: false, error: "Insufficient permissions", userId: null };
+    }
+    await verify2FASession(session.user.id);
+    return { authorized: true, error: null, userId: session.user.id };
+  } catch (err) {
+    return {
+      authorized: false,
+      error: err instanceof Error ? err.message : "2FA verification required",
+      userId: null,
+    };
   }
-  const role = (session.user as { role?: string }).role;
-  const adminRoles = ["ADMIN", "SUPER_ADMIN", "MANAGER"];
-  if (!adminRoles.includes(role || "")) {
-    return { authorized: false, error: "Insufficient permissions", userId: null };
-  }
-  return { authorized: true, error: null, userId: session.user.id };
 }
 
 /**
@@ -670,6 +680,13 @@ export async function updateStock(variantId: string, stock: number) {
     return { success: false, error: "Insufficient permissions" };
   }
 
+  if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) {
+    return {
+      success: false,
+      error: "Stock must be a valid non-negative integer between 0 and 1,000,000",
+    };
+  }
+
   try {
     const variant = await prisma.productVariant.update({
       where: { id: variantId },
@@ -832,6 +849,15 @@ export async function bulkUpdateStock(updates: { variantId: string; stock: numbe
     return { success: false, error: "No updates provided" };
   }
 
+  for (const up of updates) {
+    if (!Number.isInteger(up.stock) || up.stock < 0 || up.stock > 1000000) {
+      return {
+        success: false,
+        error: `Invalid stock value ${up.stock} for variant ${up.variantId}. Must be between 0 and 1,000,000.`,
+      };
+    }
+  }
+
   try {
     // Perform bulk updates inside a single secure transactional block
     await prisma.$transaction(
@@ -891,6 +917,11 @@ export async function bulkUpdateProductsAndVariants(data: {
       }
       // Update Variants
       for (const v of data.variants) {
+        if (!Number.isInteger(v.stock) || v.stock < 0 || v.stock > 1000000) {
+          throw new Error(
+            `Invalid stock value for SKU ${v.sku}: must be non-negative integer between 0 and 1,000,000`
+          );
+        }
         await tx.productVariant.update({
           where: { id: v.id },
           data: { stock: v.stock, price: v.price, sku: v.sku },
@@ -1017,7 +1048,7 @@ export async function importProductsCSV(csvData: string) {
         price = parseFloat(row[priceIndex]);
       }
 
-      if (sku && !isNaN(stock)) {
+      if (sku && !isNaN(stock) && Number.isInteger(stock) && stock >= 0 && stock <= 1000000) {
         const updateData: { stock: number; price?: number } = { stock };
         if (price !== undefined && !isNaN(price)) {
           updateData.price = price;

@@ -86,4 +86,3 @@ jobs:
             mkdir -p tmp
             touch tmp/restart.txt
             echo "✅ Deploy complete — Hostinger Passenger process restart triggered"
-

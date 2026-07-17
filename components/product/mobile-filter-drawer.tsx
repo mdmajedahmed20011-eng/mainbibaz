@@ -27,10 +27,7 @@ export function MobileFilterDrawer() {
       {isOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setIsOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/40" onClick={() => setIsOpen(false)} />
 
           {/* Panel — slides up from bottom */}
           <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] bg-white rounded-t-2xl overflow-y-auto animate-[fadeInUp_0.3s_ease-out]">

@@ -17,12 +17,14 @@ export default function ResetPasswordPage() {
             BIBAZ
           </Link>
           <h1 className="text-xl font-semibold">Set a new password</h1>
-          <p className="text-sm text-muted-foreground">
-            Choose a strong password for your account
-          </p>
+          <p className="text-sm text-muted-foreground">Choose a strong password for your account</p>
         </div>
 
-        <Suspense fallback={<div className="text-center text-sm text-muted-foreground">Loading reset form...</div>}>
+        <Suspense
+          fallback={
+            <div className="text-center text-sm text-muted-foreground">Loading reset form...</div>
+          }
+        >
           <ResetPasswordForm />
         </Suspense>
 

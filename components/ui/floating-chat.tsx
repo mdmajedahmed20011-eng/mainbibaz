@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, X } from "lucide-react";
 
-export function FloatingChat({ 
+export function FloatingChat({
   phoneNumber = "8801860744181",
-  messengerUrl = "https://m.me/bibaz07"
-}: { 
+  messengerUrl = "https://m.me/bibaz07",
+}: {
   phoneNumber?: string;
   messengerUrl?: string;
 }) {
@@ -21,14 +21,15 @@ export function FloatingChat({
     return () => clearTimeout(timer);
   }, []);
 
-  const waHref = `https://wa.me/${phoneNumber.replace(/[^0-9]/g, "")}`;
-  const phoneHref = `tel:${phoneNumber.replace(/[^0-9+]/g, "")}`;
+  const safePhone = phoneNumber || "8801860744181";
+  const waHref = `https://wa.me/${safePhone.replace(/[^0-9]/g, "")}`;
+  const phoneHref = `tel:${safePhone.replace(/[^0-9+]/g, "")}`;
 
   // Animation variants for the child buttons
   const itemVariants = {
     hidden: { opacity: 0, y: 15, scale: 0.8 },
     visible: { opacity: 1, y: 0, scale: 1 },
-    exit: { opacity: 0, y: 15, scale: 0.8, transition: { duration: 0.2 } }
+    exit: { opacity: 0, y: 15, scale: 0.8, transition: { duration: 0.2 } },
   };
 
   return (
@@ -48,7 +49,7 @@ export function FloatingChat({
                 exit="exit"
                 variants={{
                   visible: { transition: { staggerChildren: 0.05, staggerDirection: -1 } },
-                  exit: { transition: { staggerChildren: 0.05, staggerDirection: 1 } }
+                  exit: { transition: { staggerChildren: 0.05, staggerDirection: 1 } },
                 }}
                 className="flex flex-col gap-3 items-center mb-2"
               >
@@ -91,7 +92,16 @@ export function FloatingChat({
                   className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg hover:scale-110 transition-transform duration-200"
                   aria-label="Contact on WhatsApp"
                 >
-                  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
                   <span className="absolute right-14 whitespace-nowrap bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-md shadow-sm border border-border/40 text-[10px] font-semibold text-foreground pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -106,17 +116,20 @@ export function FloatingChat({
           <button
             onClick={() => setIsOpen(!isOpen)}
             className={`relative flex h-[56px] w-[56px] items-center justify-center rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.25)] border-[1.5px] border-accent/20 z-[100] transition-all duration-400 ease-out ${
-              isOpen 
-                ? "bg-primary text-accent rotate-180" 
+              isOpen
+                ? "bg-primary text-accent rotate-180"
                 : "bg-primary text-accent hover:scale-105 hover:bg-primary/95 hover:border-accent/40 hover:shadow-[0_8px_30px_rgba(201,169,110,0.25)]"
             }`}
             aria-label="Toggle contact menu"
           >
             {/* Very subtle background pulse behind the button to draw attention without being messy */}
             {!isOpen && (
-              <div className="absolute inset-0 rounded-full bg-accent opacity-15 animate-ping pointer-events-none" style={{ animationDuration: '3s' }} />
+              <div
+                className="absolute inset-0 rounded-full bg-accent opacity-15 animate-ping pointer-events-none"
+                style={{ animationDuration: "3s" }}
+              />
             )}
-            
+
             <AnimatePresence mode="wait">
               {isOpen ? (
                 <motion.div

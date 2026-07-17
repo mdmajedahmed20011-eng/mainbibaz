@@ -19,9 +19,10 @@ export function BackToTop() {
 
       // Calculate scroll progress
       const totalScroll = document.documentElement.scrollTop;
-      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const windowHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
       const scroll = `${totalScroll / windowHeight}`;
-      
+
       setScrollProgress(Number(scroll));
     };
 

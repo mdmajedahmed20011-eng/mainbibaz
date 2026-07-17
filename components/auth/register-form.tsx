@@ -52,7 +52,10 @@ export function RegisterForm() {
   const errorParam = searchParams.get("error");
   useEffect(() => {
     if (errorParam === "OAuthAccountNotLinked") {
-      setTimeout(() => setServerError("This email is already linked with another login method."), 0);
+      setTimeout(
+        () => setServerError("This email is already linked with another login method."),
+        0
+      );
     } else if (errorParam) {
       setTimeout(() => setServerError("Authentication failed. Please try again."), 0);
     }

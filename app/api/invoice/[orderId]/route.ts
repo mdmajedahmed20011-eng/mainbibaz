@@ -45,15 +45,16 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const address = (order.shippingAddress as {
-      name?: string;
-      phone?: string;
-      street?: string;
-      area?: string;
-      city?: string;
-      postalCode?: string;
-      email?: string;
-    }) || {};
+    const address =
+      (order.shippingAddress as {
+        name?: string;
+        phone?: string;
+        street?: string;
+        area?: string;
+        city?: string;
+        postalCode?: string;
+        email?: string;
+      }) || {};
 
     const invoiceData = {
       orderNumber: order.orderNumber,

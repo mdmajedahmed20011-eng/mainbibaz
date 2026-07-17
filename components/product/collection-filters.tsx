@@ -26,7 +26,7 @@ export function CollectionFilters() {
 
   // Active dropdown panel states
   const [openDropdown, setOpenDropdown] = useState<"size" | "price" | null>(null);
-  
+
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown when clicking outside
@@ -47,10 +47,10 @@ export function CollectionFilters() {
   // Helper to push new search parameters
   const updateFilters = (key: string, values: string[], removeKey?: boolean) => {
     const params = new URLSearchParams(searchParams.toString());
-    
+
     // Always delete first to rebuild
     params.delete(key);
-    values.forEach(v => params.append(key, v));
+    values.forEach((v) => params.append(key, v));
 
     if (removeKey) {
       params.delete(key);
@@ -62,7 +62,7 @@ export function CollectionFilters() {
 
   const handleToggleSize = (size: string) => {
     const nextSizes = currentSizes.includes(size)
-      ? currentSizes.filter(s => s !== size)
+      ? currentSizes.filter((s) => s !== size)
       : [...currentSizes, size];
     updateFilters("size", nextSizes);
   };
@@ -90,7 +90,6 @@ export function CollectionFilters() {
     <div ref={dropdownRef} className="w-full space-y-4">
       {/* 1. Horizontal Dropdown Bar */}
       <div className="flex flex-wrap items-center gap-3 py-3 border-y border-border/50 bg-white">
-        
         {/* Size Filter Dropdown */}
         <div className="relative">
           <button
@@ -103,13 +102,17 @@ export function CollectionFilters() {
             aria-expanded={openDropdown === "size"}
           >
             Size {currentSizes.length > 0 && `(${currentSizes.length})`}
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${openDropdown === "size" ? "rotate-180" : ""}`} />
+            <ChevronDown
+              className={`h-3 w-3 transition-transform duration-200 ${openDropdown === "size" ? "rotate-180" : ""}`}
+            />
           </button>
 
           {/* Size Absolute Panel */}
           {openDropdown === "size" && (
             <div className="absolute top-full left-0 mt-2 w-64 bg-white border border-border shadow-xl rounded-md py-4 px-4 z-40 animate-slide-down">
-              <h5 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">Select Sizes</h5>
+              <h5 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+                Select Sizes
+              </h5>
               <div className="flex flex-wrap gap-2">
                 {sizes.map((size) => {
                   const isChecked = currentSizes.includes(size);
@@ -144,13 +147,17 @@ export function CollectionFilters() {
             aria-expanded={openDropdown === "price"}
           >
             Price
-            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${openDropdown === "price" ? "rotate-180" : ""}`} />
+            <ChevronDown
+              className={`h-3 w-3 transition-transform duration-200 ${openDropdown === "price" ? "rotate-180" : ""}`}
+            />
           </button>
 
           {/* Price Absolute Panel */}
           {openDropdown === "price" && (
             <div className="absolute top-full left-0 mt-2 w-64 bg-white border border-border shadow-xl rounded-md py-4 px-4 z-40 animate-slide-down">
-              <h5 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">Price Range</h5>
+              <h5 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+                Price Range
+              </h5>
               <div className="flex flex-col gap-2.5">
                 {priceRanges.map((range) => {
                   const isChecked = currentPrice === range.value;
@@ -204,24 +211,25 @@ export function CollectionFilters() {
             </div>
           ))}
 
-          {currentPrice && (() => {
-            const range = priceRanges.find(r => r.value === currentPrice);
-            return range ? (
-              <div
-                key={`chip-price-${currentPrice}`}
-                className="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200/50 rounded-full text-xs font-medium text-foreground transition-colors"
-              >
-                {range.label}
-                <button
-                  onClick={() => updateFilters("price", [], true)}
-                  className="size-4 rounded-full flex items-center justify-center hover:bg-neutral-300 text-muted-foreground hover:text-foreground cursor-pointer"
-                  aria-label="Remove price filter"
+          {currentPrice &&
+            (() => {
+              const range = priceRanges.find((r) => r.value === currentPrice);
+              return range ? (
+                <div
+                  key={`chip-price-${currentPrice}`}
+                  className="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200/50 rounded-full text-xs font-medium text-foreground transition-colors"
                 >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </div>
-            ) : null;
-          })()}
+                  {range.label}
+                  <button
+                    onClick={() => updateFilters("price", [], true)}
+                    className="size-4 rounded-full flex items-center justify-center hover:bg-neutral-300 text-muted-foreground hover:text-foreground cursor-pointer"
+                    aria-label="Remove price filter"
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </div>
+              ) : null;
+            })()}
         </div>
       )}
     </div>

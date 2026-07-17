@@ -124,7 +124,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {/* Related Products */}
-      <RelatedProducts categorySlug={displayProduct.category.slug} currentProductId={displayProduct.id} />
+      <RelatedProducts
+        categorySlug={displayProduct.category.slug}
+        currentProductId={displayProduct.id}
+      />
 
       {/* JSON-LD Structured Data */}
       <script

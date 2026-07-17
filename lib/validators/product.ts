@@ -36,7 +36,10 @@ export const createVariantSchema = z.object({
   color: z.string().max(50, "Color is too long").optional(),
   price: z.number().positive("Price must be positive"),
   stock: z.number().int().min(0, "Stock cannot be negative"),
-  images: z.array(z.string().url("Invalid image URL").max(1000, "Image URL too long")).max(10, "Maximum 10 images allowed").optional(),
+  images: z
+    .array(z.string().url("Invalid image URL").max(1000, "Image URL too long"))
+    .max(10, "Maximum 10 images allowed")
+    .optional(),
 });
 
 // Update variant schema (Admin)
@@ -45,7 +48,10 @@ export const updateVariantSchema = z.object({
   color: z.string().max(50, "Color is too long").optional(),
   price: z.number().positive("Price must be positive").optional(),
   stock: z.number().int().min(0, "Stock cannot be negative").optional(),
-  images: z.array(z.string().url("Invalid image URL").max(1000, "Image URL too long")).max(10, "Maximum 10 images allowed").optional(),
+  images: z
+    .array(z.string().url("Invalid image URL").max(1000, "Image URL too long"))
+    .max(10, "Maximum 10 images allowed")
+    .optional(),
   isActive: z.boolean().optional(),
 });
 

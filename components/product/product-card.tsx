@@ -30,11 +30,7 @@ export interface ProductCardProps {
   stock?: number;
 }
 
-function getSecondaryImage(
-  image: string,
-  images?: string[],
-  explicitSecondary?: string
-): string {
+function getSecondaryImage(image: string, images?: string[], explicitSecondary?: string): string {
   if (explicitSecondary && explicitSecondary !== image) return explicitSecondary;
   if (images && Array.isArray(images) && images.length > 1) {
     const second = images.find(
@@ -210,7 +206,11 @@ export function ProductCard({
           title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
-          <Heart className="h-3.5 w-3.5" fill={isWishlisted ? "currentColor" : "none"} strokeWidth={2} />
+          <Heart
+            className="h-3.5 w-3.5"
+            fill={isWishlisted ? "currentColor" : "none"}
+            strokeWidth={2}
+          />
         </button>
 
         {/* Sold Out Overlay */}

@@ -21,42 +21,48 @@ export default async function CollectionsPage() {
   const curatedCollections = [
     {
       title: "Eid & Festive Edit",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
       href: "/collections/eid-festive-edit",
       tag: "FESTIVE COLLECTION 2026",
       desc: "Celebration-ready designer ensembles tailored with heritage craftsmanship",
     },
     {
       title: "Bridal & Trousseau",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
       href: "/collections/bridal-trousseau",
       tag: "ROYAL BRIDAL LUXE",
       desc: "Regal silhouettes and luxurious drapery for brides and weddings",
     },
     {
       title: "Everyday Luxury",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
       href: "/collections/everyday-luxury",
       tag: "DAILY ELEGANCE",
       desc: "Effortlessly elegant modest comfort for everyday sophistication",
     },
     {
       title: "Tye Dye Crape Silk Series",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
       href: "/collections/kaftan",
       tag: "SIGNATURE OMBRE EDIT",
       desc: "Artisanal hand-crafted ombre tye-dye pure crape silk kaftans",
     },
     {
       title: "Velvet Heritage Collection",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
       href: "/collections/kaftan",
       tag: "SHIMMERY VELVET LUXE",
       desc: "Rich self-print shimmery velvet luxury silhouettes",
     },
     {
       title: "Bespoke Designer Cord Sets",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
       href: "/collections/cord-set",
       tag: "MODERN CO-ORD EDIT",
       desc: "Contemporary coordinated 2-piece designer luxury wear",
@@ -84,7 +90,8 @@ export default async function CollectionsPage() {
           </h1>
           <div className="w-20 h-[2px] bg-[#c9a96e] mx-auto mt-5" />
           <p className="text-neutral-600 mt-4 text-sm md:text-base max-w-xl mx-auto font-sans">
-            Discover our curated seasonal edits, haute-couture bridal trousseau series, and luxury everyday silhouettes.
+            Discover our curated seasonal edits, haute-couture bridal trousseau series, and luxury
+            everyday silhouettes.
           </p>
         </div>
 

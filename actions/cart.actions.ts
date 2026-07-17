@@ -65,6 +65,10 @@ export async function addToCart(variantId: string, quantity: number = 1) {
     return { success: false, error: "Not authenticated" };
   }
 
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    return { success: false, error: "Invalid quantity" };
+  }
+
   try {
     // Validate variant exists and has stock
     const variant = await prisma.productVariant.findUnique({
@@ -168,6 +172,10 @@ export async function updateCartQuantity(variantId: string, quantity: number) {
     return { success: false, error: "Not authenticated" };
   }
 
+  if (!Number.isInteger(quantity) || isNaN(quantity) || quantity > 100) {
+    return { success: false, error: "Invalid quantity" };
+  }
+
   if (quantity < 1) {
     return removeFromCart(variantId);
   }
@@ -246,14 +254,25 @@ export async function syncCart(localItems: { variantId: string; quantity: number
 
     // Merge local items with DB cart
     for (const localItem of localItems) {
+      if (
+        !Number.isInteger(localItem.quantity) ||
+        localItem.quantity < 1 ||
+        localItem.quantity > 100
+      ) {
+        continue;
+      }
+
       const existingItem = cart.items.find((item) => item.variantId === localItem.variantId);
       const variant = variants.find((v) => v.id === localItem.variantId);
 
       if (!variant) continue;
 
-      const quantity = Math.min(
-        existingItem ? existingItem.quantity + localItem.quantity : localItem.quantity,
-        variant.stock
+      const quantity = Math.max(
+        1,
+        Math.min(
+          existingItem ? existingItem.quantity + localItem.quantity : localItem.quantity,
+          variant.stock
+        )
       );
 
       if (existingItem) {
@@ -290,7 +309,7 @@ export async function syncCart(localItems: { variantId: string; quantity: number
 }
 
 /**
- * Replace entire cart (for background syncing)
+ * Replace entire DB cart with local items (e.g., after merge conflict resolution)
  */
 export async function updateFullCart(localItems: { variantId: string; quantity: number }[]) {
   const session = await auth();
@@ -313,14 +332,41 @@ export async function updateFullCart(localItems: { variantId: string; quantity: 
       where: { cartId: cart.id },
     });
 
-    if (localItems.length > 0) {
-      await prisma.cartItem.createMany({
-        data: localItems.map((item) => ({
-          cartId: cart!.id,
-          variantId: item.variantId,
-          quantity: item.quantity,
-        })),
-      });
+    if (localItems && localItems.length > 0) {
+      const validItems = localItems.filter(
+        (item) =>
+          item &&
+          typeof item.variantId === "string" &&
+          Number.isInteger(item.quantity) &&
+          item.quantity >= 1 &&
+          item.quantity <= 100
+      );
+
+      if (validItems.length > 0) {
+        const variantIds = validItems.map((item) => item.variantId);
+        const variants = await prisma.productVariant.findMany({
+          where: { id: { in: variantIds }, isActive: true },
+          select: { id: true, stock: true },
+        });
+
+        const insertData: { cartId: string; variantId: string; quantity: number }[] = [];
+        for (const item of validItems) {
+          const variant = variants.find((v) => v.id === item.variantId);
+          if (variant && variant.stock >= 1) {
+            insertData.push({
+              cartId: cart.id,
+              variantId: item.variantId,
+              quantity: Math.min(item.quantity, variant.stock),
+            });
+          }
+        }
+
+        if (insertData.length > 0) {
+          await prisma.cartItem.createMany({
+            data: insertData,
+          });
+        }
+      }
     }
 
     return { success: true };
@@ -506,7 +552,7 @@ export async function sendRecoveryEmail(cartId: string) {
     if (!email) return { success: false, error: "No email associated with this cart" };
 
     // In a real implementation, send actual email with cart.recoveryToken link
-    // e.g. await sendEmail({ to: email, subject: "You left something behind", text: `Link: /recover?token=${cart.recoveryToken}` })
+    // e.g. await sendEmail({ to: email, subject: "You left something behind", text: `Link: /cart?recover=${cart.recoveryToken}` })
 
     await prisma.abandonedCart.update({
       where: { id: cartId },
@@ -517,5 +563,42 @@ export async function sendRecoveryEmail(cartId: string) {
   } catch (error) {
     console.error("[CART] sendRecoveryEmail error:", error);
     return { success: false, error: "Failed to send recovery email" };
+  }
+}
+
+/**
+ * Recover an abandoned cart by recovery token (Public — used when user clicks recovery link)
+ */
+export async function recoverAbandonedCart(recoveryToken: string) {
+  try {
+    if (!recoveryToken || typeof recoveryToken !== "string") {
+      return { success: false, error: "Invalid recovery token" };
+    }
+
+    const cart = await prisma.abandonedCart.findUnique({
+      where: { recoveryToken },
+    });
+
+    if (!cart || cart.status === "recovered") {
+      return {
+        success: false,
+        error: "This cart recovery link is invalid or has already been used.",
+      };
+    }
+
+    // Mark as recovered
+    await prisma.abandonedCart.update({
+      where: { id: cart.id },
+      data: { status: "recovered" },
+    });
+
+    return {
+      success: true,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      cartData: cart.cartData as any[],
+    };
+  } catch (error) {
+    console.error("[CART] recoverAbandonedCart error:", error);
+    return { success: false, error: "Failed to recover cart" };
   }
 }

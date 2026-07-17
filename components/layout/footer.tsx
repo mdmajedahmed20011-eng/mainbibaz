@@ -45,7 +45,8 @@ export function Footer({ settings = {} }: { settings?: Record<string, any> }) {
                 Subscribe for Exclusive Access
               </h3>
               <p className="text-xs md:text-sm text-neutral-300 leading-relaxed font-sans">
-                Be the first to experience new seasonal drops, limited-edition bridal trousseau edits, and private VIP previews.
+                Be the first to experience new seasonal drops, limited-edition bridal trousseau
+                edits, and private VIP previews.
               </p>
             </div>
 

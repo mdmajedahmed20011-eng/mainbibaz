@@ -25,11 +25,7 @@ const memoryRedis = {
     }
     return entry.value;
   },
-  set: async (
-    key: string,
-    value: string,
-    options?: { px?: number; nx?: boolean; ex?: number }
-  ) => {
+  set: async (key: string, value: string, options?: { px?: number; nx?: boolean; ex?: number }) => {
     const now = Date.now();
     const entry = memoryStore.get(key);
     if (options?.nx && entry && now <= entry.expiresAt) {
@@ -75,16 +71,22 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
   redisClient = {
     get: async (key: string) => {
       try {
-        return (await withTimeout(upstashClient.get(key) as Promise<string | null>));
+        return await withTimeout(upstashClient.get(key) as Promise<string | null>);
       } catch (err) {
         console.warn("[REDIS] Upstash get failed or timed out, using memory fallback:", err);
         return memoryRedis.get(key);
       }
     },
-    set: async (key: string, value: string, options?: { px?: number; nx?: boolean; ex?: number }) => {
+    set: async (
+      key: string,
+      value: string,
+      options?: { px?: number; nx?: boolean; ex?: number }
+    ) => {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return (await withTimeout(upstashClient.set(key, value, options as any) as Promise<string | null>));
+        return await withTimeout(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          upstashClient.set(key, value, options as any) as Promise<string | null>
+        );
       } catch (err) {
         console.warn("[REDIS] Upstash set failed or timed out, using memory fallback:", err);
         return memoryRedis.set(key, value, options);
@@ -117,9 +119,12 @@ export const redis = redisClient;
  * Acquire distributed lock for product variants during checkout.
  * Runs lock acquisition in parallel with fast timeout.
  */
-export async function acquireInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<boolean> {
+export async function acquireInventoryLocks(
+  variantIds: string[],
+  lockToken = "locked"
+): Promise<boolean> {
   const sortedIds = Array.from(new Set(variantIds)).sort();
-  
+
   const results = await Promise.all(
     sortedIds.map(async (id) => {
       const lockKey = `lock:variant:${id}`;
@@ -149,7 +154,10 @@ export async function acquireInventoryLocks(variantIds: string[], lockToken = "l
  * Release inventory locks after checkout processing completes.
  * Runs cleanup cleanly in parallel.
  */
-export async function releaseInventoryLocks(variantIds: string[], lockToken = "locked"): Promise<void> {
+export async function releaseInventoryLocks(
+  variantIds: string[],
+  lockToken = "locked"
+): Promise<void> {
   const sortedIds = Array.from(new Set(variantIds)).sort();
   await Promise.all(
     sortedIds.map(async (id) => {

@@ -118,7 +118,7 @@ async function redisRateLimit(key: string, config: RateLimitConfig): Promise<Rat
     }
 
     return { success: true, remaining, reset };
-  } catch (error) {
+  } catch {
     // If Upstash times out or fails, fallback immediately to in-memory protection without throwing
     return memoryRateLimit(key, config);
   }
@@ -145,10 +145,31 @@ export async function checkRateLimit(
 }
 
 /**
- * Get client IP from headers (for rate limiting)
+ * Get client IP from headers safely (for rate limiting)
+ * Prioritizes trusted CDN/proxy headers and rightmost load balancer IP to prevent x-forwarded-for spoofing.
  */
 export function getClientIP(headers: Headers): string {
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown"
-  );
+  const trustedIP =
+    headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    headers.get("cf-connecting-ip")?.trim() ||
+    headers.get("true-client-ip")?.trim() ||
+    headers.get("x-real-ip")?.trim();
+
+  if (trustedIP && trustedIP !== "unknown") {
+    return trustedIP;
+  }
+
+  const forwardedFor = headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const ips = forwardedFor
+      .split(",")
+      .map((ip) => ip.trim())
+      .filter(Boolean);
+    if (ips.length > 0) {
+      // Rightmost IP is appended by the trusted ingress proxy/load balancer
+      return ips[ips.length - 1] || "unknown";
+    }
+  }
+
+  return "unknown";
 }

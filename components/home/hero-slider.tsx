@@ -9,7 +9,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 /* ──────────────── Image With Skeleton ──────────────── */
 
@@ -81,7 +81,9 @@ export function HeroSlider({ slides }: HeroSliderProps) {
 
   // Progress bar animation + auto-slide
   useEffect(() => {
-    setProgress(0);
+    const resetTimeout = setTimeout(() => {
+      setProgress(0);
+    }, 0);
     const startTime = Date.now();
 
     const progressInterval = setInterval(() => {
@@ -95,6 +97,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
     }, SLIDE_DURATION);
 
     return () => {
+      clearTimeout(resetTimeout);
       clearInterval(progressInterval);
       clearTimeout(slideTimer);
     };
@@ -164,9 +167,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
               <div className="container mx-auto px-6 md:px-12 lg:px-16">
                 <div
                   className={`max-w-2xl transition-all duration-[1000ms] delay-300 transform ${
-                    isActive && heroReady
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-8"
+                    isActive && heroReady ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
                   }`}
                 >
                   {/* Overline with animated gold badge */}

@@ -125,9 +125,7 @@ export function ConfirmationModal({
             <div className="flex justify-center mb-4">
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                  isDestructive
-                    ? "bg-red-50 text-red-600"
-                    : "bg-blue-50 text-blue-600"
+                  isDestructive ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-600"
                 }`}
               >
                 <AlertTriangle className="h-6 w-6" />
@@ -136,16 +134,10 @@ export function ConfirmationModal({
 
             {/* Content */}
             <div className="text-center">
-              <h3
-                id="confirm-title"
-                className="text-base font-bold text-gray-900"
-              >
+              <h3 id="confirm-title" className="text-base font-bold text-gray-900">
                 {title}
               </h3>
-              <p
-                id="confirm-message"
-                className="mt-2 text-sm text-gray-500 leading-relaxed"
-              >
+              <p id="confirm-message" className="mt-2 text-sm text-gray-500 leading-relaxed">
                 {message}
               </p>
             </div>
@@ -164,9 +156,7 @@ export function ConfirmationModal({
                 onClick={onConfirm}
                 disabled={isLoading}
                 className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all disabled:opacity-50 ${
-                  isDestructive
-                    ? "bg-red-600 hover:bg-red-700"
-                    : "bg-gray-900 hover:bg-gray-800"
+                  isDestructive ? "bg-red-600 hover:bg-red-700" : "bg-gray-900 hover:bg-gray-800"
                 }`}
               >
                 {isLoading ? (

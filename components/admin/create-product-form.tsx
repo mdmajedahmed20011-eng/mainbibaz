@@ -44,7 +44,7 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
   const [seoTitle, setSeoTitle] = useState("");
   const [seoDesc, setSeoDesc] = useState("");
   const [selectedCollectionIds, setSelectedCollectionIds] = useState<string[]>([]);
-  const [specifications, setSpecifications] = useState<{label: string, value: string}[]>([]);
+  const [specifications, setSpecifications] = useState<{ label: string; value: string }[]>([]);
 
   // Initial variant
   const [variantSize, setVariantSize] = useState("Free Size");
@@ -264,7 +264,9 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
                     type="text"
                     value={spec.label}
                     onChange={(e) => {
-                      const newSpecs = specifications.map((s, i) => i === index ? { ...s, label: e.target.value } : s);
+                      const newSpecs = specifications.map((s, i) =>
+                        i === index ? { ...s, label: e.target.value } : s
+                      );
                       setSpecifications(newSpecs);
                     }}
                     placeholder="e.g. Fabric"
@@ -274,7 +276,9 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
                     type="text"
                     value={spec.value}
                     onChange={(e) => {
-                      const newSpecs = specifications.map((s, i) => i === index ? { ...s, value: e.target.value } : s);
+                      const newSpecs = specifications.map((s, i) =>
+                        i === index ? { ...s, value: e.target.value } : s
+                      );
                       setSpecifications(newSpecs);
                     }}
                     placeholder="e.g. Crape Silk"
@@ -290,7 +294,9 @@ export function CreateProductForm({ categories, collections }: CreateProductForm
                 </div>
               ))}
               {specifications.length === 0 && (
-                <p className="text-xs text-gray-500">No specifications added yet. Add variants like Outfit, Fabric, Body size, etc.</p>
+                <p className="text-xs text-gray-500">
+                  No specifications added yet. Add variants like Outfit, Fabric, Body size, etc.
+                </p>
               )}
             </div>
           </div>

@@ -48,7 +48,8 @@ const megaMenuData: Record<
     featured: {
       title: "Pink & Teal Ombre Kaftan",
       subtitle: "Premium Crape Silk Designer Wear",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961964/bibaz/products/0bcafce4-8d43-4f3e-a1c2-59642e51c611.png",
       href: "/collections/kaftan",
     },
   },
@@ -65,7 +66,8 @@ const megaMenuData: Record<
     featured: {
       title: "Rose Pink Kaftan Cord Set",
       subtitle: "Effortless 2-Piece Designer Co-ord",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961963/bibaz/products/0417aaaa-da0e-4170-9955-ce2a591954c6.png",
       href: "/collections/cord-set",
     },
   },
@@ -81,7 +83,8 @@ const megaMenuData: Record<
     featured: {
       title: "Designer Modest Wear",
       subtitle: "Elegant Modest Fashion Collection",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961978/bibaz/products/72cd69a9-0f87-4b3e-b9a2-318c1f09538f.png",
       href: "/collections/abaya",
     },
   },
@@ -90,13 +93,12 @@ const megaMenuData: Record<
       { label: "Shop All Capes", href: "/collections/cape" },
       { label: "Designer Cape Sets", href: "/collections/cape" },
     ],
-    styles: [
-      { label: "Flowing Layered Cape", href: "/collections/cape" },
-    ],
+    styles: [{ label: "Flowing Layered Cape", href: "/collections/cape" }],
     featured: {
       title: "Bespoke Designer Cape",
       subtitle: "High Fashion Fusion Outerwear",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961968/bibaz/products/1ca3cc49-6152-4f4c-b11c-f44fd63b37dc.png",
       href: "/collections/cape",
     },
   },
@@ -105,13 +107,12 @@ const megaMenuData: Record<
       { label: "Shop All Kamij Sets", href: "/collections/kamij-set" },
       { label: "Embroidered Kamij", href: "/collections/kamij-set" },
     ],
-    styles: [
-      { label: "Traditional Fusion Suit", href: "/collections/kamij-set" },
-    ],
+    styles: [{ label: "Traditional Fusion Suit", href: "/collections/kamij-set" }],
     featured: {
       title: "Designer Kamij Set",
       subtitle: "Crafted Elegance for Every Occasion",
-      image: "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
+      image:
+        "https://res.cloudinary.com/dnbol4pey/image/upload/f_auto,q_auto/v1783961972/bibaz/products/60224609-864e-45e5-a7e6-1f14b097f09f.png",
       href: "/collections/kamij-set",
     },
   },

@@ -9,9 +9,17 @@ export async function GET(request: Request) {
     const session = await auth();
 
     const isAdmin = session?.user?.role === "ADMIN" || session?.user?.role === "SUPER_ADMIN";
-    const expectedSecret = process.env.SEED_SECRET || "bibaz2026";
+    const expectedSecret = process.env.SEED_SECRET;
 
-    if (!isAdmin && secret !== expectedSecret) {
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.ENABLE_PRODUCTION_SEED !== "true" &&
+      !isAdmin
+    ) {
+      return NextResponse.json({ error: "Production seeding is disabled" }, { status: 403 });
+    }
+
+    if (!isAdmin && (!expectedSecret || secret !== expectedSecret)) {
       return NextResponse.json({ error: "Unauthorized seed request" }, { status: 401 });
     }
 
@@ -509,9 +517,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("[API/SEED] Error:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to seed database" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to seed database" }, { status: 500 });
   }
 }

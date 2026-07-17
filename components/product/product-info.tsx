@@ -8,7 +8,18 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
-import { Heart, Minus, Plus, ShoppingBag, Truck, ChevronDown, Scissors, Info, ShieldCheck, Star } from "lucide-react";
+import {
+  Heart,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Truck,
+  ChevronDown,
+  Scissors,
+  Info,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
@@ -72,9 +83,9 @@ export function ProductInfo({
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
-  
+
   const wishlistItems = useWishlistStore((state) => state.items);
-  const isWishlisted = wishlistItems.some(i => i.id === product.id);
+  const isWishlisted = wishlistItems.some((i) => i.id === product.id);
   const toggleWishlistItem = useWishlistStore((state) => state.toggleItem);
 
   const [openSection, setOpenSection] = useState<string | null>("description");
@@ -139,9 +150,6 @@ export function ProductInfo({
     });
   };
 
-
-
-
   const handleAddToCart = () => {
     if (availableSizes.length > 0 && !selectedSize) {
       toast.error("Please select a size");
@@ -156,7 +164,8 @@ export function ProductInfo({
       return;
     }
 
-    const sizeToUse = selectedSize === "CUSTOM" ? "CUSTOM" : selectedVariant.size?.trim() || "Free Size";
+    const sizeToUse =
+      selectedSize === "CUSTOM" ? "CUSTOM" : selectedVariant.size?.trim() || "Free Size";
     const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     if (selectedSize === "CUSTOM" && customNote.trim()) {
@@ -204,7 +213,8 @@ export function ProductInfo({
       return;
     }
 
-    const sizeToUse = selectedSize === "CUSTOM" ? "CUSTOM" : selectedVariant.size?.trim() || "Free Size";
+    const sizeToUse =
+      selectedSize === "CUSTOM" ? "CUSTOM" : selectedVariant.size?.trim() || "Free Size";
     const colorToUse = selectedVariant.color?.trim() || "As Shown";
 
     if (selectedSize === "CUSTOM" && customNote.trim()) {
@@ -297,7 +307,9 @@ export function ProductInfo({
               {selectedColor ? (
                 <span className="text-xs text-foreground font-semibold">({selectedColor})</span>
               ) : (
-                <span className="text-xs text-muted-foreground font-medium italic">(Select a color)</span>
+                <span className="text-xs text-muted-foreground font-medium italic">
+                  (Select a color)
+                </span>
               )}
             </div>
           </div>
@@ -324,10 +336,7 @@ export function ProductInfo({
                   aria-label={color}
                   aria-pressed={isSelected}
                 >
-                  <span
-                    className="w-full h-full rounded-full shadow-inner block"
-                    style={style}
-                  />
+                  <span className="w-full h-full rounded-full shadow-inner block" style={style} />
                   {!inStock && (
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="w-full h-[1.5px] bg-red-500 rotate-45 transform" />
@@ -384,23 +393,32 @@ export function ProductInfo({
             <button
               onClick={() => setSelectedSize(selectedSize === "CUSTOM" ? null : "CUSTOM")}
               className={`w-full flex items-center justify-between p-4 rounded-sm border transition-all duration-300 ${
-                selectedSize === "CUSTOM" 
-                  ? "bg-[#252525] border-[#252525] text-[#f8f5f0]" 
+                selectedSize === "CUSTOM"
+                  ? "bg-[#252525] border-[#252525] text-[#f8f5f0]"
                   : "bg-[#f8f5f0] border-[#e8e2d5] text-[#252525] hover:border-[#d4cbb8] hover:bg-[#f3eee5]"
               }`}
             >
               <div className="flex items-center gap-3">
-                <Scissors className={`h-5 w-5 ${selectedSize === "CUSTOM" ? "text-amber-400" : "text-amber-600"}`} />
+                <Scissors
+                  className={`h-5 w-5 ${selectedSize === "CUSTOM" ? "text-amber-400" : "text-amber-600"}`}
+                />
                 <span className="text-sm font-bold uppercase tracking-widest">
-                  {selectedSize === "CUSTOM" ? "Custom Tailoring Selected" : "Need Custom Tailoring?"}
+                  {selectedSize === "CUSTOM"
+                    ? "Custom Tailoring Selected"
+                    : "Need Custom Tailoring?"}
                 </span>
               </div>
-              <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${selectedSize === "CUSTOM" ? "rotate-180" : ""}`} />
+              <ChevronDown
+                className={`h-5 w-5 transition-transform duration-300 ${selectedSize === "CUSTOM" ? "rotate-180" : ""}`}
+              />
             </button>
-            
+
             {selectedSize === "CUSTOM" && (
               <div className="mt-4 p-5 border border-foreground/10 bg-[#fafafa] rounded-md animate-in fade-in slide-in-from-top-2 duration-300 shadow-sm">
-                <label htmlFor="customNote" className="block text-xs font-bold uppercase tracking-wider text-foreground mb-3">
+                <label
+                  htmlFor="customNote"
+                  className="block text-xs font-bold uppercase tracking-wider text-foreground mb-3"
+                >
                   Your Measurements & Requirements
                 </label>
                 <textarea
@@ -414,7 +432,8 @@ export function ProductInfo({
                 <div className="mt-3 flex items-start gap-2 bg-amber-50 p-3 rounded-sm border border-amber-100">
                   <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                   <p className="text-[10px] text-amber-800 font-medium leading-relaxed">
-                    Custom orders require 100% advance payment (Tk 1020 minimum) for placing the order.
+                    Custom orders require 100% advance payment (Tk 1020 minimum) for placing the
+                    order.
                   </p>
                 </div>
               </div>
@@ -508,15 +527,51 @@ export function ProductInfo({
       {/* Trust Badges Row */}
       <div className="flex flex-wrap gap-3 pt-2 border-t border-border/30">
         <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
-          <svg className="h-3.5 w-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          <svg
+            className="h-3.5 w-3.5 text-emerald-500 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+            />
+          </svg>
           Secure Payment
         </div>
         <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
-          <svg className="h-3.5 w-3.5 text-blue-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          <svg
+            className="h-3.5 w-3.5 text-blue-500 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
           Easy Returns
         </div>
         <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wider text-muted-foreground font-semibold">
-          <svg className="h-3.5 w-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+          <svg
+            className="h-3.5 w-3.5 text-amber-500 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+            />
+          </svg>
           Authentic Craftsmanship
         </div>
       </div>
@@ -525,15 +580,27 @@ export function ProductInfo({
       <div className="grid grid-cols-3 gap-2 py-5 border-b border-border/60">
         <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
           <Truck className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Fast<br/>Delivery</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">
+            Fast
+            <br />
+            Delivery
+          </span>
         </div>
         <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
           <ShieldCheck className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Secure<br/>Checkout</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">
+            Secure
+            <br />
+            Checkout
+          </span>
         </div>
         <div className="flex flex-col items-center justify-center text-center gap-2 p-3 bg-neutral-50/50 rounded-sm">
           <Star className="h-5 w-5 text-foreground/80" strokeWidth={1.5} />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">Premium<br/>Quality</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-tight">
+            Premium
+            <br />
+            Quality
+          </span>
         </div>
       </div>
 
@@ -549,24 +616,26 @@ export function ProductInfo({
         </AccordionItem>
 
         {/* Specifications / Details */}
-        {product.specifications && Array.isArray(product.specifications) && product.specifications.length > 0 && (
-          <AccordionItem
-            title="Specifications"
-            isOpen={openSection === "details"}
-            onToggle={() => toggleSection("details")}
-          >
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {product.specifications.map((spec, i) => (
-                <div key={i} className="flex flex-col border-b border-border/50 pb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {spec.label}
-                  </span>
-                  <span className="text-sm font-medium text-foreground">{spec.value}</span>
-                </div>
-              ))}
-            </div>
-          </AccordionItem>
-        )}
+        {product.specifications &&
+          Array.isArray(product.specifications) &&
+          product.specifications.length > 0 && (
+            <AccordionItem
+              title="Specifications"
+              isOpen={openSection === "details"}
+              onToggle={() => toggleSection("details")}
+            >
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {product.specifications.map((spec, i) => (
+                  <div key={i} className="flex flex-col border-b border-border/50 pb-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {spec.label}
+                    </span>
+                    <span className="text-sm font-medium text-foreground">{spec.value}</span>
+                  </div>
+                ))}
+              </div>
+            </AccordionItem>
+          )}
 
         {/* Delivery & Order Policy */}
         <AccordionItem
@@ -575,8 +644,14 @@ export function ProductInfo({
           onToggle={() => toggleSection("shipping")}
         >
           <div className="space-y-2 text-xs md:text-sm text-muted-foreground leading-relaxed">
-            <p>• Dhaka: ৳{String(settings.shipping_dhaka ?? 80)} | Outside Dhaka: ৳{String(settings.shipping_outside ?? 150)}</p>
-            <p>• We are Pre-order based. ৳1,020 advance payment required for inside & outside Dhaka (bKash: 01860744181, 01871919159).</p>
+            <p>
+              • Dhaka: ৳{String(settings.shipping_dhaka ?? 80)} | Outside Dhaka: ৳
+              {String(settings.shipping_outside ?? 150)}
+            </p>
+            <p>
+              • We are Pre-order based. ৳1,020 advance payment required for inside & outside Dhaka
+              (bKash: 01860744181, 01871919159).
+            </p>
             <p>• For any custom tailoring order, 100% advance is required.</p>
           </div>
         </AccordionItem>
